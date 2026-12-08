@@ -1,0 +1,49 @@
+slug,name,district_no,lgu_type,is_capital,income_class,area_km2,barangay_count,zip_code,lat,lng,tagline,source_url
+agno,Agno,1,Municipality,0,2,169.75,17,2408,16.116086,119.802683,Coastal town known for the Umbrella Rocks formations and quiet coves,"https://en.wikipedia.org/wiki/Agno,_Pangasinan"
+alaminos-city,Alaminos City,1,Component City,0,3,164.26,39,2404,16.155314,119.980769,Gateway city to Hundred Islands National Park,"https://en.wikipedia.org/wiki/Alaminos,_Pangasinan"
+anda,Anda,1,Municipality,0,2,74.55,18,2405,16.289614,119.949100,Island town on Cabarruyan Island; nicknamed the Mother of the Hundred Islands,"https://en.wikipedia.org/wiki/Anda,_Pangasinan"
+bani,Bani,1,Municipality,0,1,179.65,27,2407,16.186940,119.859170,Watermelon-growing coastal town with caves; falls and beaches,"https://en.wikipedia.org/wiki/Bani,_Pangasinan"
+bolinao,Bolinao,1,Municipality,0,1,197.22,30,2406,16.388100,119.894700,Northernmost town: white-sand beaches; a lighthouse and an old stone church,https://en.wikipedia.org/wiki/Bolinao
+burgos,Burgos,1,Municipality,0,3,131.32,14,2410,16.046470,119.856780,Western coastal town of white-sand beaches and rolling hills,"https://en.wikipedia.org/wiki/Burgos,_Pangasinan"
+dasol,Dasol,1,Municipality,0,2,166.60,18,2411,15.989640,119.880530,Dasol Bay town known for salt making,https://en.wikipedia.org/wiki/Dasol
+infanta,Infanta,1,Municipality,0,2,254.29,13,2412,15.820830,119.908330,Southwestern farming town with salt farms,"https://en.wikipedia.org/wiki/Infanta,_Pangasinan"
+mabini,Mabini,1,Municipality,0,2,291.01,16,2409,16.069720,119.940000,Farming town of rice and mangoes with a cave system,"https://en.wikipedia.org/wiki/Mabini,_Pangasinan"
+sual,Sual,1,Municipality,0,1,130.16,19,2403,16.065000,120.096000,Sual Bay town; site of the Sual Power Station,https://en.wikipedia.org/wiki/Sual
+aguilar,Aguilar,2,Municipality,0,1,195.07,16,2415,15.889886,120.237853,Farm town with waterfalls and Mt. Nambersian,"https://en.wikipedia.org/wiki/Aguilar,_Pangasinan"
+basista,Basista,2,Municipality,0,3,24.00,13,2422,15.852400,120.397600,Small farming and fishpond town nicknamed home of fine musicians,https://en.wikipedia.org/wiki/Basista
+binmaley,Binmaley,2,Municipality,0,1,118.50,33,2417,16.032320,120.269040,Lingayen Gulf fishing town known for bangus fishponds,https://en.wikipedia.org/wiki/Binmaley
+bugallon,Bugallon,2,Municipality,0,1,189.64,24,2416,15.920000,120.180000,Formerly Salasa; known for vinegar; falls and parks,https://en.wikipedia.org/wiki/Bugallon
+labrador,Labrador,2,Municipality,0,3,90.99,10,2402,16.025000,120.146000,Coastal town of sawali and broom crafts with beach and mountain trails,"https://en.wikipedia.org/wiki/Labrador,_Pangasinan"
+lingayen,Lingayen,2,Municipality,1,1,62.76,32,2401,16.016670,120.233330,Provincial capital and site of the 1945 Lingayen Gulf landings,https://en.wikipedia.org/wiki/Lingayen
+mangatarem,Mangatarem,2,Municipality,0,1,317.50,82,2413,15.787400,120.292100,Largest town by land area; hot springs and waterfalls,https://en.wikipedia.org/wiki/Mangatarem
+urbiztondo,Urbiztondo,2,Municipality,0,1,81.80,21,2414,15.822700,120.329500,Agno River farming town founded in 1853,https://en.wikipedia.org/wiki/Urbiztondo
+bayambang,Bayambang,3,Municipality,0,1,143.94,77,2423,15.809000,120.457000,Home of a giant St. Vincent Ferrer statue and a Guinness barbecue record,https://en.wikipedia.org/wiki/Bayambang
+calasiao,Calasiao,3,Municipality,0,1,48.36,24,2418,16.020000,120.370000,Home of Puto Calasiao rice cakes,https://en.wikipedia.org/wiki/Calasiao
+malasiqui,Malasiqui,3,Municipality,0,1,131.37,73,2421,15.920000,120.420000,Agricultural town known for its many mango trees,https://en.wikipedia.org/wiki/Malasiqui
+mapandan,Mapandan,3,Municipality,0,3,21.01,15,2429,16.026000,120.454000,Small town of the Pandan Festival and clean-and-green awards,https://en.wikipedia.org/wiki/Mapandan
+san-carlos-city,San Carlos City,3,Component City,0,2,169.03,86,2420,15.928060,120.348890,Most populous LGU in the province; mango and bamboo crafts,"https://en.wikipedia.org/wiki/San_Carlos,_Pangasinan"
+santa-barbara,Santa Barbara,3,Municipality,0,1,61.37,29,2419,16.003060,120.400830,Rice and mango town with mango seedling nurseries,"https://en.wikipedia.org/wiki/Santa_Barbara,_Pangasinan"
+dagupan-city,Dagupan City,4,Independent Component City,0,2,37.23,31,2400,16.043000,120.334000,Bangus (milkfish) capital and commercial hub of Pangasinan,https://en.wikipedia.org/wiki/Dagupan
+manaoag,Manaoag,4,Municipality,0,1,55.95,26,2430,16.043890,120.485560,Pilgrimage town of Our Lady of Manaoag,https://en.wikipedia.org/wiki/Manaoag
+mangaldan,Mangaldan,4,Municipality,0,1,48.17,30,2432,16.070000,120.403890,Home of pindang (carabeef tapa),https://en.wikipedia.org/wiki/Mangaldan
+san-fabian,San Fabian,4,Municipality,0,1,81.28,34,2433,16.150000,120.450000,Lingayen Gulf town of fishing and beach resorts,"https://en.wikipedia.org/wiki/San_Fabian,_Pangasinan"
+san-jacinto,San Jacinto,4,Municipality,0,1,44.18,19,2431,16.072500,120.441110,Weaving town known for bayong and corn-husk bags,"https://en.wikipedia.org/wiki/San_Jacinto,_Pangasinan"
+alcala,Alcala,5,Municipality,0,1,45.71,21,2425,15.846794,120.521822,Tobacco-farming town of woodcraft and candle making,"https://en.wikipedia.org/wiki/Alcala,_Pangasinan"
+bautista,Bautista,5,Municipality,0,3,46.33,18,2424,15.810300,120.475600,Walis tambo (broom) town linked to Jose Palma and the national anthem lyrics,"https://en.wikipedia.org/wiki/Bautista,_Pangasinan"
+binalonan,Binalonan,5,Municipality,0,1,58.05,24,2436,16.050000,120.600000,Birthplace of writer Carlos Bulosan; sugarcane products,https://en.wikipedia.org/wiki/Binalonan
+laoac,Laoac,5,Municipality,0,2,40.50,22,2437,16.033330,120.550000,Youngest town in the province; dairy farming,https://en.wikipedia.org/wiki/Laoac
+pozorrubio,Pozorrubio,5,Municipality,0,1,134.60,34,2435,16.120000,120.550000,Bamboo and rattan craft town with Quibuar Springs,https://en.wikipedia.org/wiki/Pozorrubio
+santo-tomas,Santo Tomas,5,Municipality,0,4,13.43,10,2426,15.879200,120.588300,Smallest and least populous town; corn barbecue record,"https://en.wikipedia.org/wiki/Santo_Tomas,_Pangasinan"
+sison,Sison,5,Municipality,0,1,81.88,28,2434,16.170000,120.520000,Upland town with the Our Lady of Mount Carmel shrine,"https://en.wikipedia.org/wiki/Sison,_Pangasinan"
+urdaneta-city,Urdaneta City,5,Component City,0,1,98.21,34,2428,15.976100,120.571100,Trading hub with the largest cattle market in northern Luzon,"https://en.wikipedia.org/wiki/Urdaneta,_Pangasinan"
+villasis,Villasis,5,Municipality,0,1,75.83,21,2427,15.900000,120.580000,Agno River trade town; home of the Talong Festival,https://en.wikipedia.org/wiki/Villasis
+asingan,Asingan,6,Municipality,0,1,66.64,21,2439,16.002333,120.669508,Rice and vegetable town of loom weaving and the Kankanen Festival,https://en.wikipedia.org/wiki/Asingan
+balungao,Balungao,6,Municipality,0,1,73.25,20,2442,15.900000,120.700000,Goat-raising town with the Mount Balungao hilltop adventure,https://en.wikipedia.org/wiki/Balungao
+natividad,Natividad,6,Municipality,0,3,134.36,18,2446,16.042200,120.795300,Upland town with Maranum Falls and Sky Plaza,"https://en.wikipedia.org/wiki/Natividad,_Pangasinan"
+rosales,Rosales,6,Municipality,0,1,66.39,37,2441,15.894440,120.632780,Junction town toward Tarlac and Nueva Ecija with heritage houses,"https://en.wikipedia.org/wiki/Rosales,_Pangasinan"
+san-manuel,San Manuel,6,Municipality,0,1,129.18,14,2438,16.065560,120.666670,Farming town near the San Roque Dam,"https://en.wikipedia.org/wiki/San_Manuel,_Pangasinan"
+san-nicolas,San Nicolas,6,Municipality,0,1,210.20,33,2447,16.069000,120.762000,Landlocked bamboo-craft town bordering Nueva Vizcaya,"https://en.wikipedia.org/wiki/San_Nicolas,_Pangasinan"
+san-quintin,San Quintin,6,Municipality,0,2,115.90,21,2444,15.984440,120.815000,Farming town with river parks and waterfalls,"https://en.wikipedia.org/wiki/San_Quintin,_Pangasinan"
+santa-maria,Santa Maria,6,Municipality,0,2,69.50,23,2440,15.980830,120.700280,Agricultural town beside the Agno River,"https://en.wikipedia.org/wiki/Santa_Maria,_Pangasinan"
+tayug,Tayug,6,Municipality,0,1,51.24,21,2445,16.026670,120.747780,Farming town with WWII guerrilla history,https://en.wikipedia.org/wiki/Tayug
+umingan,Umingan,6,Municipality,0,1,258.43,58,2443,15.928900,120.841900,Major squash-producing town,https://en.wikipedia.org/wiki/Umingan

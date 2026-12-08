@@ -1,0 +1,127 @@
+municipality_slug,kind,name,suggested_category_or_type,schedule_or_note,in_current_data,verification,source_url
+agno,spot,Umbrella Rocks (Sabangan),Nature,,no,page-text,"https://en.wikipedia.org/wiki/Agno,_Pangasinan"
+agno,spot,Macaboboni Cove,Beach,,no,page-text,"https://en.wikipedia.org/wiki/Agno,_Pangasinan"
+alaminos-city,spot,Hundred Islands National Park,Nature,,yes,page-text,"https://en.wikipedia.org/wiki/Alaminos,_Pangasinan"
+alaminos-city,spot,Bolo Beach,Beach,,no,page-text,"https://en.wikipedia.org/wiki/Alaminos,_Pangasinan"
+alaminos-city,spot,Pilgrimage Island,Religious,,no,page-text,"https://en.wikipedia.org/wiki/Alaminos,_Pangasinan"
+alaminos-city,spot,Bued Mangrove Park,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Alaminos,_Pangasinan"
+alaminos-city,festival,Galila Hundred Islands Festival,,March 16-21,no,page-text,"https://en.wikipedia.org/wiki/Alaminos,_Pangasinan"
+bani,spot,Surip Beach,Beach,,no,page-text,"https://en.wikipedia.org/wiki/Bani,_Pangasinan"
+bani,spot,Nalsoc Cave,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Bani,_Pangasinan"
+bani,spot,Baliwangga Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Bani,_Pangasinan"
+bani,spot,Bangrin Mangroves,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Bani,_Pangasinan"
+bolinao,spot,Patar Beach,Beach,,yes,page-text,https://en.wikipedia.org/wiki/Bolinao
+bolinao,spot,Cape Bolinao Lighthouse,Historical,,yes,page-text,https://en.wikipedia.org/wiki/Bolinao
+bolinao,spot,Saint James the Great Parish Church,Historical,,yes,page-text,https://en.wikipedia.org/wiki/Bolinao
+bolinao,spot,Silaki Island,Nature,Sea urchin harvesting area,no,page-text,https://en.wikipedia.org/wiki/Bolinao
+bolinao,delicacy,Binungey,Rice delicacy,,no,page-text,https://en.wikipedia.org/wiki/Bolinao
+bolinao,festival,Mangunguna Festival,,month not stated,no,page-text,https://en.wikipedia.org/wiki/Bolinao
+burgos,spot,Cabongaoan White Sand Beach,Beach,,yes,summary-only (verify),"https://en.wikipedia.org/wiki/Burgos,_Pangasinan"
+burgos,spot,Sangbay Falls,Nature,,no,summary-only (verify),"https://en.wikipedia.org/wiki/Burgos,_Pangasinan"
+burgos,spot,Danao Lake,Nature,,no,summary-only (verify),"https://en.wikipedia.org/wiki/Burgos,_Pangasinan"
+burgos,festival,Bayog Festival,,May,no,summary-only (verify),"https://en.wikipedia.org/wiki/Burgos,_Pangasinan"
+dasol,spot,Tambobong Beach,Beach,,yes,summary-only (verify),https://en.wikipedia.org/wiki/Dasol
+mabini,spot,Cacupangan Cave System,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Mabini,_Pangasinan"
+sual,spot,St. Peter the Martyr Parish Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Sual
+aguilar,spot,Mt. Nambersian,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Aguilar,_Pangasinan"
+aguilar,spot,Mapita Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Aguilar,_Pangasinan"
+aguilar,spot,St. Joseph the Patriarch Parish Church,Religious,,no,page-text,"https://en.wikipedia.org/wiki/Aguilar,_Pangasinan"
+binmaley,spot,Binmaley Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Binmaley
+binmaley,spot,Binmaley Museum,Historical,,no,page-text,https://en.wikipedia.org/wiki/Binmaley
+binmaley,festival,Sigay Festival,,month not stated,no,page-text,https://en.wikipedia.org/wiki/Binmaley
+binmaley,festival,Pista ng Parul (Festival of Lights),,month not stated,no,page-text,https://en.wikipedia.org/wiki/Binmaley
+bugallon,spot,Laguit Padilla Falls,Nature,,no,page-text,https://en.wikipedia.org/wiki/Bugallon
+bugallon,spot,Busay Waterfalls,Nature,,no,page-text,https://en.wikipedia.org/wiki/Bugallon
+bugallon,spot,Salasa Parish Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Bugallon
+bugallon,festival,Carabao Festival,,January (page cites one 2012 event),no,page-text,https://en.wikipedia.org/wiki/Bugallon
+labrador,spot,Uyong Beach,Beach,,no,page-text,"https://en.wikipedia.org/wiki/Labrador,_Pangasinan"
+labrador,spot,Tinakayan Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Labrador,_Pangasinan"
+labrador,spot,Mount San Isidro,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Labrador,_Pangasinan"
+lingayen,spot,Pangasinan Provincial Capitol,Historical,,yes,page-text,https://en.wikipedia.org/wiki/Lingayen
+lingayen,spot,Banaan Museum (Casa Real),Historical,,no,page-text,https://en.wikipedia.org/wiki/Lingayen
+lingayen,spot,Urduja House,Historical,,no,page-text,https://en.wikipedia.org/wiki/Lingayen
+lingayen,spot,Maramba Boulevard,Beach,,no,page-text,https://en.wikipedia.org/wiki/Lingayen
+lingayen,delicacy,Lingayen Bagoong,Condiment,,no,summary-only (verify),https://en.wikipedia.org/wiki/Lingayen
+lingayen,delicacy,Bocayo,Sweet,,no,summary-only (verify),https://en.wikipedia.org/wiki/Lingayen
+lingayen,festival,Bagoong Festival,,January,yes,summary-only (verify),https://en.wikipedia.org/wiki/Lingayen
+lingayen,festival,Pista'y Dayat,,month not stated on page (current data: May 1),yes,summary-only (verify),https://en.wikipedia.org/wiki/Lingayen
+mangatarem,spot,Manleluag Hot Spring,Nature,,no,page-text,https://en.wikipedia.org/wiki/Mangatarem
+mangatarem,spot,Immaltar Hot Spring,Nature,,no,page-text,https://en.wikipedia.org/wiki/Mangatarem
+mangatarem,spot,Kanding Waterfalls,Nature,,no,page-text,https://en.wikipedia.org/wiki/Mangatarem
+mangatarem,spot,Tangguyob Waterfalls,Nature,,no,page-text,https://en.wikipedia.org/wiki/Mangatarem
+mangatarem,spot,St. Raymond of Peñafort Parish Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Mangatarem
+bayambang,spot,St. Vincent Ferrer Statue,Religious,,no,page-text,https://en.wikipedia.org/wiki/Bayambang
+bayambang,spot,St. Vincent Ferrer Parish Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Bayambang
+bayambang,spot,Mangabul Lake,Nature,,no,page-text,https://en.wikipedia.org/wiki/Bayambang
+bayambang,delicacy,Fish buro (burong isda),Fermented fish,,no,page-text,https://en.wikipedia.org/wiki/Bayambang
+bayambang,festival,Malangsi Fishtival,,first week of April,no,page-text,https://en.wikipedia.org/wiki/Bayambang
+calasiao,spot,Sts. Peter and Paul Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Calasiao
+calasiao,spot,Señor Divino Tesoro Shrine,Religious,,no,page-text,https://en.wikipedia.org/wiki/Calasiao
+calasiao,delicacy,Puto Calasiao,Rice cake,,yes,page-text,https://en.wikipedia.org/wiki/Calasiao
+calasiao,delicacy,Suman,Rice cake,,no,page-text,https://en.wikipedia.org/wiki/Calasiao
+calasiao,festival,Puto Festival,,month not stated on page (current data: December),yes,page-text,https://en.wikipedia.org/wiki/Calasiao
+malasiqui,spot,St. Ildephonse of Seville Parish Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Malasiqui
+malasiqui,spot,Monastery of the Poor Clares of St. James the Apostle,Religious,,no,page-text,https://en.wikipedia.org/wiki/Malasiqui
+malasiqui,festival,Harvest Festival,,month not stated,no,page-text,https://en.wikipedia.org/wiki/Malasiqui
+mapandan,festival,Pandan Festival,,month not stated,no,page-text,https://en.wikipedia.org/wiki/Mapandan
+san-carlos-city,spot,Minor Basilica of Saint Dominic,Religious,,no,summary-only (verify),"https://en.wikipedia.org/wiki/San_Carlos,_Pangasinan"
+san-carlos-city,spot,Binalatongan Ruins,Historical,,no,summary-only (verify),"https://en.wikipedia.org/wiki/San_Carlos,_Pangasinan"
+san-carlos-city,delicacy,Mango pie,Pastry,,no,summary-only (verify),"https://en.wikipedia.org/wiki/San_Carlos,_Pangasinan"
+san-carlos-city,festival,Mango-Bamboo Festival,,month not stated,no,summary-only (verify),"https://en.wikipedia.org/wiki/San_Carlos,_Pangasinan"
+santa-barbara,spot,Holy Family Parish Church,Religious,,no,page-text,"https://en.wikipedia.org/wiki/Santa_Barbara,_Pangasinan"
+dagupan-city,spot,Tondaligan Beach,Beach,,no,page-text,https://en.wikipedia.org/wiki/Dagupan
+dagupan-city,spot,Filipino-Japanese Friendship Garden,Historical,,no,page-text,https://en.wikipedia.org/wiki/Dagupan
+dagupan-city,spot,Dagupan City Museum,Historical,,no,page-text,https://en.wikipedia.org/wiki/Dagupan
+dagupan-city,spot,Metropolitan Cathedral of Saint John the Evangelist,Religious,,no,page-text,https://en.wikipedia.org/wiki/Dagupan
+dagupan-city,delicacy,Dagupan Bangus,Seafood,,yes,page-text,https://en.wikipedia.org/wiki/Dagupan
+dagupan-city,festival,Bangus Festival,,month not stated on page (current data: April-May),yes,page-text,https://en.wikipedia.org/wiki/Dagupan
+manaoag,spot,Minor Basilica of Our Lady of the Rosary of Manaoag,Religious,,yes,page-text,https://en.wikipedia.org/wiki/Manaoag
+manaoag,delicacy,Bagoong monamon,Condiment,sold as a pasalubong,no,page-text,https://en.wikipedia.org/wiki/Manaoag
+mangaldan,delicacy,Pindang (carabeef tapa),Cured meat,,no,page-text,https://en.wikipedia.org/wiki/Mangaldan
+mangaldan,festival,Pindang Festival,,first week of March,no,page-text,https://en.wikipedia.org/wiki/Mangaldan
+san-jacinto,spot,Parish Church of St. Hyacinth,Religious,,no,page-text,"https://en.wikipedia.org/wiki/San_Jacinto,_Pangasinan"
+alcala,spot,Holy Cross Parish Church,Religious,,no,page-text,"https://en.wikipedia.org/wiki/Alcala,_Pangasinan"
+bautista,spot,Parish Church of St. John the Baptist (1723),Religious,,no,page-text,"https://en.wikipedia.org/wiki/Bautista,_Pangasinan"
+bautista,spot,Jose Palma Historic Place,Historical,,no,page-text,"https://en.wikipedia.org/wiki/Bautista,_Pangasinan"
+bautista,delicacy,Basi,Sugarcane wine,,no,page-text,"https://en.wikipedia.org/wiki/Bautista,_Pangasinan"
+binalonan,spot,Binalonan Rock Garden,Nature,,no,page-text,https://en.wikipedia.org/wiki/Binalonan
+binalonan,spot,Mount Paldingan Stations of the Cross,Religious,,no,page-text,https://en.wikipedia.org/wiki/Binalonan
+binalonan,spot,Santo Niño Parish Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Binalonan
+binalonan,delicacy,Muscovado,Sugarcane product,,no,page-text,https://en.wikipedia.org/wiki/Binalonan
+binalonan,festival,Balon-Balon Festival,,month not stated,no,page-text,https://en.wikipedia.org/wiki/Binalonan
+pozorrubio,spot,Quibuar Springs,Nature,,no,page-text,https://en.wikipedia.org/wiki/Pozorrubio
+pozorrubio,spot,Guernica Hill,Nature,,no,page-text,https://en.wikipedia.org/wiki/Pozorrubio
+pozorrubio,spot,Saint Jude Thaddeus Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Pozorrubio
+pozorrubio,festival,Patopat Festival,,month not stated,no,page-text,https://en.wikipedia.org/wiki/Pozorrubio
+santo-tomas,spot,St. Thomas Aquinas Parish Church,Religious,,no,page-text,"https://en.wikipedia.org/wiki/Santo_Tomas,_Pangasinan"
+santo-tomas,delicacy,Grilled glutinous corn,Street food,,no,page-text,"https://en.wikipedia.org/wiki/Santo_Tomas,_Pangasinan"
+santo-tomas,festival,Corn Festival,,Feb or Mar (date varied by year),no,page-text,"https://en.wikipedia.org/wiki/Santo_Tomas,_Pangasinan"
+sison,spot,Antong Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Sison,_Pangasinan"
+sison,spot,Our Lady of Mount Carmel Shrine,Religious,,no,page-text,"https://en.wikipedia.org/wiki/Sison,_Pangasinan"
+sison,festival,Begnas Festival,,October,no,page-text,"https://en.wikipedia.org/wiki/Sison,_Pangasinan"
+urdaneta-city,spot,Museo de Urdaneta,Historical,,no,page-text,"https://en.wikipedia.org/wiki/Urdaneta,_Pangasinan"
+urdaneta-city,festival,Dumayo Festival,,March 18-31,no,summary-only (verify),"https://en.wikipedia.org/wiki/Urdaneta,_Pangasinan"
+villasis,spot,Saint Anthony the Abbot Parish Church,Religious,,no,page-text,https://en.wikipedia.org/wiki/Villasis
+villasis,festival,Talong Festival,,second week of January,yes,page-text,https://en.wikipedia.org/wiki/Villasis
+asingan,spot,Asingan Agri-Tourism Park,Nature,,no,page-text,https://en.wikipedia.org/wiki/Asingan
+asingan,delicacy,Kankanen (glutinous rice cakes),Rice cake,,no,page-text,https://en.wikipedia.org/wiki/Asingan
+asingan,festival,Kankanen Festival,,April (inferred from one dated event),no,page-text,https://en.wikipedia.org/wiki/Asingan
+balungao,spot,Mount Balungao,Nature,,no,page-text,https://en.wikipedia.org/wiki/Balungao
+balungao,spot,Balungao Hilltop Adventure,Nature,,no,page-text,https://en.wikipedia.org/wiki/Balungao
+balungao,delicacy,Chevon (goat meat) dishes,Meat dish,,no,page-text,https://en.wikipedia.org/wiki/Balungao
+natividad,spot,Maranum Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Natividad,_Pangasinan"
+natividad,spot,Sky Plaza,Nature,,yes,page-text,"https://en.wikipedia.org/wiki/Natividad,_Pangasinan"
+rosales,spot,Acop Cold Springs and Waterfall,Nature,,no,page-text,"https://en.wikipedia.org/wiki/Rosales,_Pangasinan"
+rosales,spot,Our Lady of Rosales Grotto,Religious,,no,page-text,"https://en.wikipedia.org/wiki/Rosales,_Pangasinan"
+rosales,delicacy,Tinapa (smoked fish),Smoked fish,,no,page-text,"https://en.wikipedia.org/wiki/Rosales,_Pangasinan"
+rosales,delicacy,Tupig,Rice cake,also sold in Villasis and Manaoag,no,page-text,"https://en.wikipedia.org/wiki/Rosales,_Pangasinan"
+rosales,festival,Ibtor Challenge Festival,,month not stated,no,page-text,"https://en.wikipedia.org/wiki/Rosales,_Pangasinan"
+san-manuel,spot,San Roque Dam,Nature,,no,page-text,"https://en.wikipedia.org/wiki/San_Manuel,_Pangasinan"
+san-manuel,spot,Butao (Botao) Springs,Nature,page spells it both ways,no,page-text,"https://en.wikipedia.org/wiki/San_Manuel,_Pangasinan"
+san-manuel,festival,Padanom Festival,,March (town fiesta March 8-15),no,page-text,"https://en.wikipedia.org/wiki/San_Manuel,_Pangasinan"
+san-nicolas,spot,Sherman Tank (Brgy. Malico),Historical,WWII relic,no,page-text,"https://en.wikipedia.org/wiki/San_Nicolas,_Pangasinan"
+san-quintin,spot,Dipalo River Park,Nature,,no,page-text,"https://en.wikipedia.org/wiki/San_Quintin,_Pangasinan"
+san-quintin,spot,Dipalo Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/San_Quintin,_Pangasinan"
+san-quintin,spot,Katukakan Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/San_Quintin,_Pangasinan"
+san-quintin,spot,Kalipkip Falls,Nature,,no,page-text,"https://en.wikipedia.org/wiki/San_Quintin,_Pangasinan"
+tayug,spot,Pedro Calosa Monument,Historical,,no,page-text,https://en.wikipedia.org/wiki/Tayug
