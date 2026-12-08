@@ -1,0 +1,10 @@
+# Local database credentials (copy config/database.example.php instead)
+config/database.php
+
+# Database backups (keep the .htaccess deny so the folder stays protected on a fresh clone)
+backups/*
+!backups/.htaccess
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

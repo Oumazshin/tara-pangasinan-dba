@@ -1,9 +1,9 @@
 <?php
 /**
- * Database credentials for the local XAMPP environment.
+ * Database credentials template.
  *
- * Each developer keeps their own local copy of this file.
- * This file is listed in .gitignore so we don't overwrite each other's changes.
+ * Copy this file to database.php and fill in your local values.
+ * database.php is git-ignored so each developer keeps their own copy.
  *
  * Default XAMPP values:
  *   host     = localhost
@@ -14,7 +14,7 @@ return [
     'host'     => 'localhost',
     'port'     => 3306,
     'dbname'   => 'tara_pangasinan',
-    'user'     => 'root',       // change to 'tara_user' if you created a dedicated account
+    'user'     => 'root',       // change to 'tara_app' once the app account exists (Phase 5)
     'password' => '',           // change to your password if applicable
     'charset'  => 'utf8mb4',
 ];
