@@ -1,8 +1,8 @@
-# Tara Pangasinan
+# Tara Pangasinan — Database Administration Project
 
-**A web application for promoting tourism in Pangasinan Province**
+**A tourism database for Pangasinan Province, with a web app on top**
 
-> Course Final Project · Group 5 · Web Development (COMP-20163)
+> Database Administration · BSCS 4-3
 > Polytechnic University of the Philippines · College of Computer and Information Sciences
 
 ---
@@ -14,34 +14,56 @@
 | Bacolor, James Clark | Frontend Lead & UI/UX |
 | Caole, Stephanie | UI/UX Designer |
 | Guarin, Pauline | Documentation Lead |
-| Soriano, Shouma King | Backend Lead |
-| Lituco, Jessica Jhoanne | UI/UX Designer |
+| Soriano, Shouma King | Backend Lead & UI/UX Designer |
 
 ---
 
-## What is Tara Pangasinan?
+## About the Project
 
-Pangasinan is one of the most-visited provinces in Luzon — home to Hundred Islands National Park, Patar Beach, Cape Bolinao Lighthouse, and Manaoag Church — but information about its destinations is scattered across blogs, social-media pages, and government microsites. **Tara Pangasinan** consolidates that information into a single, mobile-friendly platform where travelers can discover destinations, read reviews, save spots, and book tours end-to-end.
+**Tara Pangasinan** began as our Web Development project: a tourism site where visitors browse destinations, write reviews, save spots and book tours. For **Database Administration**, we are rebuilding its database to apply DBA fundamentals, while the web app stays as the way to see the database working.
 
-The system is built on the exact technology stack covered in this course: **HTML, CSS, vanilla JavaScript with AJAX, PHP with PDO, and MySQL** — no frameworks, no build step. Every layer is auditable.
+The redevelopment follows our instructor's consultation:
 
-The name *"Tara"* is Filipino for *"Let's go"* — reflecting the site's invitation for users to explore the Pearl of the North.
+- **Start from the general, then go specific.** Data is organized as **Province → District → Municipality/City**. Each town then has its **tourist spots, delicacies, festivals and activities**, so every record has a location.
+- **Proper normalization (1NF → 3NF).** The original schema is audited and rebuilt, adding the entities that were missing.
+- **Capable of many kinds of queries, especially CRUD,** with a ready query pack and its expected results.
+- **Security at the database level.** Least-privilege accounts, roles and an audit trail.
+- **No separate admin screen.** Catalog data is managed directly in the DBMS (phpMyAdmin).
+
+The name *"Tara"* is Filipino for *"Let's go."*
 
 ---
 
-## Features
+## Status
 
-- **Destination catalog.** Eight curated spots (Hundred Islands, Patar Beach, Bolinao Falls, Enchanted Cave, Cape Bolinao, Lingayen Gulf, Manaoag Church, Bangus Festival) with descriptions, photo galleries, activities, visitor tips, and statistics.
-- **Search, filter, and sort.** Find spots by category (Nature, Beach, Historical, Festival, Food), search by name or location, sort by popularity, rating, or name.
-- **Interactive map view.** All destinations plotted on a Leaflet-powered map with OpenStreetMap base layer.
-- **User accounts.** Registration and login with bcrypt-hashed passwords and PHP session management.
-- **Reviews with full CRUD.** Logged-in users can post, edit, and delete their own reviews. Spot rating aggregates recompute automatically.
-- **Saved spots.** Favorite destinations persist to the database; saved list follows the user across devices.
-- **Multi-step booking wizard.** Six tour packages, three time slots, five optional add-ons. Promo codes validated server-side. Total recomputed server-side to prevent client tampering.
-- **Booking management.** View, edit, and cancel upcoming bookings from the profile page.
-- **Contact form.** Honeypot-protected, IP-rate-limited inquiry form.
-- **Profile management.** Edit personal details and change password with current-password verification.
-- **Responsive design.** Mobile-friendly layouts across all 12 pages.
+| Stage | State |
+|---|---|
+| Consultation and redevelopment plan | ✔ Done: [`docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md`](docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md) |
+| Reference dataset (districts, municipalities, census) | ✔ Done: [`docs/DBA/data/`](docs/DBA/data/README.md) |
+| Phases 0–3: prep, normalization write-up, v2 schema, seeds | ⏳ Next (target for the progress check) |
+| Phases 4–6: views, routines, triggers, security, query pack | Planned |
+| Phases 7–9: API and page updates, backup/restore, final docs | Planned |
+
+Until Phase 3 is done, the running app still uses the original (v1) database in `sql/`.
+
+---
+
+## The Database at a Glance
+
+| | v1 (web-dev) | v2 (DBA, in progress) |
+|---|---|---|
+| Tables | 14 | 29 |
+| Location model | Free-text `location` ("Alaminos" vs "Alaminos City") | `provinces` → `districts` → `municipalities`, linked by foreign keys |
+| Content types | Spots, food and festivals mixed in one table | `tourist_spots`, `delicacies`, `festivals`, `activities` |
+| Normal form | Several 1NF/3NF violations (JSON lists in a column, transitive dependencies, stored aggregates) | 3NF, with each fix documented |
+| Integrity | One CHECK constraint | CHECK constraints, named FKs with deliberate `RESTRICT` / `CASCADE` / `SET NULL`, triggers |
+| Access | App connects as `root` | Separate app, read-only and admin accounts with least privilege |
+
+**DBA concepts covered:** normalization, keys (surrogate, natural, candidate, composite), integrity constraints, CRUD, joins/aggregates/subqueries, CTEs and window functions, views, stored procedures and functions, triggers, auditing, transactions and locking, indexing with `EXPLAIN`, user accounts/roles/`GRANT`, and backup and recovery.
+
+### Reference dataset
+
+[`docs/DBA/data/`](docs/DBA/data/README.md) holds sourced CSVs for all **6 legislative districts and 48 LGUs** (44 municipalities + 4 cities). It includes town facts (type, income class, area, barangays, ZIP, coordinates), **2015 / 2020 / 2024 census** populations, and 126 spot/delicacy/festival candidates. The town rows add up exactly to the published province totals, e.g. 3,188,540 people in 2024, 5,450.59 km² and 1,364 barangays.
 
 ---
 
@@ -49,63 +71,29 @@ The name *"Tara"* is Filipino for *"Let's go"* — reflecting the site's invitat
 
 | Layer | Technology |
 |---|---|
-| Markup | HTML5 (semantic tags) |
-| Styling | CSS3 (responsive, mobile-first) |
-| Client logic | Vanilla JavaScript (ES5 + ES6) |
-| AJAX | Fetch API via `js/api.js` |
-| Server logic | PHP 8 (procedural, PSR-style) |
-| Database | MySQL 5.7+ / MariaDB 10.3+ via XAMPP |
-| Database driver | PDO with prepared statements |
+| Database | MariaDB 10.4 (XAMPP), InnoDB, `utf8mb4_unicode_ci` |
+| Administration | phpMyAdmin, MariaDB command-line client |
+| Server logic | PHP 8 with PDO (prepared statements only) |
+| Client | HTML5, CSS3, vanilla JavaScript, Fetch API |
 | Map | Leaflet.js + OpenStreetMap |
-| Wire format | JSON (request and response envelopes) |
-| Sessions | Native PHP sessions (HttpOnly, SameSite=Lax) |
-| Password storage | `password_hash()` (bcrypt) + `password_verify()` |
 
-No JavaScript frameworks, no Composer, no `node_modules` — the project runs on a stock XAMPP install.
+No frameworks, no build step, no package managers. The project runs on a stock XAMPP install.
 
 ---
 
-## Quick Start
+## Getting Started
 
-### Prerequisites
+1. Put the project in your web root, e.g. `C:\xampp\htdocs\tara-pangasinan\`.
+2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
+3. Load the database:
+   - **v2 (DBA):** a single build script (`scripts/build-db.ps1`) will create and seed everything once Phase 6 lands.
+   - **v1 (current app):** follow [`docs/webdev/Backend/01-SETUP.md`](docs/webdev/Backend/01-SETUP.md).
+4. Copy or adjust `config/database.php` for your local credentials.
+5. Open `http://localhost/tara-pangasinan/`.
 
-- **XAMPP** (Apache + MySQL + PHP 8.0 or higher) — [apachefriends.org](https://www.apachefriends.org/)
-- A modern web browser (Chrome, Firefox, Edge, or Safari)
+Use XAMPP's own client tools (`C:\xampp\mysql\bin\mysql.exe`, `mysqldump.exe`) with `--default-character-set=utf8mb4`. Don't pipe `.sql` files through PowerShell: it re-encodes them and breaks characters like `₱` and `–`.
 
-### Installation
-
-1. **Clone or extract** this project into your XAMPP `htdocs/` folder:
-   ```
-   xampp/htdocs/tara-pangasinan/
-   ```
-2. **Start XAMPP** Apache and MySQL services from the XAMPP Control Panel.
-3. **Create the database.** Open `http://localhost/phpmyadmin` in your browser, then run:
-   ```sql
-   CREATE DATABASE tara_pangasinan
-     CHARACTER SET utf8mb4
-     COLLATE utf8mb4_unicode_ci;
-   ```
-4. **Import the schema.** In phpMyAdmin, select the `tara_pangasinan` database and import in this order:
-   - `sql/schema.sql` — creates all 14 tables
-   - `sql/seed-lookups.sql` — seeds tours, add-ons, and promo codes
-   - `sql/seed-spots.sql` — seeds the 8 tourist destinations *(see note below)*
-5. **Configure database credentials.** Open `config/database.php` and adjust `user` and `password` if your local MySQL isn't using the XAMPP defaults (`root` / empty password).
-6. **Open the app** in your browser:
-   ```
-   http://localhost/tara-pangasinan/
-   ```
-
-> **Note on spot data:** A `sql/seed-spots.sql` (or equivalent `sql/seed.php`) must seed the eight destinations from `data/spots.json` into the database. Without it, the home, explore, details, and map pages will show "Failed to load destinations." See `docs/Backend/02-DATABASE.md` for the seeding strategy.
-
-### Demo Credentials
-
-For quick evaluation, after database setup you can either register a new account at `register.html` or use the seeded demo account:
-
-| Email | Password |
-|---|---|
-| `demo@panel.test` | `panelpass1` |
-
-*(Set up via the registration form on first run, or insert manually with `password_hash()`.)*
+**Demo account:** `demo@panel.test` / `panelpass1` (from the demo seed).
 
 ---
 
@@ -113,126 +101,45 @@ For quick evaluation, after database setup you can either register a new account
 
 ```
 tara-pangasinan/
-├── api/                          PHP endpoints — all return JSON
-│   ├── auth/                     register, login, logout, session
-│   ├── bookings/                 create, list, cancel
-│   ├── promos/                   validate
-│   ├── reviews/                  list, create, update, delete  ← full CRUD
-│   ├── saved/                    toggle, list
-│   └── spots/                    list, get, tours
-├── assets/                       Images and icons
-│   ├── icons/                    Category icons, social icons, UI icons
-│   └── images/                   Destination photography
-├── config/
-│   └── database.php              DB credentials (gitignored in production)
-├── css/                          Stylesheets
-├── data/
-│   └── spots.json                Source data for seeding
-├── docs/                         Documentation
-│   ├── Backend/                  Implementation modules 00–12
-│   ├── DESIGN_GUIDELINES.md      Visual design system reference
-│   └── PROJECT_OVERVIEW.md       High-level project description
-├── includes/                     PHP helpers (shared by every endpoint)
-│   ├── auth.php                  require_login() middleware
-│   ├── db.php                    PDO singleton
-│   ├── response.php              json_success(), json_error(), read_json_body()
-│   ├── session.php               Session bootstrap
-│   └── validation.php            clean_str(), clean_int(), valid_email(), ...
-├── js/
-│   ├── api.js                    AJAX wrapper with custom ApiError class
-│   ├── main.js                   Page-level controllers
-│   └── update-reviews.js         Reviews-specific helpers
-├── sql/
-│   ├── schema.sql                14-table schema with FKs, indexes, constraints
-│   └── seed-lookups.sql          Tours, add-ons, and promo codes
-├── *.html                        12 pages (index, home, explore, details, ...)
-├── .htaccess                     Apache configuration
-└── README.md                     This file
+├── api/              PHP endpoints (JSON), grouped by module
+├── assets/           Icons and destination photos
+├── components/       Shared navbar and footer
+├── config/           Database credentials
+├── css/, js/         Frontend styles and scripts
+├── data/spots.json   Clean UTF-8 source for the catalog seed
+├── docs/
+│   ├── DBA/          Current project: redevelopment plan + reference dataset
+│   └── webdev/       Archive of the Web Development deliverables
+├── includes/         Shared PHP helpers (PDO, sessions, validation, responses)
+├── sql/              Database scripts (v1 now; v2 scripts are added during implementation)
+└── *.html            App pages
 ```
-
----
-
-## API Reference
-
-All endpoints return JSON with a consistent envelope:
-
-```json
-// Success
-{ "success": true, "data": { ... }, "message": "Optional human-readable note" }
-
-// Error
-{ "success": false, "error": "Human-readable error", "code": "machine_code", "details": null }
-```
-
-### Endpoints
-
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| `POST` | `/api/auth/register.php` | — | Create account |
-| `POST` | `/api/auth/login.php` | — | Establish session |
-| `POST` | `/api/auth/logout.php` | ✓ | Destroy session |
-| `GET`  | `/api/auth/session.php` | — | Read current session |
-| `GET`  | `/api/spots/list.php` | — | List destinations (filterable, sortable) |
-| `GET`  | `/api/spots/get.php` | — | Get one destination by slug |
-| `GET`  | `/api/spots/tours.php` | — | List tour packages + add-ons + time slots |
-| `POST` | `/api/saved/toggle.php` | ✓ | Save or unsave a destination |
-| `GET`  | `/api/saved/list.php` | ✓ | List current user's saved destinations |
-| `GET`  | `/api/reviews/list.php` | — | List reviews for a spot |
-| `POST` | `/api/reviews/create.php` | ✓ | Post a new review |
-| `POST` | `/api/reviews/update.php` | ✓ | Edit current user's review |
-| `POST` | `/api/reviews/delete.php` | ✓ | Delete current user's review |
-| `POST` | `/api/promos/validate.php` | — | Validate a promo code |
-| `POST` | `/api/bookings/create.php` | — | Create a booking (guest allowed) |
-| `GET`  | `/api/bookings/list.php` | ✓ | List current user's bookings |
-| `POST` | `/api/bookings/cancel.php` | ✓ | Cancel an upcoming booking |
-
-All authenticated endpoints return HTTP 401 with `code: "auth_required"` when called without an active session.
-
----
-
-## Security Notes
-
-- **Password storage.** Plaintext passwords are never stored or logged. `password_hash()` with the default bcrypt algorithm hashes on registration; `password_verify()` performs a constant-time comparison on login.
-- **SQL injection.** Every database call uses PDO prepared statements with parameter binding. No string concatenation of user input into SQL anywhere.
-- **Cross-user enumeration.** Ownership-restricted endpoints (review update/delete, booking cancel) return HTTP 404 — not 403 — when the requesting user doesn't own the row. This prevents attackers from learning which IDs exist.
-- **Server-side total enforcement.** The bookings module recomputes prices server-side using database values. Client-supplied `total` is ignored entirely.
-- **Honeypot anti-spam.** The contact form includes a CSS-hidden input that bots fill but humans don't. IP-based rate limiting caps submissions at five per hour.
-- **Session cookies.** Configured `HttpOnly` and `SameSite=Lax` to defend against XSS cookie theft and basic CSRF.
 
 ---
 
 ## Documentation
 
-This repository ships with three documentation surfaces:
-
-| Document | Purpose | Audience |
-|---|---|---|
-| `README.md` (this file) | Project orientation, setup, API overview | Anyone opening the repo |
-| `docs/FRONTEND_DOCUMENTATION.md` | Frontend architecture, design system, and recent updates | Frontend developers |
-| `docs/Backend/` | Implementation modules 00–12 (architecture → testing) | Developers building or auditing the system |
-| `docs/Backend/12-DOCUMENTATION.md` | **Formal 13-section project documentation per the course rubric** | Course rubric evaluators |
-
-The complete rubric-aligned documentation deliverable lives in **`docs/Backend/12-DOCUMENTATION.md`** with all 13 required sections (Title Page, Introduction, Objectives, Scope and Limitations, System Features, Use Case Diagram, ERD, Data Dictionary, Database Design, Interface Design, Testing Results, Conclusion, References).
+| Document | Purpose |
+|---|---|
+| [`docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md`](docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md) | The full plan: v1 audit, v2 schema, query pack, security, phases |
+| [`docs/DBA/data/README.md`](docs/DBA/data/README.md) | Dataset sources, verification and conflict notes |
+| `docs/DBA/01`–`06` *(planned)* | Normalization, data dictionary, query pack with results, security, backup and recovery, demo script |
+| [`docs/webdev/`](docs/webdev/README.md) | Web Development phase: architecture, modules, defense materials |
+| [`CLAUDE.md`](CLAUDE.md) | Orientation and conventions for contributors and AI assistants |
 
 ---
-
 
 ## Acknowledgments
 
-- **Course staff** of COMP-20163 Web Development at PUP CCIS for the project brief, rubric, and feedback.
-- **Leaflet** — open-source JavaScript library for interactive maps.
-- **OpenStreetMap** contributors for the base map tiles, used under the Open Database License (ODbL).
-- **Unsplash** photographers whose images appear in the destination galleries, used under the Unsplash License.
-- **The PHP Group** and **Oracle MySQL team** for the open-source server stack the project depends on.
+- **Philippine Statistics Authority** census figures, via **PhilAtlas**, and **Wikipedia** municipality articles, for the reference dataset. Sources are listed per file in `docs/DBA/data/`.
+- **Leaflet** and **OpenStreetMap** contributors for the map (ODbL).
+- **Unsplash** photographers whose images appear in destination galleries, used under the Unsplash License.
+- Our Web Development and Database Administration instructors at PUP CCIS for their feedback.
 
 ---
 
-## License & Academic Integrity
+## Academic Use
 
-All source code in this repository is original work produced by Group 5 for the COMP-20163 Web Development course at the Polytechnic University of the Philippines. External libraries (Leaflet, OpenStreetMap tiles) and assets (Unsplash images) are used under their respective open-source or open-content licenses as noted above.
-
-This project is submitted in partial fulfillment of the course requirements and is not intended for commercial use.
-
----
+This project is submitted in partial fulfillment of the Database Administration course requirements at the Polytechnic University of the Philippines. It builds on our earlier Web Development (COMP-20163) project. It is not intended for commercial use.
 
 *Tara! Let's go explore Pangasinan.*
