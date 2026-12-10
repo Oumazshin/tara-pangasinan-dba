@@ -1,0 +1,146 @@
+# sql/ — setup, build order, and how to continue
+
+Practical reference for this folder: what each file is, the order to run
+them in, and the commands to use. For *project* status (what's done, what's
+not, open decisions) see [docs/DBA/SESSION_HANDOFF.md](../docs/DBA/SESSION_HANDOFF.md).
+For the *target design* (why the schema looks like this) see
+[docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md](../docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md).
+
+## Prerequisites
+
+- XAMPP's MariaDB running (start it from the XAMPP Control Panel if
+  `mysql.exe` below refuses to connect).
+- **Use XAMPP's own client, not whatever `mysql` resolves to on PATH.**
+  This machine also has a MySQL 8 client on PATH, which is a different
+  product from the MariaDB 10.4 server XAMPP runs — mixing them causes
+  confusing errors. Always use the full path:
+  ```
+  C:\xampp\mysql\bin\mysql.exe
+  ```
+- Always pass `--default-character-set=utf8mb4`. Every file in here is
+  UTF-8 and contains `₱`, `–` and other non-ASCII characters; without this
+  flag the client's own default charset can mangle them on the way in.
+
+## ⚠️ Never pipe a `.sql` file through PowerShell
+
+```powershell
+# DON'T — this is exactly how sql/legacy/seed-spots.sql became UTF-16 and
+# "₱" turned into "Γé▒" the first time around.
+Get-Content file.sql | & C:\xampp\mysql\bin\mysql.exe ...
+mysql.exe ... < file.sql
+```
+
+Always use MySQL's own `source` command instead, with a full Windows-style
+path (forward slashes are fine):
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root -e "source C:/Users/Shouma/Desktop/Shouma/htdocs/tara-pangasinan/sql/01_schema.sql"
+```
+
+This applies to every `source` command below — swap in the absolute path on
+whatever machine you're running on.
+
+## Build order
+
+Run these **in order**, every time you rebuild from scratch:
+
+| # | File | What it does | Depends on |
+|---|---|---|---|
+| 1 | `00_database.sql` | `DROP DATABASE IF EXISTS` + `CREATE DATABASE tara_pangasinan` (utf8mb4) | — |
+| 2 | `01_schema.sql` | All 29 tables, named FKs/CHECKs, indexes | `00` |
+| 3 | `02_seed_reference.sql` | Province, districts, 48 municipalities, 144 census rows, categories, time_slots, addons, promos, tour_badges | `01` |
+| 4 | `03_seed_catalog.sql` | 14 tourist_spots, 5 delicacies, 5 festivals, activities, fees, images, tips, junction tables | `02` |
+| 5 | `04_seed_tours.sql` | 24 tours, tour_spots, tour_inclusions | `02` |
+| 6 | `05_seed_demo.sql` | 10 users, 40 reviews, saved_spots, 15 bookings, booking_addons, contact_messages | `02`, `03`, `04` |
+| — | `tests/verify.sql` | 23 PASS/FAIL sanity checks — run this last, every time | `00`–`05` |
+
+**Not yet written** (next phases — see `SESSION_HANDOFF.md` §6 for the full
+list): `06_views.sql`, `07_routines.sql`, `08_triggers.sql`, `09_security.sql`.
+When they exist, **`08_triggers.sql` must run after all the seeds**, not
+before — the demo bookings in `05_seed_demo.sql` have past dates, which the
+date-validating trigger would otherwise reject. `09_security.sql` runs as
+`root` (it creates the `tara_app`/`tara_report`/`tara_admin` accounts), not
+through the app's own connection.
+
+### One-shot rebuild
+
+There's no `scripts/build-db.ps1` yet (planned, not built — handoff §8).
+Until it exists, run each step by hand:
+
+```powershell
+$base = "C:/Users/Shouma/Desktop/Shouma/htdocs/tara-pangasinan/sql"
+$mysql = "C:\xampp\mysql\bin\mysql.exe"
+foreach ($f in @("00_database.sql","01_schema.sql","02_seed_reference.sql","03_seed_catalog.sql","04_seed_tours.sql","05_seed_demo.sql")) {
+    & $mysql --default-character-set=utf8mb4 -u root -e "source $base/$f"
+}
+& $mysql --default-character-set=utf8mb4 -u root tara_pangasinan --table -e "source $base/tests/verify.sql"
+```
+
+If every row in the `verify.sql` output says `PASS`, the rebuild worked.
+
+## Folder map
+
+```
+sql/
+├── 00_database.sql, 01_schema.sql     schema (Phase 2)
+├── 02_seed_reference.sql ... 05_seed_demo.sql   seeds (Phase 3)
+├── 06_views.sql, 07_routines.sql,     NOT YET WRITTEN (Phase 4)
+│   08_triggers.sql
+├── 09_security.sql                     NOT YET WRITTEN (Phase 5)
+├── queries/
+│   ├── 01_crud.sql                     4 of its eventual ~7 queries
+│   ├── 02_joins.sql                    3 of its eventual ~4 queries
+│   ├── 03_aggregates.sql               3 of its eventual ~6 queries
+│   └── 04_subqueries.sql ... 09_performance.sql   NOT YET WRITTEN (Phase 6)
+├── tests/
+│   └── verify.sql                      23 checks, all passing
+└── legacy/                             v1 schema/seeds, archived read-only —
+                                         never run these against the live DB;
+                                         they're the "before" for the presentation
+```
+
+`scripts/gen_reference_seed.php` and `scripts/gen_catalog_seed.php` (one
+level up, in `scripts/`) are what *generated* `02_seed_reference.sql` and
+`03_seed_catalog.sql`. Don't hand-edit those two seed files directly — edit
+the CSVs in `docs/DBA/data/` or the `$OVERRIDES` table in
+`gen_catalog_seed.php`, then regenerate:
+
+```powershell
+cd C:\Users\Shouma\Desktop\Shouma\htdocs\tara-pangasinan
+php scripts/gen_reference_seed.php > sql/02_seed_reference.sql
+php scripts/gen_catalog_seed.php > sql/03_seed_catalog.sql
+```
+
+`04_seed_tours.sql` and `05_seed_demo.sql` are hand-written (not generated) —
+edit them directly.
+
+## Running the query pack
+
+Each file in `queries/` is meant to be run after a full rebuild, with
+`--table` so the output is readable:
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root tara_pangasinan --table -e "source C:/.../sql/queries/01_crud.sql"
+```
+
+`01_crud.sql`'s last query (`Q04`) is **supposed to fail** with error 1451 —
+that's the point (deleting a municipality that still has tourist spots). If
+you add a new query that mutates data, wrap it in
+`START TRANSACTION ... ROLLBACK` like the others, so the pack can be re-run
+without changing the seeded data. **Whatever output a query produces, copy
+it into `docs/DBA/03-QUERY-PACK.md` verbatim — never type an expected result
+by hand.**
+
+## Continuing the work
+
+If you're picking this up to keep going (Phase 4 onward), in order:
+
+1. Read `docs/DBA/SESSION_HANDOFF.md` for exactly where things stand.
+2. Read `docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md` §4.6–4.9 for what Phases 4–5
+   need (views, routines, triggers, security) — the table/column names are
+   already fixed by `01_schema.sql`, so those sections are close to a literal
+   spec at this point.
+3. Rebuild the DB with the steps above first, so you're working against a
+   known-good state before adding anything.
+4. After adding `06`–`09`, re-run `tests/verify.sql` and add new checks for
+   whatever you just built (e.g. "does the audit trigger actually log a row").
