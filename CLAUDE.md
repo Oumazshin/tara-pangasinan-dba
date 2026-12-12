@@ -15,7 +15,7 @@ Orientation for Claude Code and any contributor: what the project is now, what t
 | Guarin, Pauline | Documentation Lead |
 | Soriano, Shouma King | Backend Lead & UI/UX Designer |
 
-**Status (2026-12-12):** The v2 database (`sql/00`–`09`), its tests and the API migration and the Towns pages (municipality-first navigation) are done; the query pack, backup/restore and final docs are next. Live progress: [docs/DBA/SOLO_COMPLETION_PLAN.md](docs/DBA/SOLO_COMPLETION_PLAN.md). Rebuild + DB tests: `scripts/build-db.ps1 -Force`; API tests: `scripts/test-api.ps1 -Force` (rebuilds the DB before and after).
+**Status (2026-12-12):** The v2 database (`sql/00`–`09`), its tests, the API migration, the Towns pages (municipality-first navigation) and the 96-query pack are done; backup/restore, final testing and the docs are next. Live progress: [docs/DBA/SOLO_COMPLETION_PLAN.md](docs/DBA/SOLO_COMPLETION_PLAN.md). Rebuild + DB tests: `scripts/build-db.ps1 -Force`; API tests: `scripts/test-api.ps1 -Force` (rebuilds the DB before and after); query pack + `docs/DBA/03-QUERY-PACK.md`: `scripts/run-queries.ps1 -Force`.
 
 ---
 
@@ -65,7 +65,7 @@ tara-pangasinan/
 │   └── webdev/     web-dev archive
 ├── includes/       auth.php, db.php, db_errors.php, response.php, session.php, validation.php;
 │                   shared per area: spots.php, bookings.php, promos.php, reviews.php, locations.php
-├── scripts/        build-db.ps1, test-security.ps1, test-api.ps1 (PowerShell, XAMPP client)
+├── scripts/        build-db.ps1, test-security.ps1, test-api.ps1, run-queries.ps1 (PowerShell, XAMPP client)
 ├── sql/            v1 scripts today; v2 scripts (00–09, queries/, tests/) per handoff section 8
 └── *.html          app pages
 ```

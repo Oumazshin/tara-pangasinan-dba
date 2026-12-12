@@ -87,10 +87,15 @@ sql/
 │   08_triggers.sql
 ├── 09_security.sql                     roles, accounts, grants (Phase 5)
 ├── queries/
-│   ├── 01_crud.sql                     4 of its eventual ~7 queries
-│   ├── 02_joins.sql                    3 of its eventual ~4 queries
-│   ├── 03_aggregates.sql               3 of its eventual ~6 queries
-│   └── 04_subqueries.sql ... 09_performance.sql   NOT YET WRITTEN (Phase 6)
+│   ├── 01_crud.sql                     Q01–Q17  CRUD + the five integrity errors
+│   ├── 02_joins.sql                    Q18–Q25
+│   ├── 03_aggregates.sql               Q26–Q36  incl. province totals derived from towns
+│   ├── 04_subqueries.sql               Q37–Q44
+│   ├── 05_advanced.sql                 Q45–Q54  window functions, CTE, CASE, UNION, dates
+│   ├── 06_views_routines.sql           Q55–Q69
+│   ├── 07_transactions.sql             Q70–Q75  savepoints, two-session isolation + lock demos
+│   ├── 08_security.sql                 Q76–Q85  grants, runs as each account, audit
+│   └── 09_performance.sql              Q86–Q96  EXPLAIN, FULLTEXT, utf8mb4
 ├── tests/
 │   ├── verify.sql                      38 read-only checks
 │   └── behavior.sql                    13 trigger/procedure tests (rolled back)
@@ -116,20 +121,22 @@ edit them directly.
 
 ## Running the query pack
 
-Each file in `queries/` is meant to be run after a full rebuild, with
-`--table` so the output is readable:
+The normal way: `scripts/run-queries.ps1 -Force` rebuilds the database, runs every
+query, checks each `-- Expected:` line (row count and error numbers) against the
+real output, and regenerates `docs/DBA/03-QUERY-PACK.md`. By hand, run a file after
+a full rebuild with `--table` (and `--force`, so the intended errors don't stop it):
 
 ```powershell
-C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root tara_pangasinan --table -e "source C:/.../sql/queries/01_crud.sql"
+C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root -P 3307 tara_pangasinan --table --force -e "source C:/.../sql/queries/01_crud.sql"
 ```
 
-`01_crud.sql`'s last query (`Q04`) is **supposed to fail** with error 1451 —
-that's the point (deleting a municipality that still has tourist spots). If
-you add a new query that mutates data, wrap it in
-`START TRANSACTION ... ROLLBACK` like the others, so the pack can be re-run
-without changing the seeded data. **Whatever output a query produces, copy
-it into `docs/DBA/03-QUERY-PACK.md` verbatim — never type an expected result
-by hand.**
+Queries that are **supposed to fail** say so in their `Expected:` line (for example
+Q04: error 1451, deleting a municipality that still has tourist spots). A new
+query needs the `-- ── Qnn · Title ──` / `-- Concept:` / `-- Expected:` header, an
+`ORDER BY`, and — if it writes — `START TRANSACTION … ROLLBACK`, so the pack can be
+re-run without changing the seeded data. Never print `NOW()`, `CURDATE()` or a new
+AUTO_INCREMENT id (they change between runs). **Never type an expected result by
+hand: rerun the script.**
 
 ## Continuing the work
 
