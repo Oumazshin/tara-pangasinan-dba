@@ -11,6 +11,7 @@
  *   1452            referenced row missing       → 422
  *   4025 / 3819     CHECK violated (MariaDB/MySQL) → 422
  *   1644            trigger SIGNAL               → 422 + trigger's message
+ *   1205 / 1213     lock wait timeout / deadlock → 409 (retryable)
  *   50400–50599     procedure SIGNAL             → errno − 50000 + message
  *                   (sql/07_routines.sql: 50404, 50409, 50422)
  *   anything else   logged server-side           → 500 generic
@@ -39,6 +40,8 @@ function db_error_info(PDOException $e): ?array
         case 4025:
         case 3819: return [422, 'constraint_violation', 'A value is outside the allowed range.'];
         case 1644: return [422, 'rule_violation',       $text];
+        case 1205:                                       // lock wait timeout
+        case 1213: return [409, 'busy',                 'Another request was changing the same data. Please try again.'];
     }
     return null;
 }

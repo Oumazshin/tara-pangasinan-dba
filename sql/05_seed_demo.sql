@@ -11,19 +11,21 @@
 USE tara_pangasinan;
 
 -- ─── Users ──────────────────────────────────────────────────────────────────
--- All ten share the documented demo password 'panelpass1' (same bcrypt hash
--- as sql/legacy/seed-demo.sql, reused per CLAUDE.md).
+-- All ten share the documented demo password 'panelpass1' (one bcrypt hash,
+-- generated with PHP password_hash and checked with password_verify).
+-- The hash copied from sql/legacy/seed-demo.sql did NOT verify against
+-- 'panelpass1', so the demo login never worked; replaced 2026-12-12.
 INSERT INTO users (email, password_hash, first_name, last_name, phone, city, bio, created_at) VALUES
-    ('demo@panel.test',  '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Demo',  'User',       '+63 917 000 0000', 'Dagupan City, Pangasinan',  'Test account for panel demonstration.',   '2026-01-05 09:00:00'),
-    ('maria@test.com',   '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Maria', 'Santos',     '+63 918 111 2222', 'Alaminos City, Pangasinan', 'I love island hopping!',                  '2026-01-10 10:15:00'),
-    ('juan@test.com',    '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Juan',  'dela Cruz',  '+63 919 333 4444', 'Lingayen, Pangasinan',      'Proud Pangasinanon.',                     '2026-01-18 14:30:00'),
-    ('anna@test.com',    '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Anna',  'Reyes',      '+63 920 555 6666', 'Bolinao, Pangasinan',       'Nature photographer.',                    '2026-02-02 08:45:00'),
-    ('carlo@test.com',   '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Carlo', 'Garcia',     '+63 921 777 8888', 'Dagupan City, Pangasinan',  'Food and travel enthusiast.',             '2026-02-14 16:00:00'),
-    ('liza@test.com',    '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Liza',  'Fernandez',  '+63 922 123 4567', 'San Carlos City, Pangasinan','Weekend road-tripper.',                   '2026-03-01 11:20:00'),
-    ('mark@test.com',    '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Mark',  'Villanueva', '+63 923 234 5678', 'Urdaneta City, Pangasinan', 'Hiking and trekking fan.',                '2026-03-15 09:40:00'),
-    ('grace@test.com',   '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Grace', 'Tamayo',     '+63 924 345 6789', 'Calasiao, Pangasinan',      'Always hunting for local delicacies.',    '2026-04-02 13:10:00'),
-    ('paolo@test.com',   '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Paolo', 'Ramos',      '+63 925 456 7890', 'Villasis, Pangasinan',      'First-time solo traveler.',               '2026-04-20 15:50:00'),
-    ('jenny@test.com',   '$2y$12$3CX7kU.c9n2tRN3eP9B7MePQH1UxZVscq84mNKKJMjf3c8TKSCmDu', 'Jenny', 'Castro',     '+63 926 567 8901', 'Anda, Pangasinan',          'Beach person through and through.',       '2026-05-05 17:25:00');
+    ('demo@panel.test',  '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Demo',  'User',       '+63 917 000 0000', 'Dagupan City, Pangasinan',  'Test account for panel demonstration.',   '2026-01-05 09:00:00'),
+    ('maria@test.com',   '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Maria', 'Santos',     '+63 918 111 2222', 'Alaminos City, Pangasinan', 'I love island hopping!',                  '2026-01-10 10:15:00'),
+    ('juan@test.com',    '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Juan',  'dela Cruz',  '+63 919 333 4444', 'Lingayen, Pangasinan',      'Proud Pangasinanon.',                     '2026-01-18 14:30:00'),
+    ('anna@test.com',    '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Anna',  'Reyes',      '+63 920 555 6666', 'Bolinao, Pangasinan',       'Nature photographer.',                    '2026-02-02 08:45:00'),
+    ('carlo@test.com',   '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Carlo', 'Garcia',     '+63 921 777 8888', 'Dagupan City, Pangasinan',  'Food and travel enthusiast.',             '2026-02-14 16:00:00'),
+    ('liza@test.com',    '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Liza',  'Fernandez',  '+63 922 123 4567', 'San Carlos City, Pangasinan','Weekend road-tripper.',                   '2026-03-01 11:20:00'),
+    ('mark@test.com',    '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Mark',  'Villanueva', '+63 923 234 5678', 'Urdaneta City, Pangasinan', 'Hiking and trekking fan.',                '2026-03-15 09:40:00'),
+    ('grace@test.com',   '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Grace', 'Tamayo',     '+63 924 345 6789', 'Calasiao, Pangasinan',      'Always hunting for local delicacies.',    '2026-04-02 13:10:00'),
+    ('paolo@test.com',   '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Paolo', 'Ramos',      '+63 925 456 7890', 'Villasis, Pangasinan',      'First-time solo traveler.',               '2026-04-20 15:50:00'),
+    ('jenny@test.com',   '$2y$12$BB1O5z7aM998IOX7Qh/9kuQPiAcIls9iM/25OHYOpIGgS.7XTGA8e', 'Jenny', 'Castro',     '+63 926 567 8901', 'Anda, Pangasinan',          'Beach person through and through.',       '2026-05-05 17:25:00');
 
 -- ─── Reviews ────────────────────────────────────────────────────────────────
 -- Spread across 11 of the 14 spots. saint-james-bolinao, sky-plaza and

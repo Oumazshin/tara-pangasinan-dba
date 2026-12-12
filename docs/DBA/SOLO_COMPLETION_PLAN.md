@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-12 · **Current phase:** 4 (API migration)
+**Last updated:** 2026-12-12 · **Current phase:** 5 (frontend)
 
 ---
 
@@ -21,7 +21,8 @@
 | Schema + seeds | 29 tables, seeds 02–05 build cleanly (the old handoff's "23 checks" was a miscount; there were 30). |
 | Views / routines / triggers | 8 views, 1 function + 3 procedures, 12 triggers (`06`–`08`). Build + tests: **51/51 PASS** (38 read-only in `verify.sql`, 13 in `behavior.sql`). |
 | Security | `09_security.sql`: 3 roles/accounts. App connects as `tara_app` (no root). 25 allow/deny checks PASS. Total build checks: **76/76 PASS**. |
-| Live app | Page shells load (200). Every API call returns a clean JSON 500 (log: 1142 on v1 table `spots`) because `api/*.php` still queries v1 tables → Phase 4. |
+| API | All 22 v1 endpoints run on v2 (slug contract and response keys kept) + 6 new (`locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`). `scripts/test-api.ps1`: **113/113 PASS**, twice. |
+| Live app | Pages load; the v1 pages use the migrated API. Towns pages, breadcrumbs and the price-preview fix are Phase 5. |
 | HTTP lockdown | `sql/`, `config/`, `includes/`, `docs/`, `scripts/` return **403** (verified). |
 
 ## 2. Machine-local setup (outside git) on James's PC
@@ -42,8 +43,8 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 1 | Environment & baseline | ✅ Done | Build script works; verify 30/30; 403s verified |
 | 2 | Views, routines, triggers (`06`–`08`) | ✅ Done | Views return rows; CALLs work; past-date booking → 1644; illegal status change → 1644; cancel sets `cancelled_at`; audit rows written without password data |
 | 3 | Security (`09_security.sql`, `db_errors.php`, `@app_user_id`, CORS removal) | ✅ Done | `SHOW GRANTS` per handoff §4.9; `tara_app` DELETE spot → 1142; `tara_report` SELECT `password_hash` → 1143; app runs as `tara_app` |
-| 4 | API migration to v2 + new endpoints + `scripts/test-api.ps1` | ⏳ Next | Every endpoint passes; DB effects checked |
-| 5 | Frontend: Towns pages, navbar, breadcrumbs, filters | ☐ | Home → Towns → Town → Spot → review/save/book/cancel in browser, desktop + mobile, no console errors |
+| 4 | API migration to v2 + new endpoints + `scripts/test-api.ps1` | ✅ Done | Every endpoint passes; DB effects checked |
+| 5 | Frontend: Towns pages, navbar, breadcrumbs, filters | ⏳ Next | Home → Towns → Town → Spot → review/save/book/cancel in browser, desktop + mobile, no console errors |
 | 6 | Query pack `04`–`09` + finish `01`–`03`, real output in `03-QUERY-PACK.md` | ☐ | Fresh build + pack run twice → identical output |
 | 7 | Testing, performance, backup/restore scripts, fresh-clone test | ☐ | Restore into `tara_pangasinan_restore` passes verify |
 | 8 | Docs: ERD, data dictionary, security, backup, install, demo script, final report + screenshots | ☐ | All criteria-doc sections present and accurate |
@@ -58,6 +59,9 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 4 | `verify.sql` hard-codes `USE tara_pangasinan`, so it can't verify a restored copy under another name. | Phase 7 |
 | 5 | `data/spots.json` is web-readable (public catalog text only, no secrets). | Leave; note in security doc |
 | 6 | ~~Seed bookings TPGS1T2U3, TPGB1C2D3, TPGQ7R8S9 had totals that ignored their add-ons~~ (₱3,600 / ₱680 / ₱1,200 vs the app's rule ₱5,400 / ₱1,530 / ₱3,300). | **Fixed** in `05_seed_demo.sql`; `verify.sql` now checks every total. Revenue numbers in `03-QUERY-PACK.md` (03_aggregates) are stale until Phase 6 regenerates them. |
+| 7 | `plan.html` previews a different price than the server charges (children at 50 %, add-ons once per group; server rule: add-ons per paying guest, children full price). Server total is what is stored. | Phase 5: make `computeTotal()` match the server rule (or show the server's quote) |
+| 8 | ~~Demo password hash~~ copied from v1 `seed-demo.sql` did not verify against `panelpass1`: the demo login never worked. | **Fixed** (Phase 4): real bcrypt hash in `05_seed_demo.sql`; `test-api.ps1` logs in with it |
+| 9 | `details.html` "Nearby" still filters `spots/list` client-side; `spots/nearby.php` exists. Ratings of 0 still render as 0 stars. | Phase 5 |
 
 ## 5. Decisions
 
@@ -75,6 +79,14 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | `tara_report` gets no `v_booking_details` (contact e-mail/phone) but may `CALL sp_sales_report` | Reporting needs aggregates, not customer PII |
 | 2026-12-12 | `includes/db.php` now requires `session.php`, installs the JSON exception handler and sets `@app_user_id` | One place covers every endpoint; fixes v1's fatal-error 500s with empty bodies |
 | 2026-12-12 | CSRF: SameSite=Lax cookie + reject POSTs whose `Origin` host ≠ `Host` (in `session.php`); `session.use_strict_mode=1` | Cheap defence in depth; no token plumbing needed for a same-origin JSON API |
+| 2026-12-12 | Shared include per area (`includes/spots.php`, `bookings.php`, `promos.php`, `reviews.php`, `locations.php`) | One formatter / price rule used by every endpoint, so `list`, `get`, `nearby` and the town page can't drift apart; v1 duplicated these |
+| 2026-12-12 | Capacity check locks the **tour row** (`SELECT … FOR UPDATE`), then sums the slot | Serializes concurrent bookings for one tour with no gap-lock deadlocks; deadlock/lock timeout still maps to 409 |
+| 2026-12-12 | Invalid promo / unknown add-on now **reject** the booking (422); v1 silently dropped them | The customer must never be charged something other than what they chose |
+| 2026-12-12 | The "book at least one day ahead" rule is left to the trigger (PHP only checks the date format) | Shows DB-level enforcement; message reaches the user via 1644 → 422 |
+| 2026-12-12 | Reviews list uses `v_public_reviews` ("Maria S." instead of the full name) | Less personal data on a public page |
+| 2026-12-12 | `bookings/update` recomputes from the booking's own snapshots (`unit_price`, `price_charged`) | v1 used today's tour price; a later price change must not alter an existing booking |
+| 2026-12-12 | Login throttle: 5 failures per e-mail in 15 min → 429 (`login_attempts`) | Handoff "Should"; cheap, uses the existing table and index |
+| 2026-12-12 | `test-api.ps1` rebuilds the DB before and after | API writes are real; rebuild gives repeatable results and restores the seeded demo state |
 | 2026-12-12 | Behaviour tests use MariaDB anonymous blocks (`BEGIN NOT ATOMIC`) with handlers, rolled back | Turns expected errors into PASS/FAIL rows without leaving data behind (MariaDB-only syntax; acceptable since 10.4 is the target) |
 
 ## 6. Validation log
@@ -88,12 +100,13 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | Phase 2 build (`00`–`08`) + tests | **51 PASS / 0 FAIL**; `behavior.sql` run twice more → 13/13 each time, `audit_log` still empty, seed rows unchanged |
 | 2026-12-12 | `CALL sp_nearby_spots('hundred-islands', 30)` | 5 spots, nearest Tondol (10.91 km); `fn_distance_km` 0.1° latitude = 11.12 km |
 | 2026-12-12 | `CALL sp_sales_report(2026)` | 6 rows (Feb–Sep), cancelled excluded |
-
 | 2026-12-12 | Phase 3 build + all tests | **76 PASS / 0 FAIL** (38 verify, 13 behaviour, 25 security) |
 | 2026-12-12 | HTTP: v1 endpoint as `tara_app` | `{"success":false,…,"code":"server_error"}` 500; log shows 1142 on `spots` → proves app is not root |
 | 2026-12-12 | HTTP: POST with `Origin: http://evil.example` | 403 `bad_origin`; same-origin POST reaches validation (422) |
 | 2026-12-12 | Response headers on `home.html` | `nosniff`, `SAMEORIGIN`, `same-origin` present; no `Access-Control-Allow-Origin`, no `X-Powered-By` |
+| 2026-12-12 | `scripts/test-api.ps1 -Force` (all endpoints, guest + demo user, DB effects read back) | **113 PASS / 0 FAIL**; second run identical; DB restored (audit_log 0 rows, 15 bookings), no stray upload files, no PHP warnings in the log |
+| 2026-12-12 | `build-db.ps1` after the seed hash fix | **76 PASS / 0 FAIL** |
 
 ## 7. Next action
 
-Phase 4: rewrite every `api/**` endpoint against v2 (slug ↔ id at the boundary, keep response keys), add `locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`; bookings via slots/capacity check/`sp_cancel_booking`; login sets `last_login_at` + `db_set_app_user`; write `scripts/test-api.ps1`. Any 1142 during this means a missing grant in `09_security.sql`.
+Phase 5: `municipalities.html` + `municipality.html?slug=` (from `locations/*`), navbar "Towns" link, home "Explore by District", explore municipality/district filter + categories from the API, details breadcrumb + `spots/nearby` + "No reviews yet", plan.html price preview = server rule (backlog 7). Then a browser walkthrough, desktop + mobile, no console errors.

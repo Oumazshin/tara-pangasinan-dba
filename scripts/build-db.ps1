@@ -100,3 +100,4 @@ $fail = @($rows | Where-Object { $_ -match "`tFAIL$" })
 $rows | ForEach-Object { Write-Host ("  " + ($_ -replace "`t", '  ')) }
 Write-Host ("`n{0} checks: {1} PASS, {2} FAIL" -f $rows.Count, ($rows.Count - $fail.Count), $fail.Count)
 if ($fail.Count -gt 0 -or $rows.Count -eq 0) { exit 1 }
+exit 0   # explicit: otherwise callers see the exit code of the last denied mysql check
