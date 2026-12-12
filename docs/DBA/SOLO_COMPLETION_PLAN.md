@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-12 · **Current phase:** 3 (security)
+**Last updated:** 2026-12-12 · **Current phase:** 4 (API migration)
 
 ---
 
@@ -20,7 +20,8 @@
 | Web server | XAMPP Apache 2.4.58 + PHP 8.2.12, repo served at `http://localhost/tara-pangasinan/` via [setup/httpd-tara.conf.example](setup/httpd-tara.conf.example). |
 | Schema + seeds | 29 tables, seeds 02–05 build cleanly (the old handoff's "23 checks" was a miscount; there were 30). |
 | Views / routines / triggers | 8 views, 1 function + 3 procedures, 12 triggers (`06`–`08`). Build + tests: **51/51 PASS** (38 read-only in `verify.sql`, 13 in `behavior.sql`). |
-| Live app | Page shells load (200). Every API call fails (500) because `api/*.php` still queries v1 tables → Phase 4. |
+| Security | `09_security.sql`: 3 roles/accounts. App connects as `tara_app` (no root). 25 allow/deny checks PASS. Total build checks: **76/76 PASS**. |
+| Live app | Page shells load (200). Every API call returns a clean JSON 500 (log: 1142 on v1 table `spots`) because `api/*.php` still queries v1 tables → Phase 4. |
 | HTTP lockdown | `sql/`, `config/`, `includes/`, `docs/`, `scripts/` return **403** (verified). |
 
 ## 2. Machine-local setup (outside git) on James's PC
@@ -29,7 +30,8 @@
 - `C:\xampp\mysql\my.ini` (new): `[client] port=3307, protocol=TCP, default-character-set=utf8mb4`. Needed because XAMPP's `mysql.exe` does **not** read `bin\my.ini`; without it the client silently connects to MySQL 8 on 3306.
 - `C:\xampp\phpMyAdmin\config.inc.php`: `port = '3307'` (backup `.bak`).
 - `C:\xampp\apache\conf\extra\httpd-tara.conf` + `Include` line at the end of `httpd.conf` (backup `httpd.conf.bak`).
-- `config/database.php` (git-ignored): copied from the example, `port => 3307`.
+- `config/database.php` (git-ignored): `tara_app`, a random local password, `port => 3307`. `build-db.ps1` applies that password to the account after `09_security.sql`.
+- `tara_report` / `tara_admin` keep the placeholder passwords from `09_security.sql` (local, `@localhost` only). Root keeps XAMPP's empty password (changing it breaks phpMyAdmin's default config — handoff §4.9).
 
 Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` (reads the port from `config/database.php`).
 
@@ -39,8 +41,8 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 |---|---|---|---|
 | 1 | Environment & baseline | ✅ Done | Build script works; verify 30/30; 403s verified |
 | 2 | Views, routines, triggers (`06`–`08`) | ✅ Done | Views return rows; CALLs work; past-date booking → 1644; illegal status change → 1644; cancel sets `cancelled_at`; audit rows written without password data |
-| 3 | Security (`09_security.sql`, `db_errors.php`, `@app_user_id`, CORS removal) | ⏳ Next | `SHOW GRANTS` per handoff §4.9; `tara_app` DELETE spot → 1142; `tara_report` SELECT `password_hash` → 1143; app runs as `tara_app` |
-| 4 | API migration to v2 + new endpoints + `scripts/test-api.ps1` | ☐ | Every endpoint passes; DB effects checked |
+| 3 | Security (`09_security.sql`, `db_errors.php`, `@app_user_id`, CORS removal) | ✅ Done | `SHOW GRANTS` per handoff §4.9; `tara_app` DELETE spot → 1142; `tara_report` SELECT `password_hash` → 1143; app runs as `tara_app` |
+| 4 | API migration to v2 + new endpoints + `scripts/test-api.ps1` | ⏳ Next | Every endpoint passes; DB effects checked |
 | 5 | Frontend: Towns pages, navbar, breadcrumbs, filters | ☐ | Home → Towns → Town → Spot → review/save/book/cancel in browser, desktop + mobile, no console errors |
 | 6 | Query pack `04`–`09` + finish `01`–`03`, real output in `03-QUERY-PACK.md` | ☐ | Fresh build + pack run twice → identical output |
 | 7 | Testing, performance, backup/restore scripts, fresh-clone test | ☐ | Restore into `tara_pangasinan_restore` passes verify |
@@ -52,7 +54,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 |---|---|---|
 | 1 | `01_crud.sql` shows the AUTO_INCREMENT id of a rolled-back insert (doc says 15; any re-run without a server restart gives 16, 17…). AUTO_INCREMENT is not transactional. | Phase 6: don't print the generated id, or explain it as a demo of exactly this |
 | 2 | `03-QUERY-PACK.md` column padding differs from real client output in a few tables (values identical). | Phase 6: regenerate from captured output |
-| 3 | `.htaccess` still sends `Access-Control-Allow-Origin: *` (handoff finding #24) and uses `<IfModule mod_php.c>` (XAMPP 8 module is `php_module`, so `display_errors Off` there never applied). | Phase 3 |
+| 3 | ~~`.htaccess` sends `Access-Control-Allow-Origin: *`~~ | **Fixed** (Phase 3): CORS block removed, security headers added. (`<IfModule mod_php.c>` was fine: it is PHP 8's module source name; verified — error bodies are empty although XAMPP's php.ini has `display_errors=On`.) |
 | 4 | `verify.sql` hard-codes `USE tara_pangasinan`, so it can't verify a restored copy under another name. | Phase 7 |
 | 5 | `data/spots.json` is web-readable (public catalog text only, no secrets). | Leave; note in security doc |
 | 6 | ~~Seed bookings TPGS1T2U3, TPGB1C2D3, TPGQ7R8S9 had totals that ignored their add-ons~~ (₱3,600 / ₱680 / ₱1,200 vs the app's rule ₱5,400 / ₱1,530 / ₱3,300). | **Fixed** in `05_seed_demo.sql`; `verify.sql` now checks every total. Revenue numbers in `03-QUERY-PACK.md` (03_aggregates) are stale until Phase 6 regenerates them. |
@@ -69,6 +71,10 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | `sp_cancel_booking` uses a conditional `UPDATE … AND status='upcoming'` + `ROW_COUNT()` | Atomic without an explicit transaction; two concurrent cancels can't both succeed |
 | 2026-12-12 | Audit `db_user` = `USER()`, not `CURRENT_USER()` | Inside a trigger `CURRENT_USER()` is the DEFINER (root) — every row would say root |
 | 2026-12-12 | Added `trg_reviews_bi_active_spot` and "new bookings start as upcoming" rule | Cheap cross-table / state rules a CHECK can't express |
+| 2026-12-12 | `tara_app` grants follow the statements the API actually runs (e.g. no DELETE on users, SELECT+INSERT only on contact_messages) | Tighter than the handoff's "CRUD on 7 tables"; a missing grant shows up as 1142 in tests, then gets added deliberately |
+| 2026-12-12 | `tara_report` gets no `v_booking_details` (contact e-mail/phone) but may `CALL sp_sales_report` | Reporting needs aggregates, not customer PII |
+| 2026-12-12 | `includes/db.php` now requires `session.php`, installs the JSON exception handler and sets `@app_user_id` | One place covers every endpoint; fixes v1's fatal-error 500s with empty bodies |
+| 2026-12-12 | CSRF: SameSite=Lax cookie + reject POSTs whose `Origin` host ≠ `Host` (in `session.php`); `session.use_strict_mode=1` | Cheap defence in depth; no token plumbing needed for a same-origin JSON API |
 | 2026-12-12 | Behaviour tests use MariaDB anonymous blocks (`BEGIN NOT ATOMIC`) with handlers, rolled back | Turns expected errors into PASS/FAIL rows without leaving data behind (MariaDB-only syntax; acceptable since 10.4 is the target) |
 
 ## 6. Validation log
@@ -83,6 +89,11 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | `CALL sp_nearby_spots('hundred-islands', 30)` | 5 spots, nearest Tondol (10.91 km); `fn_distance_km` 0.1° latitude = 11.12 km |
 | 2026-12-12 | `CALL sp_sales_report(2026)` | 6 rows (Feb–Sep), cancelled excluded |
 
+| 2026-12-12 | Phase 3 build + all tests | **76 PASS / 0 FAIL** (38 verify, 13 behaviour, 25 security) |
+| 2026-12-12 | HTTP: v1 endpoint as `tara_app` | `{"success":false,…,"code":"server_error"}` 500; log shows 1142 on `spots` → proves app is not root |
+| 2026-12-12 | HTTP: POST with `Origin: http://evil.example` | 403 `bad_origin`; same-origin POST reaches validation (422) |
+| 2026-12-12 | Response headers on `home.html` | `nosniff`, `SAMEORIGIN`, `same-origin` present; no `Access-Control-Allow-Origin`, no `X-Powered-By` |
+
 ## 7. Next action
 
-Phase 3: `sql/09_security.sql` (roles + `tara_app` / `tara_report` / `tara_admin`), `includes/db_errors.php` (1062/1451/1452/4025/1644 + 50xxx mapping), `@app_user_id` helper, `.htaccess` CORS removal; switch `config/database.php` to `tara_app`; add grant/deny tests.
+Phase 4: rewrite every `api/**` endpoint against v2 (slug ↔ id at the boundary, keep response keys), add `locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`; bookings via slots/capacity check/`sp_cancel_booking`; login sets `last_login_at` + `db_set_app_user`; write `scripts/test-api.ps1`. Any 1142 during this means a missing grant in `09_security.sql`.

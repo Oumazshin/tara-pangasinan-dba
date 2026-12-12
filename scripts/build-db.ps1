@@ -18,9 +18,10 @@
 #>
 param(
     [string]$MysqlExe = 'C:\xampp\mysql\bin\mysql.exe',
-    [string]$User     = 'root',
+    [string]$PhpExe   = 'C:\xampp\php\php.exe',
+    [string]$User     = 'root',     # the build runs as root; the app never does
     [string]$Password = '',
-    [int]$Port        = 0,          # 0 = read 'port' from config/database.php, else 3306
+    [int]$Port        = 0,          # 0 = 'port' from config/database.php, else 3306
     [switch]$Force                 # skip the "drop the database?" confirmation
 )
 
@@ -30,14 +31,14 @@ $sql  = (Join-Path $repo 'sql') -replace '\\', '/'
 
 if (-not (Test-Path $MysqlExe)) { throw "MariaDB client not found: $MysqlExe" }
 
-if ($Port -eq 0) {
-    $Port = 3306
-    $cfg = Join-Path $repo 'config\database.php'
-    if (Test-Path $cfg) {
-        $m = Select-String -Path $cfg -Pattern "'port'\s*=>\s*(\d+)" | Select-Object -First 1
-        if ($m) { $Port = [int]$m.Matches[0].Groups[1].Value }
-    }
+# The app's own settings (config/database.php is git-ignored; copy the .example).
+$appCfg = $null
+$cfgFile = Join-Path $repo 'config\database.php'
+if ((Test-Path $cfgFile) -and (Test-Path $PhpExe)) {
+    $json = & $PhpExe -r 'echo json_encode(require $argv[1]);' $cfgFile
+    if ($LASTEXITCODE -eq 0) { $appCfg = $json | ConvertFrom-Json }
 }
+if ($Port -eq 0) { $Port = if ($appCfg -and $appCfg.port) { [int]$appCfg.port } else { 3306 } }
 
 $base = @("--default-character-set=utf8mb4", "--protocol=TCP", "--host=127.0.0.1", "--port=$Port", "--user=$User")
 if ($Password -ne '') { $base += "--password=$Password" }
@@ -63,12 +64,35 @@ foreach ($f in $files) {
     Write-Host ("  ok    {0} ({1:N1}s)" -f $f, $sw.Elapsed.TotalSeconds)
 }
 
+# 09_security.sql creates tara_app with a placeholder password. Give it the real
+# one from config/database.php so the app can connect. The statement goes
+# through a temp file (deleted right after) so the password never appears on a
+# command line or in the repo.
+if ((Test-Path (Join-Path $repo 'sql\09_security.sql')) -and $appCfg -and
+    $appCfg.user -eq 'tara_app' -and "$($appCfg.password)" -ne '') {
+    $pw  = "$($appCfg.password)" -replace '\\', '\\\\' -replace "'", "''"
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ("tara_pw_{0}.sql" -f [guid]::NewGuid())
+    [IO.File]::WriteAllText($tmp, "ALTER USER 'tara_app'@'localhost' IDENTIFIED BY '$pw';", (New-Object Text.UTF8Encoding $false))
+    try {
+        & $MysqlExe @base -e "source $($tmp -replace '\\', '/')"
+        if ($LASTEXITCODE -ne 0) { throw "Setting the tara_app password failed." }
+    } finally { Remove-Item $tmp -Force }
+    Write-Host "  ok    tara_app password set from config/database.php"
+} elseif (Test-Path (Join-Path $repo 'sql\09_security.sql')) {
+    Write-Host "  note  config/database.php does not use tara_app; tara_app keeps its placeholder password"
+}
+
 $out = @()
 foreach ($t in 'verify.sql', 'behavior.sql') {
     if (-not (Test-Path (Join-Path $repo "sql\tests\$t"))) { continue }
     Write-Host "`nRunning tests/$t ..."
     $out += & $MysqlExe @base --batch --skip-column-names tara_pangasinan -e "source $sql/tests/$t"
     if ($LASTEXITCODE -ne 0) { throw "$t failed to run (exit $LASTEXITCODE)." }
+}
+
+if ((Test-Path (Join-Path $repo 'sql\09_security.sql')) -and $appCfg -and $appCfg.user -eq 'tara_app') {
+    Write-Host "`nRunning scripts/test-security.ps1 (logs in as each account) ..."
+    $out += & (Join-Path $PSScriptRoot 'test-security.ps1') -MysqlExe $MysqlExe -PhpExe $PhpExe
 }
 
 $rows = @($out | Where-Object { $_ -match "`t(PASS|FAIL)$" })

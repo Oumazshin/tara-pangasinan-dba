@@ -55,9 +55,10 @@ Run these **in order**, every time you rebuild from scratch:
 | 7 | `06_views.sql` | 8 views (`v_spot_cards`, `v_municipality_directory`, `v_district_summary`, …) | `01` |
 | 8 | `07_routines.sql` | `fn_distance_km`, `sp_nearby_spots`, `sp_cancel_booking`, `sp_sales_report` | `06` |
 | 9 | `08_triggers.sql` | Booking/review rules + audit triggers. **Must run after the seeds** (demo bookings have past dates the date trigger rejects) | `05` |
-| 10 | `09_security.sql` | *Not written yet.* Roles and accounts; runs as `root` | `08` |
+| 10 | `09_security.sql` | Roles + accounts `tara_app` / `tara_report` / `tara_admin` (least privilege). Runs as `root`; the build then sets `tara_app`'s password from `config/database.php` | `08` |
 | — | `tests/verify.sql` | Read-only PASS/FAIL checks (data, views, routines, triggers exist) | all |
 | — | `tests/behavior.sql` | Trigger/procedure tests inside rolled-back transactions | all |
+| — | `../scripts/test-security.ps1` | Logs in as each account; allowed vs denied statements (1142/1143/1044) | `09` |
 
 ### One-shot rebuild
 
@@ -69,7 +70,7 @@ It runs every file above in order with the client's `source` command (never
 piped), skips files not written yet, reads the port from
 `config/database.php`, then runs both test files and prints
 `N checks: N PASS, 0 FAIL`. Exit code 1 on any FAIL. Without `-Force` it asks
-before dropping the database. As of 2026-12-12: **51 checks, all PASS**.
+before dropping the database. As of 2026-12-12: **76 checks, all PASS**.
 
 > Port note: on a machine where MySQL 8 already uses 3306, XAMPP's MariaDB can
 > run on 3307 (see `docs/DBA/SOLO_COMPLETION_PLAN.md` §2). Then add
@@ -84,7 +85,7 @@ sql/
 ├── 02_seed_reference.sql ... 05_seed_demo.sql   seeds (Phase 3)
 ├── 06_views.sql, 07_routines.sql,     views, routines, triggers (Phase 4)
 │   08_triggers.sql
-├── 09_security.sql                     NOT YET WRITTEN (Phase 5)
+├── 09_security.sql                     roles, accounts, grants (Phase 5)
 ├── queries/
 │   ├── 01_crud.sql                     4 of its eventual ~7 queries
 │   ├── 02_joins.sql                    3 of its eventual ~4 queries

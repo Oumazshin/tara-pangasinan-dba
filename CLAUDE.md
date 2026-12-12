@@ -83,7 +83,9 @@ click → js/main.js → Api.get/Api.post (js/api.js) → /api/<module>/<action>
 - **Ownership checks return 404, not 403**, to prevent ID enumeration.
 - **Server-side recomputation:** booking totals are always recomputed from DB prices; client totals are ignored. In v2, spot ratings come from a view, so the old `UPDATE spots SET rating…` blocks are removed.
 - **Transactions** for any multi-statement write. Uploaded review photos are unlinked when the transaction rolls back.
-- Map DB errors to clean JSON (planned helper `includes/db_errors.php`): 1062 → 409, 1451/1452 → 409/422, 4025 (CHECK) → 422, 1644 (trigger `SIGNAL`) → 422. Never echo raw SQL errors.
+- DB errors become clean JSON via `includes/db_errors.php`: 1062 → 409, 1451/1452 → 409/422, 4025 (CHECK) → 422, 1644 (trigger `SIGNAL`) → 422, procedure errnos 50404/50409/50422 → 404/409/422. `includes/db.php` installs it as the exception handler, so an uncaught exception still returns JSON (500, details only in the server log). Use `json_db_error($e)` when an endpoint catches a `PDOException` itself. Never echo raw SQL errors.
+- The app connects as `tara_app` (least privilege, `sql/09_security.sql`), never root. A query that needs a new privilege fails with 1142: add the grant to `09_security.sql`, don't widen the account by hand.
+- `includes/db.php` sets `@app_user_id` for the audit triggers; call `db_set_app_user($pdo)` again right after login/registration changes the session user.
 
 ---
 
