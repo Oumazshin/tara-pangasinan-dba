@@ -104,6 +104,10 @@ INSERT INTO saved_spots (user_id, spot_id, saved_at) VALUES
 -- 6 completed (2026, past), 6 upcoming (2027-03..2027-06, after the expected
 -- presentation), 2 cancelled, 1 guest (user_id NULL). One upcoming booking
 -- combines a promo AND an add-on. See booking_addons below.
+-- Totals follow the app's pricing rule (api/bookings/create.php):
+--   subtotal = (unit_price + SUM(add-on price)) * (adults + children)   -- infants free
+--   total    = subtotal - discount                                      -- percent promos: round(subtotal * value / 100)
+-- tests/verify.sql checks every row against this rule.
 INSERT INTO bookings
     (reference, user_id, tour_id, slot_id, tour_date, adults, children, infants,
      unit_price, promo_code, discount, total, status, contact_name, contact_email, contact_phone, booked_at, cancelled_at)
@@ -134,7 +138,7 @@ VALUES
 
     ('TPGS1T2U3', (SELECT user_id FROM users WHERE email='mark@test.com'),
      (SELECT tour_id FROM tours WHERE slug='hundred-islands'), (SELECT slot_id FROM time_slots WHERE start_time='08:00:00'),
-     '2027-03-05', 3, 0, 0, 1200.00, NULL, 0.00, 3600.00, 'upcoming', 'Mark Villanueva', 'mark@test.com', '+63 923 234 5678', '2026-11-10 09:00:00', NULL),
+     '2027-03-05', 3, 0, 0, 1200.00, NULL, 0.00, 5400.00, 'upcoming', 'Mark Villanueva', 'mark@test.com', '+63 923 234 5678', '2026-11-10 09:00:00', NULL),
 
     ('TPGV4W5X6', (SELECT user_id FROM users WHERE email='grace@test.com'),
      (SELECT tour_id FROM tours WHERE slug='manaoag-church'), (SELECT slot_id FROM time_slots WHERE start_time='08:00:00'),
@@ -146,7 +150,7 @@ VALUES
 
     ('TPGB1C2D3', (SELECT user_id FROM users WHERE email='jenny@test.com'),
      (SELECT tour_id FROM tours WHERE slug='tondol-beach'), (SELECT slot_id FROM time_slots WHERE start_time='06:00:00'),
-     '2027-05-01', 2, 0, 0, 400.00, 'FIRSTTIME', 120.00, 680.00, 'upcoming', 'Jenny Castro', 'jenny@test.com', '+63 926 567 8901', '2026-11-20 15:00:00', NULL),
+     '2027-05-01', 2, 0, 0, 400.00, 'FIRSTTIME', 270.00, 1530.00, 'upcoming', 'Jenny Castro', 'jenny@test.com', '+63 926 567 8901', '2026-11-20 15:00:00', NULL),
 
     ('TPGE4F5G6', (SELECT user_id FROM users WHERE email='demo@panel.test'),
      (SELECT tour_id FROM tours WHERE slug='cabongaoan-beach'), (SELECT slot_id FROM time_slots WHERE start_time='08:00:00'),
@@ -166,7 +170,7 @@ VALUES
 
     ('TPGQ7R8S9', (SELECT user_id FROM users WHERE email='anna@test.com'),
      (SELECT tour_id FROM tours WHERE slug='pangasinan-capitol'), (SELECT slot_id FROM time_slots WHERE start_time='06:00:00'),
-     '2027-06-01', 2, 1, 0, 400.00, NULL, 0.00, 1200.00, 'upcoming', 'Anna Reyes', 'anna@test.com', '+63 920 555 6666', '2026-11-28 11:00:00', NULL);
+     '2027-06-01', 2, 1, 0, 400.00, NULL, 0.00, 3300.00, 'upcoming', 'Anna Reyes', 'anna@test.com', '+63 920 555 6666', '2026-11-28 11:00:00', NULL);
 
 -- ─── Booking add-ons ────────────────────────────────────────────────────────
 -- TPGB1C2D3 is the booking that combines a promo (FIRSTTIME, above) with an add-on.

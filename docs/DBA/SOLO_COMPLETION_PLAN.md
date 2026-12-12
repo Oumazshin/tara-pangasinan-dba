@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-12 · **Current phase:** 2 (views, routines, triggers)
+**Last updated:** 2026-12-12 · **Current phase:** 3 (security)
 
 ---
 
@@ -18,7 +18,8 @@
 | Push access | `jamsSpiral` has **read-only** access. Push needs collaborator access from Shouma or a fork + PR. Nothing pushed yet. |
 | DB server | XAMPP 8.2.12 → **MariaDB 10.4.32 on port 3307** (MySQL 8 service `MySQL80` owns 3306 on this machine; untouched). |
 | Web server | XAMPP Apache 2.4.58 + PHP 8.2.12, repo served at `http://localhost/tara-pangasinan/` via [setup/httpd-tara.conf.example](setup/httpd-tara.conf.example). |
-| Schema + seeds | 29 tables, seeds 02–05 build cleanly. `verify.sql`: **30/30 PASS** (the old handoff's "23" was a miscount). |
+| Schema + seeds | 29 tables, seeds 02–05 build cleanly (the old handoff's "23 checks" was a miscount; there were 30). |
+| Views / routines / triggers | 8 views, 1 function + 3 procedures, 12 triggers (`06`–`08`). Build + tests: **51/51 PASS** (38 read-only in `verify.sql`, 13 in `behavior.sql`). |
 | Live app | Page shells load (200). Every API call fails (500) because `api/*.php` still queries v1 tables → Phase 4. |
 | HTTP lockdown | `sql/`, `config/`, `includes/`, `docs/`, `scripts/` return **403** (verified). |
 
@@ -37,8 +38,8 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | # | Phase | Status | Acceptance |
 |---|---|---|---|
 | 1 | Environment & baseline | ✅ Done | Build script works; verify 30/30; 403s verified |
-| 2 | Views, routines, triggers (`06`–`08`) | ⏳ Next | Views return rows; CALLs work; past-date booking → 1644; illegal status change → 1644; cancel sets `cancelled_at`; audit rows written without password data |
-| 3 | Security (`09_security.sql`, `db_errors.php`, `@app_user_id`, CORS removal) | ☐ | `SHOW GRANTS` per handoff §4.9; `tara_app` DELETE spot → 1142; `tara_report` SELECT `password_hash` → 1143; app runs as `tara_app` |
+| 2 | Views, routines, triggers (`06`–`08`) | ✅ Done | Views return rows; CALLs work; past-date booking → 1644; illegal status change → 1644; cancel sets `cancelled_at`; audit rows written without password data |
+| 3 | Security (`09_security.sql`, `db_errors.php`, `@app_user_id`, CORS removal) | ⏳ Next | `SHOW GRANTS` per handoff §4.9; `tara_app` DELETE spot → 1142; `tara_report` SELECT `password_hash` → 1143; app runs as `tara_app` |
 | 4 | API migration to v2 + new endpoints + `scripts/test-api.ps1` | ☐ | Every endpoint passes; DB effects checked |
 | 5 | Frontend: Towns pages, navbar, breadcrumbs, filters | ☐ | Home → Towns → Town → Spot → review/save/book/cancel in browser, desktop + mobile, no console errors |
 | 6 | Query pack `04`–`09` + finish `01`–`03`, real output in `03-QUERY-PACK.md` | ☐ | Fresh build + pack run twice → identical output |
@@ -54,6 +55,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 3 | `.htaccess` still sends `Access-Control-Allow-Origin: *` (handoff finding #24) and uses `<IfModule mod_php.c>` (XAMPP 8 module is `php_module`, so `display_errors Off` there never applied). | Phase 3 |
 | 4 | `verify.sql` hard-codes `USE tara_pangasinan`, so it can't verify a restored copy under another name. | Phase 7 |
 | 5 | `data/spots.json` is web-readable (public catalog text only, no secrets). | Leave; note in security doc |
+| 6 | ~~Seed bookings TPGS1T2U3, TPGB1C2D3, TPGQ7R8S9 had totals that ignored their add-ons~~ (₱3,600 / ₱680 / ₱1,200 vs the app's rule ₱5,400 / ₱1,530 / ₱3,300). | **Fixed** in `05_seed_demo.sql`; `verify.sql` now checks every total. Revenue numbers in `03-QUERY-PACK.md` (03_aggregates) are stale until Phase 6 regenerates them. |
 
 ## 5. Decisions
 
@@ -62,6 +64,12 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | XAMPP MariaDB on port 3307, not MySQL 8 | Matches the team target (10.4.32) exactly; leaves the existing MySQL 8 data untouched |
 | 2026-12-12 | Work in the existing checkout with a `dba` remote | Clean tree; keeps the session folder; `origin` (teammate fork) left as is |
 | 2026-12-12 | Content candidates deferred | Optional per handoff §12.3; required work first |
+| 2026-12-12 | Views pre-aggregate in derived tables before joining | Prevents join fan-out (6 reviews × 3 fees would inflate counts) |
+| 2026-12-12 | Procedures signal custom errnos 50404 / 50409 / 50422; triggers use default 1644 | Lets the API map DB rule violations to HTTP status without parsing messages; ownership failure = 50404 (same as "not found", no ID enumeration) |
+| 2026-12-12 | `sp_cancel_booking` uses a conditional `UPDATE … AND status='upcoming'` + `ROW_COUNT()` | Atomic without an explicit transaction; two concurrent cancels can't both succeed |
+| 2026-12-12 | Audit `db_user` = `USER()`, not `CURRENT_USER()` | Inside a trigger `CURRENT_USER()` is the DEFINER (root) — every row would say root |
+| 2026-12-12 | Added `trg_reviews_bi_active_spot` and "new bookings start as upcoming" rule | Cheap cross-table / state rules a CHECK can't express |
+| 2026-12-12 | Behaviour tests use MariaDB anonymous blocks (`BEGIN NOT ATOMIC`) with handlers, rolled back | Turns expected errors into PASS/FAIL rows without leaving data behind (MariaDB-only syntax; acceptable since 10.4 is the target) |
 
 ## 6. Validation log
 
@@ -71,7 +79,10 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | `queries/01–03` vs `03-QUERY-PACK.md` | `02_joins` identical; `01`, `03` same values (see backlog 1–2); Q04 fails with 1451 as intended |
 | 2026-12-12 | HTTP: `home.html` 200; `sql/…`, `config/database.php`, `docs/…`, `includes/db.php`, `scripts/…` | 200 / all 403 |
 | 2026-12-12 | `api/spots/list.php` | 500, body empty (no SQL leaked); log: table `spots` doesn't exist → expected until Phase 4 |
+| 2026-12-12 | Phase 2 build (`00`–`08`) + tests | **51 PASS / 0 FAIL**; `behavior.sql` run twice more → 13/13 each time, `audit_log` still empty, seed rows unchanged |
+| 2026-12-12 | `CALL sp_nearby_spots('hundred-islands', 30)` | 5 spots, nearest Tondol (10.91 km); `fn_distance_km` 0.1° latitude = 11.12 km |
+| 2026-12-12 | `CALL sp_sales_report(2026)` | 6 rows (Feb–Sep), cancelled excluded |
 
 ## 7. Next action
 
-Phase 2: write `sql/06_views.sql`, `07_routines.sql`, `08_triggers.sql` per handoff §4.6–4.8, add checks to `verify.sql`, rebuild, commit.
+Phase 3: `sql/09_security.sql` (roles + `tara_app` / `tara_report` / `tara_admin`), `includes/db_errors.php` (1062/1451/1452/4025/1644 + 50xxx mapping), `@app_user_id` helper, `.htaccess` CORS removal; switch `config/database.php` to `tara_app`; add grant/deny tests.

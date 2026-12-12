@@ -514,7 +514,8 @@ CREATE TABLE contact_messages (
 
 -- app_user_id has NO FK on purpose: the audit trail must survive the deletion
 -- of the user it names (handoff §4.3). db_user is set by the audit triggers
--- (Phase 4) from CURRENT_USER(), independent of the app-level app_user_id.
+-- (08_triggers.sql) from USER(), the connected DB account (CURRENT_USER()
+-- would return the trigger's DEFINER), independent of the app-level app_user_id.
 CREATE TABLE audit_log (
     audit_id    BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     table_name  VARCHAR(64) NOT NULL,

@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-  Rebuilds the tara_pangasinan database from sql/00..09, then runs sql/tests/verify.sql.
+  Rebuilds the tara_pangasinan database from sql/00..09, then runs sql/tests/verify.sql
+  (read-only checks) and sql/tests/behavior.sql (trigger/procedure tests, rolled back).
 
 .DESCRIPTION
   DESTRUCTIVE: sql/00_database.sql drops and recreates tara_pangasinan.
@@ -62,9 +63,13 @@ foreach ($f in $files) {
     Write-Host ("  ok    {0} ({1:N1}s)" -f $f, $sw.Elapsed.TotalSeconds)
 }
 
-Write-Host "`nRunning tests/verify.sql ..."
-$out = & $MysqlExe @base --batch --skip-column-names tara_pangasinan -e "source $sql/tests/verify.sql"
-if ($LASTEXITCODE -ne 0) { throw "verify.sql failed to run (exit $LASTEXITCODE)." }
+$out = @()
+foreach ($t in 'verify.sql', 'behavior.sql') {
+    if (-not (Test-Path (Join-Path $repo "sql\tests\$t"))) { continue }
+    Write-Host "`nRunning tests/$t ..."
+    $out += & $MysqlExe @base --batch --skip-column-names tara_pangasinan -e "source $sql/tests/$t"
+    if ($LASTEXITCODE -ne 0) { throw "$t failed to run (exit $LASTEXITCODE)." }
+}
 
 $rows = @($out | Where-Object { $_ -match "`t(PASS|FAIL)$" })
 $fail = @($rows | Where-Object { $_ -match "`tFAIL$" })

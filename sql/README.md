@@ -52,31 +52,29 @@ Run these **in order**, every time you rebuild from scratch:
 | 4 | `03_seed_catalog.sql` | 14 tourist_spots, 5 delicacies, 5 festivals, activities, fees, images, tips, junction tables | `02` |
 | 5 | `04_seed_tours.sql` | 24 tours, tour_spots, tour_inclusions | `02` |
 | 6 | `05_seed_demo.sql` | 10 users, 40 reviews, saved_spots, 15 bookings, booking_addons, contact_messages | `02`, `03`, `04` |
-| — | `tests/verify.sql` | 23 PASS/FAIL sanity checks — run this last, every time | `00`–`05` |
-
-**Not yet written** (next phases — see `SESSION_HANDOFF.md` §6 for the full
-list): `06_views.sql`, `07_routines.sql`, `08_triggers.sql`, `09_security.sql`.
-When they exist, **`08_triggers.sql` must run after all the seeds**, not
-before — the demo bookings in `05_seed_demo.sql` have past dates, which the
-date-validating trigger would otherwise reject. `09_security.sql` runs as
-`root` (it creates the `tara_app`/`tara_report`/`tara_admin` accounts), not
-through the app's own connection.
+| 7 | `06_views.sql` | 8 views (`v_spot_cards`, `v_municipality_directory`, `v_district_summary`, …) | `01` |
+| 8 | `07_routines.sql` | `fn_distance_km`, `sp_nearby_spots`, `sp_cancel_booking`, `sp_sales_report` | `06` |
+| 9 | `08_triggers.sql` | Booking/review rules + audit triggers. **Must run after the seeds** (demo bookings have past dates the date trigger rejects) | `05` |
+| 10 | `09_security.sql` | *Not written yet.* Roles and accounts; runs as `root` | `08` |
+| — | `tests/verify.sql` | Read-only PASS/FAIL checks (data, views, routines, triggers exist) | all |
+| — | `tests/behavior.sql` | Trigger/procedure tests inside rolled-back transactions | all |
 
 ### One-shot rebuild
 
-There's no `scripts/build-db.ps1` yet (planned, not built — handoff §8).
-Until it exists, run each step by hand:
-
 ```powershell
-$base = "C:/Users/Shouma/Desktop/Shouma/htdocs/tara-pangasinan/sql"
-$mysql = "C:\xampp\mysql\bin\mysql.exe"
-foreach ($f in @("00_database.sql","01_schema.sql","02_seed_reference.sql","03_seed_catalog.sql","04_seed_tours.sql","05_seed_demo.sql")) {
-    & $mysql --default-character-set=utf8mb4 -u root -e "source $base/$f"
-}
-& $mysql --default-character-set=utf8mb4 -u root tara_pangasinan --table -e "source $base/tests/verify.sql"
+powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force
 ```
 
-If every row in the `verify.sql` output says `PASS`, the rebuild worked.
+It runs every file above in order with the client's `source` command (never
+piped), skips files not written yet, reads the port from
+`config/database.php`, then runs both test files and prints
+`N checks: N PASS, 0 FAIL`. Exit code 1 on any FAIL. Without `-Force` it asks
+before dropping the database. As of 2026-12-12: **51 checks, all PASS**.
+
+> Port note: on a machine where MySQL 8 already uses 3306, XAMPP's MariaDB can
+> run on 3307 (see `docs/DBA/SOLO_COMPLETION_PLAN.md` §2). Then add
+> `--port=3307` to the manual commands in this file, or create
+> `C:\xampp\mysql\my.ini` with `[client] port=3307`.
 
 ## Folder map
 
@@ -84,7 +82,7 @@ If every row in the `verify.sql` output says `PASS`, the rebuild worked.
 sql/
 ├── 00_database.sql, 01_schema.sql     schema (Phase 2)
 ├── 02_seed_reference.sql ... 05_seed_demo.sql   seeds (Phase 3)
-├── 06_views.sql, 07_routines.sql,     NOT YET WRITTEN (Phase 4)
+├── 06_views.sql, 07_routines.sql,     views, routines, triggers (Phase 4)
 │   08_triggers.sql
 ├── 09_security.sql                     NOT YET WRITTEN (Phase 5)
 ├── queries/
@@ -93,7 +91,8 @@ sql/
 │   ├── 03_aggregates.sql               3 of its eventual ~6 queries
 │   └── 04_subqueries.sql ... 09_performance.sql   NOT YET WRITTEN (Phase 6)
 ├── tests/
-│   └── verify.sql                      23 checks, all passing
+│   ├── verify.sql                      38 read-only checks
+│   └── behavior.sql                    13 trigger/procedure tests (rolled back)
 └── legacy/                             v1 schema/seeds, archived read-only —
                                          never run these against the live DB;
                                          they're the "before" for the presentation
