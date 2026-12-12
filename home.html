@@ -438,7 +438,7 @@
             function updateHomeSaveBtn() {
                 const btn = document.getElementById('home-save-btn');
                 if(!btn) return;
-                const saved = JSON.parse(localStorage.getItem('tara_saved') || '[]').includes('hundred-islands');
+                const saved = getSavedIds().includes('hundred-islands');
                 btn.textContent = saved ? 'Saved ✓' : 'Add to List';
                 if(saved) {
                     btn.style.borderColor = '#1D9E75';

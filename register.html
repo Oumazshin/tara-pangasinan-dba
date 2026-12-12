@@ -136,16 +136,7 @@ document.getElementById('registerForm').addEventListener('submit', function (e) 
         .then(function (data) {
             localStorage.setItem('tara_session', '1');
             localStorage.setItem('tara_user', JSON.stringify(data.user));
-
-            // Merge any guest-saved spots into the server
-            var guestSaves = JSON.parse(localStorage.getItem('tara_saved') || '[]');
-            var merges = guestSaves.map(function (id) {
-                return Api.post('saved/toggle.php', { spot_id: id, force: 'save' })
-                           .catch(function () { /* ignore per-item errors */ });
-            });
-            Promise.all(merges).then(function () {
-                window.location.href = 'home.html';
-            });
+            window.location.href = 'home.html';
         })
         .catch(function (err) {
             errEl.textContent = err.message;

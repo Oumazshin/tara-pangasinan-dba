@@ -6,20 +6,26 @@ function escapeHTML(s) {
     });
 }
 
-function getSavedIds() { return JSON.parse(localStorage.getItem('tara_saved') || '[]'); }
-function setSavedIds(s) { localStorage.setItem('tara_saved', JSON.stringify(s)); }
+// Saved spot ids of the signed-in user. Loaded from saved/list.php and kept in
+// memory only: the server is the source of truth, and tara_session is the only
+// localStorage key the app may use (CLAUDE.md §9.3). Guests have no saved spots.
+var savedIdsCache = [];
+function getSavedIds() { return savedIdsCache.slice(); }
+function setSavedIds(s) { savedIdsCache = s.slice(); }
+// v1 kept guest saves in localStorage; clear what old browsers still hold.
+localStorage.removeItem('tara_saved');
 
 function isLoggedIn() { return !!localStorage.getItem('tara_session'); }
 
 /**
- * Hydrate the localStorage saved-IDs cache from the server.
- * Call once per page load when logged in; silent on failure.
+ * Load the signed-in user's saved ids from the server.
+ * Call once per page load; guests and failures leave the list empty.
  */
 function syncSavedFromServer() {
     if (!isLoggedIn() || typeof Api === 'undefined') return Promise.resolve();
     return Api.get('saved/list.php')
         .then(function (data) { setSavedIds(data.saved_ids || []); })
-        .catch(function () { /* offline — keep cached */ });
+        .catch(function () { setSavedIds([]); });
 }
 
 /**
@@ -56,6 +62,13 @@ function toggleCardSave(e, id) {
     e.preventDefault();
     e.stopPropagation();
 
+    // Saved spots belong to an account (saved_spots table): guests sign in first.
+    if (!isLoggedIn() || typeof Api === 'undefined') {
+        showToast('Sign in to save spots to your list.', 'info');
+        setTimeout(function () { window.location.href = 'login.html'; }, 1200);
+        return;
+    }
+
     var s = getSavedIds();
     var idx = s.indexOf(id);
     var removing = idx > -1;
@@ -66,21 +79,18 @@ function toggleCardSave(e, id) {
     paintHeartButtons(id, !removing);
     showToast(removing ? 'Removed from saved' : 'Saved to your list!', removing ? 'info' : 'success');
 
-    // If logged in, persist to the server as well
-    if (isLoggedIn() && typeof Api !== 'undefined') {
-        Api.post('saved/toggle.php', {
-            spot_id: id,
-            force: removing ? 'remove' : 'save'
-        }).catch(function (err) {
-            // Roll back the UI if the server rejected
-            var rolled = getSavedIds();
-            var i = rolled.indexOf(id);
-            if (removing && i === -1) { rolled.push(id); setSavedIds(rolled); }
-            else if (!removing && i !== -1) { rolled.splice(i, 1); setSavedIds(rolled); }
-            paintHeartButtons(id, removing);
-            showToast('Could not save: ' + err.message, 'info');
-        });
-    }
+    // Persist; roll the UI back if the server rejects (e.g. the session expired)
+    Api.post('saved/toggle.php', {
+        spot_id: id,
+        force: removing ? 'remove' : 'save'
+    }).catch(function (err) {
+        var rolled = getSavedIds();
+        var i = rolled.indexOf(id);
+        if (removing && i === -1) { rolled.push(id); setSavedIds(rolled); }
+        else if (!removing && i !== -1) { rolled.splice(i, 1); setSavedIds(rolled); }
+        paintHeartButtons(id, removing);
+        showToast('Could not save: ' + err.message, 'info');
+    });
 }
 
 // ─────────────────────────────────────────────────────────────────

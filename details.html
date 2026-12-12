@@ -392,9 +392,7 @@
             // Update Book Tour link to pre-select tour in plan wizard
             document.getElementById('book-btn').href = 'plan.html?tour=' + spotId;
 
-            // Save / unsave toggle
-            function getSaved() { return JSON.parse(localStorage.getItem('tara_saved') || '[]'); }
-            function setSaved(arr) { localStorage.setItem('tara_saved', JSON.stringify(arr)); }
+            // Save / unsave toggle (saved ids come from the server via main.js)
 
             function updateSaveBtn(saved) {
                 const btn = document.getElementById('save-btn');
@@ -418,7 +416,7 @@
             }
 
             // Set initial state
-            updateSaveBtn(getSaved().includes(spotId));
+            updateSaveBtn(getSavedIds().includes(spotId));
 
             // Sync state periodically in case of server rollback or delayed load
             setInterval(function() {
