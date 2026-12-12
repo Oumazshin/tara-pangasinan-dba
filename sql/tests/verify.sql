@@ -6,7 +6,11 @@
 -- docs/DBA/data/README.md (never typed by hand beyond that one source).
 -- ─────────────────────────────────────────────────────────────────────────────
 
-USE tara_pangasinan;
+-- No USE statement: the caller picks the database (build-db.ps1 passes tara_pangasinan,
+-- restore-db.ps1 the restored copy), so the same checks verify a restore. By hand:
+--   mysql.exe … tara_pangasinan -e "source C:/…/sql/tests/verify.sql"
+-- Without a database every statement fails with error 1046 and no PASS row is printed;
+-- the scripts count zero PASS rows as a failed run.
 
 -- ── Row counts per table ──────────────────────────────────────────────────────
 SELECT 'provinces row count'              AS check_name, IF(COUNT(*) = 1,  'PASS', 'FAIL') AS result FROM provinces

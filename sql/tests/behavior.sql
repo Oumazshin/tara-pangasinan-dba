@@ -10,7 +10,11 @@
 -- given back (InnoDB). That is expected and harmless.
 -- ─────────────────────────────────────────────────────────────────────────────
 
-USE tara_pangasinan;
+-- No USE statement: the caller picks the database (build-db.ps1 passes tara_pangasinan,
+-- restore-db.ps1 the restored copy), so the same checks verify a restore. By hand:
+--   mysql.exe … tara_pangasinan -e "source C:/…/sql/tests/behavior.sql"
+-- Without a database every statement fails with error 1046 and no PASS row is printed;
+-- the scripts count zero PASS rows as a failed run.
 
 SET @audit_rows_before = (SELECT COUNT(*) FROM audit_log);
 

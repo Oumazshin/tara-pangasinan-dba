@@ -188,6 +188,36 @@ try {
     Check 'bookings/create (guest): user_id NULL, total from DB price' (
         (Get-Db "SELECT CONCAT(IFNULL(user_id, 'NULL'), '/', total) FROM bookings WHERE reference = '$($r.Body.data.ref)'") -eq 'NULL/400.00')
 
+    # Concurrency: 12 guest bookings of 5 people sent at the same moment for one
+    # 30-place slot. lock_tour_capacity() (SELECT ... FOR UPDATE) must serialize
+    # them: exactly 6 succeed, 6 get 409, never more than 30 places taken.
+    # HttpClient without cookies, so PHP's per-session file lock can't serialize them instead.
+    Add-Type -AssemblyName System.Net.Http
+    [Net.ServicePointManager]::DefaultConnectionLimit = 64
+    $parDate = (Get-Date).AddDays(9).ToString('yyyy-MM-dd')
+    $parCap  = [int](Get-Db "SELECT max_guests_per_slot FROM tours WHERE slug = 'cape-bolinao'")
+    $parN = 12; $parEach = 5; $parFit = [math]::Floor($parCap / $parEach)
+    $waits0  = [long](Get-Db "SELECT VARIABLE_VALUE FROM information_schema.GLOBAL_STATUS WHERE VARIABLE_NAME = 'INNODB_ROW_LOCK_WAITS'")
+    $handler = New-Object Net.Http.HttpClientHandler
+    $handler.UseCookies = $false
+    $client  = New-Object Net.Http.HttpClient($handler)
+    try {
+        $tasks = foreach ($i in 1..$parN) {
+            $json = @{ tour_id = 'cape-bolinao'; date = $parDate; time = '8:00 AM'; adults = $parEach
+                       name = "Parallel Guest $i"; email = "parallel$i@example.com" } | ConvertTo-Json -Compress
+            $client.PostAsync("$BaseUrl/bookings/create.php", (New-Object Net.Http.StringContent($json, [Text.Encoding]::UTF8, 'application/json')))
+        }
+        [Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]$tasks)
+        $codes = @($tasks | ForEach-Object { [int]$_.Result.StatusCode })
+    } finally { $client.Dispose() }
+    $ok200 = @($codes | Where-Object { $_ -eq 200 }).Count
+    $full  = @($codes | Where-Object { $_ -eq 409 }).Count
+    $taken = Get-Db "SELECT COALESCE(SUM(adults + children), 0) FROM bookings b JOIN tours t USING (tour_id) WHERE t.slug = 'cape-bolinao' AND tour_date = '$parDate' AND slot_id = 2 AND status <> 'cancelled'"
+    $waits = [long](Get-Db "SELECT VARIABLE_VALUE FROM information_schema.GLOBAL_STATUS WHERE VARIABLE_NAME = 'INNODB_ROW_LOCK_WAITS'") - $waits0
+    Check "capacity under $parN parallel requests: $parFit accepted, $($parN - $parFit) rejected with 409" ($ok200 -eq $parFit -and $full -eq ($parN - $parFit)) "codes: $($codes -join ',')"
+    Check "capacity under parallel requests: slot holds exactly $parCap guests" ($taken -eq "$parCap") "taken $taken"
+    Write-Host "  (info) InnoDB row-lock waits during the burst: $waits"
+
     # ═══ Logged in as the demo user ══════════════════════════════════════
     $r = Expect 'auth/login demo user' 200 (Invoke-Api POST 'auth/login.php' @{ email = 'demo@panel.test'; password = 'panelpass1' })
     Check 'auth/login: last_login_at set + success logged' (

@@ -83,13 +83,16 @@ No frameworks, no build step, no package managers. The project runs on a stock X
 
 ## Getting Started
 
-1. Put the project in your web root, e.g. `C:\xampp\htdocs\tara-pangasinan\`.
+1. Clone the project into your web root, e.g. `C:\xampp\htdocs\tara-pangasinan\`. (Anywhere else works too, with the Apache alias in [`docs/DBA/setup/httpd-tara.conf.example`](docs/DBA/setup/httpd-tara.conf.example).)
 2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
-3. Load the database:
-   - **v2 (DBA):** a single build script (`scripts/build-db.ps1`) will create and seed everything once Phase 6 lands.
-   - **v1 (current app):** follow [`docs/webdev/Backend/01-SETUP.md`](docs/webdev/Backend/01-SETUP.md).
-4. Copy or adjust `config/database.php` for your local credentials.
-5. Open `http://localhost/tara-pangasinan/`.
+3. Copy `config/database.example.php` to `config/database.php`. Choose a password for `tara_app`, and change `port` if your MariaDB doesn't listen on 3306.
+4. Build the database. This drops and recreates `tara_pangasinan`, runs `sql/00`–`09`, then all tests; expect `76 checks: 76 PASS, 0 FAIL`:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1
+   ```
+5. Open `http://localhost/tara-pangasinan/` (or your clone's folder name).
+
+Optional checks: `scripts\test-api.ps1 -Force` (every endpoint), `scripts\run-queries.ps1 -Force` (the 96-query pack). Backups: `scripts\backup-db.ps1`, then `scripts\restore-db.ps1` (restores into `tara_pangasinan_restore` and verifies it).
 
 Use XAMPP's own client tools (`C:\xampp\mysql\bin\mysql.exe`, `mysqldump.exe`) with `--default-character-set=utf8mb4`. Don't pipe `.sql` files through PowerShell: it re-encodes them and breaks characters like `₱` and `–`.
 
