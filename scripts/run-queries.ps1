@@ -229,13 +229,18 @@ $head = @(
 ) + $summary + @('', '')
 $generated = ($head -join "`n") + $md.ToString().TrimEnd() + "`n`n<!-- END GENERATED -->"
 
-$docText = if (Test-Path $Doc) { [IO.File]::ReadAllText($Doc, $utf8) -replace "`r`n", "`n" } else { '' }
+$docText = if (Test-Path $Doc) { [IO.File]::ReadAllText($Doc, $utf8) } else { '' }
+$useCrlf = $docText.Contains("`r`n")   # keep the checkout's line endings (git autocrlf)
+$docText = $docText -replace "`r`n", "`n"
 $pattern = '(?s)<!-- BEGIN GENERATED.*?<!-- END GENERATED -->'
 if ($docText -match $pattern) {
     $docText = [regex]::Replace($docText, $pattern, { param($m) $generated })
 } else {
     $docText = $docText.TrimEnd() + "`n`n" + $generated + "`n"
 }
+# Captured client output carries CRLF; normalise once so the file has one line ending.
+$docText = $docText -replace "`r`n", "`n"
+if ($useCrlf) { $docText = $docText -replace "`n", "`r`n" }
 [IO.File]::WriteAllText($Doc, $docText, $utf8)
 
 Write-Host ''
