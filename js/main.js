@@ -12,8 +12,10 @@ function escapeHTML(s) {
 var savedIdsCache = [];
 function getSavedIds() { return savedIdsCache.slice(); }
 function setSavedIds(s) { savedIdsCache = s.slice(); }
-// v1 kept guest saves in localStorage; clear what old browsers still hold.
+// v1 also stored guest saves and a copy of the user (name, e-mail) here;
+// clear what old browsers still hold.
 localStorage.removeItem('tara_saved');
+localStorage.removeItem('tara_user');
 
 function isLoggedIn() { return !!localStorage.getItem('tara_session'); }
 
@@ -141,10 +143,8 @@ document.addEventListener('DOMContentLoaded', function () {
             Api.get('auth/session.php').then(function (data) {
                 if (data.logged_in) {
                     localStorage.setItem('tara_session', '1');
-                    localStorage.setItem('tara_user', JSON.stringify(data.user));
                 } else {
                     localStorage.removeItem('tara_session');
-                    localStorage.removeItem('tara_user');
                 }
                 var loggedIn = data.logged_in;
                 document.querySelectorAll('.nav-profile-icon').forEach(function (icon) {

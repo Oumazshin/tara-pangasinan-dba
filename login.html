@@ -87,9 +87,8 @@ document.getElementById('loginForm').addEventListener('submit', function (e) {
 
     Api.post('auth/login.php', { email: email, password: password })
         .then(function (data) {
-            // Mirror to localStorage so existing UI code keeps working
+            // UI hint only (CLAUDE.md §9.3); the PHP session is the real login
             localStorage.setItem('tara_session', '1');
-            localStorage.setItem('tara_user', JSON.stringify(data.user));
             window.location.href = 'home.html';
         })
         .catch(function (err) {

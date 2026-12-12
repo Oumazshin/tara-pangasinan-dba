@@ -135,7 +135,6 @@ document.getElementById('registerForm').addEventListener('submit', function (e) 
     Api.post('auth/register.php', { name: name, email: email, password: password })
         .then(function (data) {
             localStorage.setItem('tara_session', '1');
-            localStorage.setItem('tara_user', JSON.stringify(data.user));
             window.location.href = 'home.html';
         })
         .catch(function (err) {

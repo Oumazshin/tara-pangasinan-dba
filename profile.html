@@ -574,7 +574,6 @@
                 .catch(function () { /* ignore — still clear client side */ })
                 .then(function () {
                     localStorage.removeItem('tara_session');
-                    localStorage.removeItem('tara_user');
                     window.location.href = 'index.html';
                 });
         }
