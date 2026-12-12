@@ -42,6 +42,21 @@
         </div>
     </header>
 
+    <!-- Explore by District: Province → District → Town (data: api/locations/districts.php) -->
+    <section class="districts-section" id="districts">
+        <div class="discover-header-wrapper">
+            <h2 class="discover-title">
+                Explore by District
+                <div class="discover-title-underline"></div>
+            </h2>
+            <p class="districts-intro" id="homeDistrictsIntro">Pangasinan's 48 towns and cities, grouped into six congressional districts.</p>
+        </div>
+        <div class="districts-grid" id="homeDistricts">
+            <p class="districts-loading">Loading districts…</p>
+        </div>
+        <a href="municipalities.html" class="hero-btn-primary districts-all-btn">See all 48 towns</a>
+    </section>
+
     <!-- Discover Pangasinan Section (Mockup 2 Grid) -->
     <section class="discover-section">
         <div class="discover-header-wrapper">
@@ -119,7 +134,7 @@
                 <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Dagupan</div>
                 <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Bangus Festival</h3>
                 <p class="discover-desc">Annual vibrant celebration of the city's world-famous milkfish.</p>
-                <a href="details.html?id=bangus-festival" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="municipality.html?slug=dagupan-city#festivals" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
             </div>
         </div>
     </div>
@@ -276,8 +291,6 @@
                     <div class="map-pill" data-category="Beach">Beach</div>
                     <div class="map-pill" data-category="Historical">Historical</div>
                     <div class="map-pill" data-category="Nature">Nature</div>
-                    <div class="map-pill" data-category="Festival">Festival</div>
-                    <div class="map-pill" data-category="Food">Food</div>
                 </div>
             </div>
 
@@ -382,9 +395,10 @@
         <div id="home-lb-caption" class="home-lb-caption"></div>
     </div>
 
-    <script src="js/components.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/towns.js"></script>
     <script>
         // Home Lightbox Logic
         document.querySelectorAll('.gallery-item').forEach(item => {

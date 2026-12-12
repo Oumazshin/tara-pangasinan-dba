@@ -260,6 +260,12 @@ try {
     $other = Get-Db "SELECT booking_id FROM bookings WHERE user_id = 7 AND status = 'upcoming' LIMIT 1"
     Expect "bookings/update someone else's booking" 404 (Invoke-Api POST 'bookings/update.php' @{ booking_id = [int]$other; adults = 1; contact_name = 'Demo User' }) | Out-Null
 
+    # Bad numbers are rejected, never clamped (booking 1 belongs to user 1)
+    Expect 'bookings/cancel booking_id 0' 422 (Invoke-Api POST 'bookings/cancel.php' @{ booking_id = 0 }) | Out-Null
+    Expect 'bookings/delete booking_id "abc"' 422 (Invoke-Api POST 'bookings/delete.php' @{ booking_id = 'abc' }) | Out-Null
+    Check 'bad booking ids: booking 1 untouched' ((Get-Db 'SELECT status FROM bookings WHERE booking_id = 1') -eq 'completed')
+    Expect 'bookings/update adults 50' 422 (Invoke-Api POST 'bookings/update.php' @{ booking_id = $bid; adults = 50; contact_name = 'Demo User' }) | Out-Null
+
     Expect 'bookings/delete while upcoming' 409 (Invoke-Api POST 'bookings/delete.php' @{ booking_id = $bid }) | Out-Null
     Expect 'bookings/cancel (sp_cancel_booking)' 200 (Invoke-Api POST 'bookings/cancel.php' @{ booking_id = $bid }) | Out-Null
     Check 'bookings/cancel: status + cancelled_at set' ((Get-Db "SELECT CONCAT(status, '/', cancelled_at IS NOT NULL) FROM bookings WHERE booking_id = $bid") -eq 'cancelled/1')
@@ -292,6 +298,10 @@ try {
         -not (Test-Path (Join-Path $repo $photoUrl)))
     Expect "reviews/update someone else's review" 404 (Invoke-Api POST 'reviews/update.php' $null @{ review_id = '2'; rating = '1'; body = 'Trying to edit another review.' }) | Out-Null
     Expect "reviews/delete someone else's review" 404 (Invoke-Api POST 'reviews/delete.php' @{ review_id = 2 }) | Out-Null
+    # Regression: review_id 0 used to be clamped to 1 and deleted user 1's first review
+    Expect 'reviews/delete review_id 0' 422 (Invoke-Api POST 'reviews/delete.php' @{ review_id = 0 }) | Out-Null
+    Check 'reviews/delete review_id 0: review 1 untouched' ((Get-Db 'SELECT COUNT(*) FROM reviews WHERE review_id = 1 AND user_id = 1') -eq '1')
+    Expect 'reviews/update rating 9' 422 (Invoke-Api POST 'reviews/update.php' $null @{ review_id = "$rid"; rating = '9'; body = 'Rating out of range attempt.' }) | Out-Null
     $r = Expect 'reviews/delete own review' 200 (Invoke-Api POST 'reviews/delete.php' @{ review_id = $rid })
     Check 'reviews/delete: row gone, count back' ((Get-Db "SELECT COUNT(*) FROM reviews WHERE review_id = $rid") -eq '0' -and
         $r.Body.data.reviews_count -eq [int](Get-Db 'SELECT COUNT(*) FROM reviews WHERE spot_id = 2'))

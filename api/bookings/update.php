@@ -31,10 +31,10 @@ $user_id = require_login();
 $payload = read_json_body();
 require_fields($payload, ['booking_id', 'adults', 'contact_name']);
 
-$booking_id    = clean_int($payload['booking_id'], 1);
-$adults        = clean_int($payload['adults'], 1, 20);
-$children      = clean_int($payload['children'] ?? 0, 0, 20);
-$infants       = clean_int($payload['infants']  ?? 0, 0, 20);
+$booking_id    = require_int($payload['booking_id'], 'booking_id');
+$adults        = require_int($payload['adults'], 'adults', 1, 20);
+$children      = require_int($payload['children'] ?? 0, 'children', 0, 20);
+$infants       = require_int($payload['infants'] ?? 0, 'infants', 0, 20);
 $contact_name  = clean_str($payload['contact_name'], 150);
 $contact_phone = clean_str($payload['contact_phone'] ?? '', 30);
 $requests      = clean_str($payload['requests'] ?? '', 1000);

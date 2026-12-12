@@ -20,7 +20,7 @@ require_login();
 $payload = read_json_body();
 require_fields($payload, ['booking_id']);
 
-$booking_id = clean_int($payload['booking_id'], 1);
+$booking_id = require_int($payload['booking_id'], 'booking_id');
 $user_id    = $_SESSION['user_id'];
 
 // Confirm booking belongs to this user

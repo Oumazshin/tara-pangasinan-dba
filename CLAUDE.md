@@ -15,7 +15,7 @@ Orientation for Claude Code and any contributor: what the project is now, what t
 | Guarin, Pauline | Documentation Lead |
 | Soriano, Shouma King | Backend Lead & UI/UX Designer |
 
-**Status (2026-12-12):** The v2 database (`sql/00`–`09`), its tests and the API migration are done; the frontend Towns pages, query pack, backup/restore and final docs are next. Live progress: [docs/DBA/SOLO_COMPLETION_PLAN.md](docs/DBA/SOLO_COMPLETION_PLAN.md). Rebuild + DB tests: `scripts/build-db.ps1 -Force`; API tests: `scripts/test-api.ps1 -Force` (rebuilds the DB before and after).
+**Status (2026-12-12):** The v2 database (`sql/00`–`09`), its tests and the API migration and the Towns pages (municipality-first navigation) are done; the query pack, backup/restore and final docs are next. Live progress: [docs/DBA/SOLO_COMPLETION_PLAN.md](docs/DBA/SOLO_COMPLETION_PLAN.md). Rebuild + DB tests: `scripts/build-db.ps1 -Force`; API tests: `scripts/test-api.ps1 -Force` (rebuilds the DB before and after).
 
 ---
 

@@ -23,7 +23,7 @@ $payload = $_POST;
 require_fields($payload, ['spot_id', 'rating', 'body']);
 
 $slug   = clean_str($payload['spot_id'], 80);
-$rating = clean_int($payload['rating'], 1, 5);
+$rating = require_int($payload['rating'], 'rating', 1, 5);
 $body   = clean_str($payload['body'], 2000);
 
 // ── Validation (chk_reviews_body_length enforces 10–1000 too) ──

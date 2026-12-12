@@ -38,12 +38,20 @@
                 <input type="text" id="exploreSearch" placeholder="Search destinations...">
             </div>
             <div class="explore-cats" id="exploreCats">
+                <!-- Category chips are built from the API data (categories table) -->
                 <button class="explore-cat-btn active" data-cat="All">All</button>
-                <button class="explore-cat-btn" data-cat="Beach">Beach</button>
-                <button class="explore-cat-btn" data-cat="Historical">Historical</button>
-                <button class="explore-cat-btn" data-cat="Nature">Nature</button>
-                <button class="explore-cat-btn" data-cat="Festival">Festival</button>
-                <button class="explore-cat-btn" data-cat="Food">Food</button>
+            </div>
+            <div class="explore-sort">
+                <label for="exploreDistrict">District:</label>
+                <select id="exploreDistrict">
+                    <option value="">All districts</option>
+                </select>
+            </div>
+            <div class="explore-sort">
+                <label for="exploreTown">Town:</label>
+                <select id="exploreTown">
+                    <option value="">All towns</option>
+                </select>
             </div>
             <div class="explore-sort">
                 <label for="exploreSort">Sort by:</label>
@@ -182,8 +190,8 @@
     <!-- Footer -->
     <footer id="footer-placeholder"></footer>
 
-    <script src="js/components.js"></script>
     <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
     <script src="js/main.js"></script>
     <script>
         function scrollToTop() {

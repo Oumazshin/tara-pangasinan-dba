@@ -442,7 +442,12 @@
                 TIME_SLOTS = data.time_slots;
 
                 // Now safe to render the wizard
-                const urlTour = new URLSearchParams(window.location.search).get('tour');
+                let urlTour = new URLSearchParams(window.location.search).get('tour');
+                // details.html links with a spot slug: pick the first tour that stops there
+                if (urlTour && !TOURS.some(t => t.id === urlTour)) {
+                    const viaSpot = TOURS.find(t => t.stops.includes(urlTour));
+                    urlTour = viaSpot ? viaSpot.id : null;
+                }
                 if (urlTour && TOURS.some(t => t.id === urlTour)) {
                     state.tourId = urlTour;
                     // Automatically expand the load limit so the selected tour is visible
@@ -532,7 +537,7 @@
     function renderGuestCounters() {
         const types = [
             { key: 'adults',   label: 'Adults',   sub: 'Age 13+',         min: 1, max: 20 },
-            { key: 'children', label: 'Children', sub: 'Ages 3–12 (50% off)', min: 0, max: 20 },
+            { key: 'children', label: 'Children', sub: 'Ages 3–12', min: 0, max: 20 },
             { key: 'infants',  label: 'Infants',  sub: 'Under 3 (Free)',   min: 0, max: 5  }
         ];
         document.getElementById('guest-counters').innerHTML = types.map(g => `
@@ -559,7 +564,7 @@
                 <div class="addon-info">
                     <p class="addon-name">${a.name}</p>
                     <p class="addon-desc">${a.description}</p>
-                    <p class="addon-price">+₱${a.price.toLocaleString()}/group</p>
+                    <p class="addon-price">+₱${a.price.toLocaleString()}/guest</p>
                 </div>
             </div>
         `).join('');
@@ -666,13 +671,16 @@
         const tour = TOURS.find(t => t.id === state.tourId);
         if (!tour) return { adultTotal: 0, childTotal: 0, infantTotal: 0, addonTotal: 0, subtotal: 0, discount: 0, total: 0 };
 
+        // Same rule as the server (includes/promos.php booking_price()):
+        // (tour price + add-on prices) × paying guests; children pay full, infants are free.
+        const paying      = state.adults + state.children;
         const adultTotal  = state.adults   * tour.price;
-        const childTotal  = state.children * tour.price * 0.5;
+        const childTotal  = state.children * tour.price;
         const infantTotal = 0;
         const addonTotal  = [...state.addons].reduce((sum, id) => {
             const a = ADDONS.find(x => x.id === id);
             return sum + (a ? a.price : 0);
-        }, 0);
+        }, 0) * paying;
         const subtotal = adultTotal + childTotal + infantTotal + addonTotal;
 
         let discount = 0;
@@ -733,7 +741,7 @@
             addonRows.style.display = 'block';
             addonRows.innerHTML = [...state.addons].map(id => {
                 const a = ADDONS.find(x => x.id === id);
-                return a ? `<div class="summary-item faded"><span>${a.name}</span><span>+₱${a.price.toLocaleString()}</span></div>` : '';
+                return a ? `<div class="summary-item faded"><span>${a.name} × ${state.adults + state.children}</span><span>+₱${(a.price * (state.adults + state.children)).toLocaleString()}</span></div>` : '';
             }).join('');
         } else {
             addonRows.style.display = 'none';
@@ -846,7 +854,7 @@
             addonsSection.style.display = 'block';
             addonsList.innerHTML = [...state.addons].map(id => {
                 const a = ADDONS.find(x => x.id === id);
-                return a ? `<div class="review-row" style="margin-bottom:6px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span style="color:var(--dark);font-weight:500;">${a.name}</span><span style="margin-left:auto;color:var(--brand-green);">+₱${a.price.toLocaleString()}</span></div>` : '';
+                return a ? `<div class="review-row" style="margin-bottom:6px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span style="color:var(--dark);font-weight:500;">${a.name}</span><span style="margin-left:auto;color:var(--brand-green);">+₱${a.price.toLocaleString()}/guest</span></div>` : '';
             }).join('');
         } else {
             addonsSection.style.display = 'none';

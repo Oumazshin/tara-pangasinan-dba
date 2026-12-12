@@ -21,7 +21,7 @@ $user_id = require_login();
 
 $payload = read_json_body();
 require_fields($payload, ['review_id']);
-$review_id = clean_int($payload['review_id'], 1);
+$review_id = require_int($payload['review_id'], 'review_id');
 
 $check = $pdo->prepare('SELECT spot_id, photo_url FROM reviews WHERE review_id = ? AND user_id = ?');
 $check->execute([$review_id, $user_id]);

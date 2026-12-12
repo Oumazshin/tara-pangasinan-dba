@@ -36,6 +36,7 @@
 
 .dh-breadcrumb {
     display: flex;
+    flex-wrap: wrap;            /* 4-level trail wraps on phones */
     align-items: center;
     gap: 8px;
     font-family: 'Inter', sans-serif;

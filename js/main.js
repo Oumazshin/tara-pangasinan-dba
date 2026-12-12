@@ -171,9 +171,20 @@ document.addEventListener('DOMContentLoaded', function () {
         Nature: '#10b981',
         Beach: '#0ea5e9',
         Historical: '#78716c',
+        Religious: '#8b5cf6',
         Festival: '#f59e0b',
         Food: '#ef4444'
     };
+
+    // Ratings come from the reviews table now: a spot with no reviews has
+    // rating 0, which must read "No reviews yet", not zero stars.
+    function ratingHTML(spot, size) {
+        if (!spot.reviews) {
+            return '<span style="font-size:13px;color:var(--text-light);">No reviews yet</span>';
+        }
+        return starsHTML(spot.rating, size || 13) +
+            '<span style="margin-left:3px;font-size:13px;">' + spot.rating.toFixed(1) + '</span>';
+    }
 
     function starsHTML(rating, size) {
         size = size || 14;
@@ -197,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var heartStroke = isSaved ? '#e63946' : 'currentColor';
         return '<a href="details.html?id=' + spot.id + '" class="explore-card">' +
             '<div class="explore-card-img" style="position:relative;overflow:hidden;">' +
-            '<img src="' + spot.image + '" alt="' + escapeHTML(spot.name) + '" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">' +
+            '<img src="' + spot.image + '" alt="' + escapeHTML(spot.title) + '" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">' +
             '<span class="explore-card-badge" style="background:' + (CAT_COLORS[spot.category] || '#6b7280') + ';position:relative;z-index:2;">' + spot.category + '</span>' +
             '<button class="card-heart-btn' + (isSaved ? ' saved' : '') + '" data-save-id="' + spot.id + '"' +
             ' onclick="toggleCardSave(event,\'' + spot.id + '\')"' +
@@ -212,18 +223,23 @@ document.addEventListener('DOMContentLoaded', function () {
             '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
             spot.location + '</div>' +
             '<div class="explore-card-footer">' +
-            '<div class="explore-card-rating">' + starsHTML(spot.rating, 13) +
-            '<span style="margin-left:3px;font-size:13px;">' + spot.rating + '</span></div>' +
+            '<div class="explore-card-rating">' + ratingHTML(spot, 13) + '</div>' +
             '<span class="explore-card-link">View Details' +
             '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
             '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' +
             '</span></div></div></a>';
     }
 
+    // Shared with js/towns.js (Towns pages render the same spot cards).
+    window.TaraUI = { cardHTML: cardHTML, starsHTML: starsHTML, ratingHTML: ratingHTML, CAT_COLORS: CAT_COLORS };
+
     // ─── DATA FETCH ───────────────────────────────────────────────────
     var spotsData = [];
+    var needsSpots = ['exploreGrid', 'details-content', 'destinationsGrid'].some(function (id) {
+        return document.getElementById(id);
+    });
 
-    Api.get('spots/list.php')
+    if (needsSpots) Api.get('spots/list.php')
         .then(function (data) { spotsData = data; initPage(); })
         .catch(function (err) {
             console.error('Error loading spots:', err);
@@ -327,18 +343,67 @@ document.addEventListener('DOMContentLoaded', function () {
         var gridBtn = document.getElementById('gridViewBtn');
         var listBtn = document.getElementById('listViewBtn');
 
+        var districtEl = document.getElementById('exploreDistrict');
+        var townEl = document.getElementById('exploreTown');
+        var catsEl = document.getElementById('exploreCats');
+
         var PER_PAGE = 8;
+        var params = new URLSearchParams(window.location.search);
         var cat = 'All';
         var query = '';
         var sort = 'popular';
         var page = 1;
         var isGrid = true;
+        var district = params.get('district') || '';
+        var town = params.get('municipality') || '';
+
+        // Category chips from the data (the categories table), not a fixed list
+        var cats = [];
+        spotsData.forEach(function (s) { if (cats.indexOf(s.category) === -1) cats.push(s.category); });
+        cats.sort().forEach(function (c) {
+            var b = document.createElement('button');
+            b.className = 'explore-cat-btn';
+            b.dataset.cat = c;
+            b.textContent = c;
+            catsEl.appendChild(b);
+        });
+        var wantCat = (params.get('category') || '').toLowerCase();
+        spotsData.forEach(function (s) {
+            if (wantCat && (s.categorySlug === wantCat || s.category.toLowerCase() === wantCat)) cat = s.category;
+        });
+        catBtns = document.querySelectorAll('#exploreCats .explore-cat-btn');
+        catBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.cat === cat); });
+
+        // District → town dropdowns (only places that have spots)
+        var districts = {}, towns = {};
+        spotsData.forEach(function (s) {
+            districts[s.district.no] = s.district.name;
+            towns[s.municipality.slug] = { name: s.municipality.name, district: String(s.district.no) };
+        });
+        Object.keys(districts).sort(function (a, b) { return a - b; }).forEach(function (no) {
+            districtEl.add(new Option(districts[no], no));
+        });
+        if (town && towns[town] && !district) district = towns[town].district;
+        districtEl.value = district;
+
+        function fillTowns() {
+            townEl.length = 1;   // keep "All towns"
+            Object.keys(towns)
+                .filter(function (slug) { return !district || towns[slug].district === district; })
+                .sort(function (a, b) { return towns[a].name.localeCompare(towns[b].name); })
+                .forEach(function (slug) { townEl.add(new Option(towns[slug].name, slug)); });
+            if (town && !townEl.querySelector('option[value="' + town + '"]')) town = '';
+            townEl.value = town;
+        }
+        fillTowns();
 
         function filtered() {
             var d = spotsData.filter(function (s) {
                 var matchCat = cat === 'All' || s.category === cat;
                 var matchQ = !query || s.title.toLowerCase().includes(query) || s.location.toLowerCase().includes(query);
-                return matchCat && matchQ;
+                var matchDistrict = !district || String(s.district.no) === district;
+                var matchTown = !town || s.municipality.slug === town;
+                return matchCat && matchQ && matchDistrict && matchTown;
             });
             if (sort === 'rating') d = d.slice().sort(function (a, b) { return b.rating - a.rating; });
             if (sort === 'name') d = d.slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
@@ -381,6 +446,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         searchEl.addEventListener('input', function (e) { query = e.target.value.toLowerCase(); page = 1; render(); });
         sortEl.addEventListener('change', function (e) { sort = e.target.value; page = 1; render(); });
+        districtEl.addEventListener('change', function () { district = districtEl.value; town = ''; fillTowns(); page = 1; render(); });
+        townEl.addEventListener('change', function () { town = townEl.value; page = 1; render(); });
         catBtns.forEach(function (b) {
             b.addEventListener('click', function () {
                 catBtns.forEach(function (x) { x.classList.remove('active'); });
@@ -417,6 +484,14 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('dh-title').textContent = spot.title;
         document.getElementById('dh-location-text').textContent = spot.location + ', Pangasinan · ' + spot.category;
         document.getElementById('bc-spot-name').textContent = spot.title;
+
+        // Breadcrumb follows the hierarchy: Pangasinan › District › Town › Spot
+        var bcDistrict = document.getElementById('bc-district');
+        bcDistrict.textContent = spot.district.name;
+        bcDistrict.href = 'municipalities.html#district-' + spot.district.no;
+        var bcTown = document.getElementById('bc-town');
+        bcTown.textContent = spot.municipality.name;
+        bcTown.href = 'municipality.html?slug=' + encodeURIComponent(spot.municipality.slug);
 
         // Overview
         document.getElementById('overview-text').innerHTML =
@@ -579,29 +654,40 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         document.getElementById('weather-location').textContent = spot.location;
 
-        // Rating
-        setText('sidebar-rating', spot.rating);
-        setText('sidebar-reviews', '(' + spot.reviews + ' reviews)');
-        ['review-stars-row'].forEach(function (rid) {
-            var el = document.getElementById(rid);
-            if (el) el.innerHTML = starsHTML(spot.rating, rid === 'review-stars-row' ? 16 : 14);
-        });
+        // Rating (computed by the database view; 0 reviews → "No reviews yet")
+        setRatingSummary(spot.rating, spot.reviews);
 
-        // Nearby (3 other spots)
+        // Nearby: real distances from the stored procedure sp_nearby_spots
         var nearbyEl = document.getElementById('nearby-list');
-        var others = spotsData.filter(function (s) { return s.id !== spot.id; }).slice(0, 3);
-        nearbyEl.innerHTML = others.map(function (s) {
-            return '<li>' +
-                '<div class="nearby-img" style="background-image:url(\'' + s.image.replace(/ /g, '%20') + '\');"></div>' +
-                '<div class="nearby-info"><h4>' + s.title + '</h4><span>' + s.location + ' · ' + s.category + '</span></div>' +
-                '<a href="details.html?id=' + s.id + '" style="margin-left:auto;color:#1D9E75;flex-shrink:0;">' +
-                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
-                '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></li>';
-        }).join('');
+        nearbyEl.innerHTML = '<li style="color:var(--text-light);font-size:0.9rem;">Finding spots nearby…</li>';
+        Api.get('spots/nearby.php', { id: spot.id, km: 50 })
+            .then(function (near) {
+                if (!near.length) {
+                    nearbyEl.innerHTML = '<li style="color:var(--text-light);font-size:0.9rem;">No other spots within 50 km yet.</li>';
+                    return;
+                }
+                nearbyEl.innerHTML = near.slice(0, 4).map(function (s) {
+                    return '<li>' +
+                        '<div class="nearby-img" style="background-image:url(\'' + s.image.replace(/ /g, '%20') + '\');"></div>' +
+                        '<div class="nearby-info"><h4>' + s.title + '</h4><span>' + s.location + ' · ' + s.distance_km.toFixed(1) + ' km</span></div>' +
+                        '<a href="details.html?id=' + s.id + '" style="margin-left:auto;color:#1D9E75;flex-shrink:0;" aria-label="View ' + escapeHTML(s.title) + '">' +
+                        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                        '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></li>';
+                }).join('');
+            })
+            .catch(function () {
+                nearbyEl.innerHTML = '<li style="color:var(--text-light);font-size:0.9rem;">Could not load nearby spots.</li>';
+            });
 
-        // You Might Also Like
+        // More in {town}: same municipality first, then the same district, then the rest
         var likeEl = document.getElementById('you-might-like-grid');
-        var likeSpots = spotsData.filter(function (s) { return s.id !== spot.id; }).slice(0, 4);
+        document.getElementById('you-might-like-title').textContent = 'More in ' + spot.municipality.name + ' and nearby';
+        var rank = function (s) {
+            return s.municipality.slug === spot.municipality.slug ? 0 : (s.district.no === spot.district.no ? 1 : 2);
+        };
+        var likeSpots = spotsData.filter(function (s) { return s.id !== spot.id; })
+            .sort(function (a, b) { return rank(a) - rank(b); })
+            .slice(0, 4);
         likeEl.innerHTML = likeSpots.map(cardHTML).join('');
 
         // ── Reviews ──────────────────────────────────────────────
@@ -723,9 +809,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         clearReviewPhoto('review-photo', 'review-photo-preview');
 
                         // Update visible rating + count without full reload
-                        setText('sidebar-rating', data.new_rating);
-                        setText('sidebar-reviews', '(' + data.reviews_count + ' reviews)');
-                        document.getElementById('review-stars-row').innerHTML = starsHTML(data.new_rating, 16);
+                        setRatingSummary(data.new_rating, data.reviews_count);
 
                         // Hide form (user already reviewed; one-per-user rule)
                         setTimeout(function () {
@@ -940,9 +1024,7 @@ document.addEventListener('DOMContentLoaded', function () {
             Api.post('reviews/update.php', payload)
                 .then(function (data) {
                     // Update the sidebar rating in case the average changed
-                    setText('sidebar-rating', data.new_rating);
-                    setText('sidebar-reviews', '(' + data.reviews_count + ' reviews)');
-                    document.getElementById('review-stars-row').innerHTML = starsHTML(data.new_rating, 16);
+                    setRatingSummary(data.new_rating, data.reviews_count);
 
                     // Refresh the list to reflect the edit
                     reviewsState.offset = 0;
@@ -960,9 +1042,7 @@ document.addEventListener('DOMContentLoaded', function () {
             Api.post('reviews/delete.php', { review_id: reviewId })
                 .then(function (data) {
                     // Update sidebar (deletion changes the average)
-                    setText('sidebar-rating', data.new_rating);
-                    setText('sidebar-reviews', '(' + data.reviews_count + ' reviews)');
-                    document.getElementById('review-stars-row').innerHTML = starsHTML(data.new_rating, 16);
+                    setRatingSummary(data.new_rating, data.reviews_count);
 
                     // Show the review form again — user no longer has a review on this spot
                     var formCard = document.getElementById('review-form-card');
@@ -1014,6 +1094,20 @@ document.addEventListener('DOMContentLoaded', function () {
     function setText(id, val) {
         var el = document.getElementById(id);
         if (el) el.textContent = val;
+    }
+
+    // Details page rating block: average + count, or "No reviews yet".
+    function setRatingSummary(rating, count) {
+        var stars = document.getElementById('review-stars-row');
+        if (!count) {
+            setText('sidebar-rating', '–');
+            setText('sidebar-reviews', 'No reviews yet');
+            if (stars) stars.innerHTML = '';
+            return;
+        }
+        setText('sidebar-rating', Number(rating).toFixed(1));
+        setText('sidebar-reviews', '(' + count + (count === 1 ? ' review)' : ' reviews)'));
+        if (stars) stars.innerHTML = starsHTML(rating, 16);
     }
 
 });

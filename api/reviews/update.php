@@ -22,8 +22,8 @@ $user_id = require_login();
 $payload = $_POST;
 require_fields($payload, ['review_id', 'rating', 'body']);
 
-$review_id    = clean_int($payload['review_id'], 1);
-$rating       = clean_int($payload['rating'], 1, 5);
+$review_id    = require_int($payload['review_id'], 'review_id');
+$rating       = require_int($payload['rating'], 'rating', 1, 5);
 $body         = clean_str($payload['body'], 2000);
 $remove_photo = ($payload['remove_photo'] ?? '') === '1';
 

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="A Pangasinan town: key facts, tourist spots, delicacies, festivals and things to do.">
+    <meta property="og:title" content="Town | Tara Pangasinan">
+    <meta property="og:description" content="A Pangasinan town: key facts, tourist spots, delicacies, festivals and things to do.">
+    <meta property="og:type" content="website">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/pages/towns/main.css">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
+    <title>Town | Tara Pangasinan</title>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header id="navbar-placeholder"></header>
+
+    <!-- Loading / not found -->
+    <div id="townLoading" style="min-height:70vh;display:flex;align-items:center;justify-content:center;gap:6px;font-family:'Inter',sans-serif;color:#6b7280;padding:120px 24px 0;text-align:center;">
+        Loading…
+    </div>
+
+    <div id="townPage" style="display:none;">
+
+        <!-- Hero -->
+        <header class="explore-hero">
+            <nav class="towns-hero-crumbs" aria-label="Breadcrumb">
+                <a href="municipalities.html">Pangasinan</a>
+                <span>›</span>
+                <a id="bcDistrict" href="municipalities.html">District</a>
+                <span>›</span>
+                <span id="bcTown" aria-current="page">Town</span>
+            </nav>
+            <p class="explore-hero-label" id="townLabel">District</p>
+            <h1 id="townName">Town</h1>
+            <p id="townTagline"></p>
+            <svg class="explore-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#f8fafc"/>
+            </svg>
+        </header>
+
+        <!-- Key facts (v_municipality_directory: latest census, density) -->
+        <div class="town-facts" id="townFacts"></div>
+
+        <section class="town-section">
+            <h2>About</h2>
+            <div class="section-underline"></div>
+            <div id="townAbout"></div>
+        </section>
+
+        <section class="town-section" id="spots">
+            <h2>Tourist Spots</h2>
+            <div class="section-underline"></div>
+            <div class="explore-grid" id="townSpots"></div>
+            <p style="margin-top:20px;"><a id="townSpotsMore" class="explore-card-link" href="explore.html" style="display:inline-flex;text-decoration:none;">Filter these on Explore →</a></p>
+        </section>
+
+        <section class="town-section" id="delicacies">
+            <h2>Delicacies</h2>
+            <div class="section-underline"></div>
+            <div class="explore-grid" id="townFood"></div>
+        </section>
+
+        <section class="town-section" id="festivals">
+            <h2>Festivals</h2>
+            <div class="section-underline"></div>
+            <div class="explore-grid" id="townFestivals"></div>
+        </section>
+
+        <section class="town-section" id="activities">
+            <h2>Things to Do</h2>
+            <div class="section-underline"></div>
+            <div id="townActivities"></div>
+        </section>
+
+        <section class="town-section" id="tours">
+            <h2>Tours from Here</h2>
+            <div class="section-underline"></div>
+            <div id="townTours"></div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer-placeholder"></footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/towns.js"></script>
+</body>
+</html>

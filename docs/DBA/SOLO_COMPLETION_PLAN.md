@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-12 · **Current phase:** 5 (frontend)
+**Last updated:** 2026-12-12 · **Current phase:** 6 (query pack)
 
 ---
 
@@ -21,8 +21,8 @@
 | Schema + seeds | 29 tables, seeds 02–05 build cleanly (the old handoff's "23 checks" was a miscount; there were 30). |
 | Views / routines / triggers | 8 views, 1 function + 3 procedures, 12 triggers (`06`–`08`). Build + tests: **51/51 PASS** (38 read-only in `verify.sql`, 13 in `behavior.sql`). |
 | Security | `09_security.sql`: 3 roles/accounts. App connects as `tara_app` (no root). 25 allow/deny checks PASS. Total build checks: **76/76 PASS**. |
-| API | All 22 v1 endpoints run on v2 (slug contract and response keys kept) + 6 new (`locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`). `scripts/test-api.ps1`: **113/113 PASS**, twice. |
-| Live app | Pages load; the v1 pages use the migrated API. Towns pages, breadcrumbs and the price-preview fix are Phase 5. |
+| API | All 22 v1 endpoints run on v2 (slug contract and response keys kept) + 6 new (`locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`). `scripts/test-api.ps1`: **120/120 PASS** (113 + 7 bad-number regressions added in Phase 5). |
+| Live app | Province → District → Town → Spot navigation: `municipalities.html`, `municipality.html?slug=`, navbar **Towns**, home "Explore by District", Explore district/town filters, 4-level breadcrumb on details. Plan price preview = server rule. Walked through in the browser, desktop + 375 px. |
 | HTTP lockdown | `sql/`, `config/`, `includes/`, `docs/`, `scripts/` return **403** (verified). |
 
 ## 2. Machine-local setup (outside git) on James's PC
@@ -44,8 +44,8 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2 | Views, routines, triggers (`06`–`08`) | ✅ Done | Views return rows; CALLs work; past-date booking → 1644; illegal status change → 1644; cancel sets `cancelled_at`; audit rows written without password data |
 | 3 | Security (`09_security.sql`, `db_errors.php`, `@app_user_id`, CORS removal) | ✅ Done | `SHOW GRANTS` per handoff §4.9; `tara_app` DELETE spot → 1142; `tara_report` SELECT `password_hash` → 1143; app runs as `tara_app` |
 | 4 | API migration to v2 + new endpoints + `scripts/test-api.ps1` | ✅ Done | Every endpoint passes; DB effects checked |
-| 5 | Frontend: Towns pages, navbar, breadcrumbs, filters | ⏳ Next | Home → Towns → Town → Spot → review/save/book/cancel in browser, desktop + mobile, no console errors |
-| 6 | Query pack `04`–`09` + finish `01`–`03`, real output in `03-QUERY-PACK.md` | ☐ | Fresh build + pack run twice → identical output |
+| 5 | Frontend: Towns pages, navbar, breadcrumbs, filters | ✅ Done | Home → Towns → Town → Spot → review/save/book/cancel in browser, desktop + mobile, no console errors |
+| 6 | Query pack `04`–`09` + finish `01`–`03`, real output in `03-QUERY-PACK.md` | ⏳ Next | Fresh build + pack run twice → identical output |
 | 7 | Testing, performance, backup/restore scripts, fresh-clone test | ☐ | Restore into `tara_pangasinan_restore` passes verify |
 | 8 | Docs: ERD, data dictionary, security, backup, install, demo script, final report + screenshots | ☐ | All criteria-doc sections present and accurate |
 
@@ -59,9 +59,12 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 4 | `verify.sql` hard-codes `USE tara_pangasinan`, so it can't verify a restored copy under another name. | Phase 7 |
 | 5 | `data/spots.json` is web-readable (public catalog text only, no secrets). | Leave; note in security doc |
 | 6 | ~~Seed bookings TPGS1T2U3, TPGB1C2D3, TPGQ7R8S9 had totals that ignored their add-ons~~ (₱3,600 / ₱680 / ₱1,200 vs the app's rule ₱5,400 / ₱1,530 / ₱3,300). | **Fixed** in `05_seed_demo.sql`; `verify.sql` now checks every total. Revenue numbers in `03-QUERY-PACK.md` (03_aggregates) are stale until Phase 6 regenerates them. |
-| 7 | `plan.html` previews a different price than the server charges (children at 50 %, add-ons once per group; server rule: add-ons per paying guest, children full price). Server total is what is stored. | Phase 5: make `computeTotal()` match the server rule (or show the server's quote) |
+| 7 | ~~`plan.html` previews a different price than the server charges~~ (children at 50 %, add-ons once per group). | **Fixed** (Phase 5): `computeTotal()` = (price + add-ons) × paying guests; checked against `booking_price()` (₱3,150 both) |
 | 8 | ~~Demo password hash~~ copied from v1 `seed-demo.sql` did not verify against `panelpass1`: the demo login never worked. | **Fixed** (Phase 4): real bcrypt hash in `05_seed_demo.sql`; `test-api.ps1` logs in with it |
-| 9 | `details.html` "Nearby" still filters `spots/list` client-side; `spots/nearby.php` exists. Ratings of 0 still render as 0 stars. | Phase 5 |
+| 9 | ~~`details.html` "Nearby" filtered `spots/list` client-side; ratings of 0 rendered as 0 stars~~ | **Fixed** (Phase 5): Nearby from `sp_nearby_spots` with km; "No reviews yet" on cards and the details sidebar |
+| 10 | ~~Write endpoints clamped bad numbers (`clean_int`): `review_id: 0` became 1 and deleted user 1's first review during the walkthrough; same for `booking_id` (cancel/delete/update), rating 9 → 5, adults 50 → 20~~ | **Fixed** (Phase 5): new `require_int()` returns 422; 13 write sites switched; read filters still clamp (harmless). Regression checks in `test-api.ps1` |
+| 11 | Saved spots still mirrored in `localStorage` (`tara_saved`), which CLAUDE.md §9.3 forbids; the server list is the source of truth, the mirror only paints hearts. | Phase 7 cleanup if time allows (UI-only) |
+| 12 | `Religious` category exists with 0 spots, so it never shows as a filter chip (chips come from the data). `map.html`/`saved.html` still list Festival/Food colours that no spot has (harmless). | Leave; content is out of scope |
 
 ## 5. Decisions
 
@@ -87,6 +90,10 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | `bookings/update` recomputes from the booking's own snapshots (`unit_price`, `price_charged`) | v1 used today's tour price; a later price change must not alter an existing booking |
 | 2026-12-12 | Login throttle: 5 failures per e-mail in 15 min → 429 (`login_attempts`) | Handoff "Should"; cheap, uses the existing table and index |
 | 2026-12-12 | `test-api.ps1` rebuilds the DB before and after | API writes are real; rebuild gives repeatable results and restores the seeded demo state |
+| 2026-12-12 | Towns pages reuse the explore hero/controls/card CSS (`css/pages/towns/` adds only layout + district/town cards); `frontend-design` skill not used | CLAUDE.md: keep visual changes minimal; the instructor grades the database |
+| 2026-12-12 | Explore category chips and district/town dropdowns are built from the API data; `explore.html?municipality=` / `?district=` / `?category=` deep-link | No hard-coded Festival/Food chips for categories that do not exist in `categories` |
+| 2026-12-12 | The details "Book Tour" link passes the spot slug; `plan.html` maps it to the first tour that stops there (`tour_spots`) | Spot and tour slugs differ in v2 |
+| 2026-12-12 | Script order fixed on every page (`api.js` → `components.js` → `main.js`) | CLAUDE.md §8; six pages had it reversed |
 | 2026-12-12 | Behaviour tests use MariaDB anonymous blocks (`BEGIN NOT ATOMIC`) with handlers, rolled back | Turns expected errors into PASS/FAIL rows without leaving data behind (MariaDB-only syntax; acceptable since 10.4 is the target) |
 
 ## 6. Validation log
@@ -106,7 +113,10 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | Response headers on `home.html` | `nosniff`, `SAMEORIGIN`, `same-origin` present; no `Access-Control-Allow-Origin`, no `X-Powered-By` |
 | 2026-12-12 | `scripts/test-api.ps1 -Force` (all endpoints, guest + demo user, DB effects read back) | **113 PASS / 0 FAIL**; second run identical; DB restored (audit_log 0 rows, 15 bookings), no stray upload files, no PHP warnings in the log |
 | 2026-12-12 | `build-db.ps1` after the seed hash fix | **76 PASS / 0 FAIL** |
+| 2026-12-12 | Phase 5 browser walkthrough (built-in browser, desktop + 375 px) | Towns list: 48 towns, totals 3,188,540 / 1,364, search "san" → 9, no-match message; Bolinao: 6 facts, 5 spots, activities, 5 tours, empty delicacy/festival states; Asingan: all empty states; unknown slug → "Town not found"; `#festivals` / `#district-4` jump; details breadcrumb Pangasinan › 1st District › Bolinao › Patar Beach, Nearby with km; Sky Plaza "No reviews yet" → post 4★ → "4.0 (1 review)" → delete → "No reviews yet"; Explore `?municipality=bolinao` → district 1 + 5 spots; plan `?tour=patar-beach` preview ₱3,150 = server; no horizontal scroll at 375 px; no console errors except the intended 404 |
+| 2026-12-12 | `test-api.ps1 -Force` after the `require_int` fix | **120 PASS / 0 FAIL**; DB restored |
+| 2026-12-12 | `build-db.ps1 -Force` (final Phase 5 state) | **76 PASS / 0 FAIL** |
 
 ## 7. Next action
 
-Phase 5: `municipalities.html` + `municipality.html?slug=` (from `locations/*`), navbar "Towns" link, home "Explore by District", explore municipality/district filter + categories from the API, details breadcrumb + `spots/nearby` + "No reviews yet", plan.html price preview = server rule (backlog 7). Then a browser walkthrough, desktop + mobile, no console errors.
+Phase 6: finish `sql/queries/01`–`03` and add `04_subqueries` … `09_performance` per handoff §6; `scripts/run-queries.ps1` captures real `--table` output (no PowerShell redirection of SQL); regenerate `03-QUERY-PACK.md` from it (fixes backlog 1, 2 and the stale revenue in 6). Accept: fresh build + pack twice → identical output.

@@ -39,9 +39,9 @@ require_fields($payload, ['tour_id', 'date', 'adults', 'name', 'email']);
 
 $tour_slug = clean_str($payload['tour_id'], 80);
 $date      = clean_date($payload['date']);
-$adults    = clean_int($payload['adults'], 1, 20);
-$children  = clean_int($payload['children'] ?? 0, 0, 20);
-$infants   = clean_int($payload['infants']  ?? 0, 0, 20);
+$adults    = require_int($payload['adults'], 'adults', 1, 20);
+$children  = require_int($payload['children'] ?? 0, 'children', 0, 20);
+$infants   = require_int($payload['infants'] ?? 0, 'infants', 0, 20);
 $addon_ids = is_array($payload['addon_ids'] ?? null) ? $payload['addon_ids'] : [];
 $promo     = strtoupper(clean_str($payload['promo_code'] ?? '', 40));
 $name      = clean_str($payload['name'], 150);
