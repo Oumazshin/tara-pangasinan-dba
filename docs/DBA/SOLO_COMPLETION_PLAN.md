@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-13 · **Current phase:** all 8 phases done; push pending
+**Last updated:** 2026-12-14 · **Current phase:** all 8 phases done; pushed, PR open
 
 ---
 
@@ -15,17 +15,17 @@
 | Item | Verified state |
 |---|---|
 | Repo / branch | `shousrn/tara-pangasinan-dba`, branch `dba/v2-database` (remote `dba` in James's checkout). Started from `6e233ed`. |
-| Push access | `jamsSpiral` has **read-only** access. Push needs collaborator access from Shouma or a fork + PR. Nothing pushed yet. |
+| Push access | `jamsSpiral` has **read-only** access to `shousrn/tara-pangasinan-dba`, so the branch is pushed to the fork `Oumazshin/tara-pangasinan-dba` (default branch set to `dba/v2-database` on 2026-12-14) and PR https://github.com/shousrn/tara-pangasinan-dba/pull/1 is open. |
 | DB server | XAMPP 8.2.12 → **MariaDB 10.4.32 on port 3307** (MySQL 8 service `MySQL80` owns 3306 on this machine; untouched). |
 | Web server | XAMPP Apache 2.4.58 + PHP 8.2.12, repo served at `http://localhost/tara-pangasinan/` via [setup/httpd-tara.conf.example](setup/httpd-tara.conf.example). |
-| Schema + seeds | 29 tables, seeds 02–05 build cleanly (the old handoff's "23 checks" was a miscount; there were 30). |
-| Views / routines / triggers | 8 views, 1 function + 3 procedures, 12 triggers (`06`–`08`). Build + tests: **51/51 PASS** (38 read-only in `verify.sql`, 13 in `behavior.sql`). |
-| Security | `09_security.sql`: 3 roles/accounts. App connects as `tara_app` (no root). 25 allow/deny checks PASS. Total build checks: **76/76 PASS**. |
+| Schema + seeds | 29 tables, seeds 02–05 build cleanly. 32 named foreign keys and 62 named CHECK constraints (39 value/range rules + 23 data-domain rules added 2026-12-13: e-mail format, non-blank names, slug format, 0/1 flags, message length). |
+| Views / routines / triggers | 8 views, 1 function + 3 procedures, 12 triggers (`06`–`08`). Build tests: 38 read-only checks in `verify.sql`, 14 in `behavior.sql`. |
+| Security | `09_security.sql`: 3 roles/accounts. App connects as `tara_app` (no root). 25 allow/deny checks PASS. Total build checks: **77/77 PASS**. |
 | API | All 22 v1 endpoints run on v2 (slug contract and response keys kept) + 6 new (`locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`). `scripts/test-api.ps1`: **124/124 PASS** (incl. 12 parallel bookings against one 30-place slot). |
 | Live app | Province → District → Town → Spot navigation: `municipalities.html`, `municipality.html?slug=`, navbar **Towns**, home "Explore by District", Explore district/town filters, 4-level breadcrumb on details. Plan price preview = server rule. Walked through in the browser, desktop + 375 px. |
-| Query pack | 96 queries in `sql/queries/01`–`09` (handoff §6 complete). `scripts/run-queries.ps1`: **96/96 checks PASS**, two consecutive runs byte-identical; output in [03-QUERY-PACK.md](03-QUERY-PACK.md). |
-| Backup / restore | `scripts/backup-db.ps1` (dump + row-count/checksum manifest) and `scripts/restore-db.ps1` (default target `tara_pangasinan_restore`). Restore into a copy: **81/81 PASS**; live database dropped and restored: **106/106 PASS** incl. account privileges. |
-| Fresh clone | Clone of `486ddae` into `C:\xampp\htdocs\tara-fresh`, README steps followed literally: build 76/76, test-api 122/122, query pack 96/96 with the same document, UI works under another folder name, private folders 403. |
+| Query pack | 100 queries in `sql/queries/01`–`10` (handoff §6 complete, plus DDL/DCL Q97–Q100 on scratch objects). `scripts/run-queries.ps1`: **100/100 checks PASS**, two consecutive runs byte-identical; output in [03-QUERY-PACK.md](03-QUERY-PACK.md). |
+| Backup / restore | `scripts/backup-db.ps1` (dump + row-count/checksum manifest) and `scripts/restore-db.ps1` (default target `tara_pangasinan_restore`). Restore into a copy: **82/82 PASS** (2026-12-14); live database dropped and restored: **106/106 PASS** (2026-12-12, before the data-domain CHECKs). |
+| Fresh clone | Clone of `db51ebc` into `C:\xampp\htdocs\tara-fresh`, [INSTALL.md](INSTALL.md) followed (2026-12-14): build 77/77, test-api 124/124, query pack 100/100 with a document identical to the main copy. Clone removed afterwards. |
 | HTTP lockdown | `sql/`, `config/`, `includes/`, `docs/`, `scripts/` return **403** (verified). |
 
 ## 2. Machine-local setup (outside git) on James's PC
@@ -73,7 +73,11 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 12 | `Religious` category exists with 0 spots, so it never shows as a filter chip (chips come from the data). `map.html`/`saved.html` still list Festival/Food colours that no spot has (harmless). | Leave; content is out of scope |
 | 15 | ~~Home and spot-page maps showed OpenStreetMap "403 Access blocked" tiles~~: the Phase 3 header `Referrer-Policy: same-origin` sent no `Referer`, which OSM's tile policy requires (tested: same tile without `Referer` = block image, with `Referer: http://localhost/` = real tile) | **Fixed** (2026-12-13): `strict-origin-when-cross-origin` in `.htaccess`; `map.html` (CARTO tiles) was never affected |
 | 16 | ~~Landing page `index.html` showed hand-typed v1 figures~~ ("8+" destinations, "4.8★", "5" categories; the database has 14, 4.3, 3) | **Fixed** (2026-12-13): read from `api/spots/list.php` (rating = review-weighted average, the same 4.30 as `AVG(rating)` over the 40 reviews) |
-| 17 | `map.html` filter chips are typed in the HTML (All, Nature, Beach, Hist., Fest., Food); Festival and Food have no spots, so those two show an empty map | Open (cosmetic): build the chips from the data as `explore.html` does |
+| 17 | ~~`map.html` filter chips were typed in the HTML (All, Nature, Beach, Hist., Fest., Food); Festival and Food have no spots, so those two showed an empty map~~ | **Fixed** (2026-12-13): chips built from the categories of the loaded spots (All, Nature, Beach, Historical) |
+| 18 | ~~Pages showed made-up content~~: Home banner "4.5 ★ (124 reviews)" (database: 4.3 from 6); About called the site an "official digital gateway" run by "passionate locals" with partner guides; Contact listed a Capitol address, `tarapangasinan.com` e-mails and a phone number; the booking page promised a confirmation e-mail that is never sent | **Fixed** (2026-12-13): banner rating from `api/spots/list.php`; About describes the student project, its data sources and the team; Contact says messages go to `contact_messages`; booking text points to My Profile |
+| 19 | ~~14 tables had no data-domain rule: an invalid e-mail, a blank name, an upper-case slug or a flag of 2 could be stored through phpMyAdmin~~ | **Fixed** (2026-12-13): 23 named CHECKs in `01_schema.sql` (seed data checked against them first: 0 violations); `behavior.sql` test 11b expects error 4025 for each kind |
+| 20 | ~~The query pack had no DDL (ALTER, CREATE/DROP INDEX, TRUNCATE) or DCL (GRANT/REVOKE) query of its own~~ | **Fixed** (2026-12-13): `sql/queries/10_ddl_dcl.sql`, Q97–Q100, on `demo_` tables and a throwaway role that are dropped again; report §7.10 shows real DDL excerpts |
+| 21 | ~~`map.html` showed "API KEY REQUIRED" on every tile~~: CARTO's free basemap now needs a key (tested with and without a `Referer`) | **Fixed** (2026-12-14): OpenStreetMap tiles, like the other two maps |
 
 ## 5. Decisions
 
@@ -162,6 +166,11 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-13 | Map tiles + landing stats fix | `backup-db.ps1 -Label before-map-fix-tests` (153 KB); `test-api.ps1 -Force` **124/124**; `build-db.ps1 -Force` **76/76**; browser: Home map 12/12 tiles and spot map 6/6 tiles show real map images, Map page 16/16 tiles + 14 markers, landing reads 14 / 4.3★ / 3, 0 console errors |
 | 2026-12-13 | Word/PDF export of `FINAL-REPORT.md` (`docs/DBA/submission/`, git-ignored) | 80 pages, Letter; opened and exported to PDF by Microsoft Word without errors; pages checked visually (title page, contents, ERD, data dictionary, queries, the 2 landscape result tables Q66/Q87, screenshots) |
 | 2026-12-12 | `run-queries.ps1 -Force` twice in a row | **96/96 PASS** both times; documents identical (0 differing lines); DB left in seeded state (audit_log 0, 15 bookings, 40 reviews); no mojibake, password hash or local path in the doc |
+| 2026-12-13 | Audit fixes: pages (#18), map chips (#17), footer Towns link, OSM URL without `{s}` | `backup-db.ps1 -Label before-audit-fixes` (153 KB); browser: Home banner "4.3 (6 reviews)" = API, map chips All/Nature/Beach/Historical (Historical → 4 markers), 0 console errors on 11 pages |
+| 2026-12-13 | Data-domain CHECKs (#19) + `10_ddl_dcl.sql` (#20) | seed data against the new rules: 0 violations; `build-db.ps1 -Force` **77/77**; `information_schema` 62 CHECKs; `test-api.ps1 -Force` **124/124**; `run-queries.ps1 -Force` **100/100**, Q01–Q96 output unchanged; no `demo_` table or demo role left |
+| 2026-12-14 | Full regression | `test-security.ps1` **25/25**; `run-queries.ps1 -Force` again: **100/100**, document byte-identical to the first run; `backup-db.ps1 -Label regression` (154 KB); `restore-db.ps1 -Force` **82/82** (copy dropped); `test-api.ps1 -Force` **124/124** |
+| 2026-12-14 | Fresh clone of `db51ebc` into `htdocs\tara-fresh`, INSTALL.md steps | build **77/77**; test-api **124/124** (`-BaseUrl …/tara-fresh/api`); run-queries **100/100**, document identical to the main copy; clone removed |
+| 2026-12-14 | Screenshots retaken (13, incl. landing, Map, phpMyAdmin browse + structure) | headless Edge; 0 console errors on every page; Map page shows real tiles after #21 |
 
 ## 7. Next action
 

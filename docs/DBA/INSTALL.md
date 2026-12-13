@@ -1,6 +1,6 @@
 # Installation Guide
 
-Sets up Tara Pangasinan on a Windows PC from a fresh clone. A clone set up with these steps on 2026-12-12 passed every check (build 76/76, API 122/122, query pack 96/96).
+Sets up Tara Pangasinan on a Windows PC from a fresh clone. A clone set up with these steps on 2026-12-14 passed every check (build 77/77, API 124/124, query pack 100/100).
 
 ## 1. Requirements
 
@@ -33,7 +33,7 @@ No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1
    ```
-   Expected last line: `76 checks: 76 PASS, 0 FAIL`. The script asks before dropping an existing database; `-Force` skips the question. If root has a password, pass `-Password <root password>`.
+   Expected last line: `77 checks: 77 PASS, 0 FAIL`. The script asks before dropping an existing database; `-Force` skips the question. If root has a password, pass `-Password <root password>`.
 
 5. **Open the app:** `http://localhost/tara-pangasinan/` (use your folder name if different).
    Demo account: `demo@panel.test` / `panelpass1`.
@@ -42,7 +42,7 @@ No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\test-api.ps1 -Force      # every endpoint, 124 checks; rebuilds the DB before and after
-powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force   # the 96-query pack; regenerates docs/DBA/03-QUERY-PACK.md
+powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force   # the 100-query pack; regenerates docs/DBA/03-QUERY-PACK.md
 powershell -ExecutionPolicy Bypass -File scripts\test-security.ps1        # 25 account privilege checks
 powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1            # backup into backups\
 powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1           # restore into tara_pangasinan_restore and verify

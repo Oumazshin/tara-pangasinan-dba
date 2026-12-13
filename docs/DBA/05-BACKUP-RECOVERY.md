@@ -128,6 +128,14 @@ Latest run, 2026-12-13, after rebuilding with the commented schema:
 | `backup-db.ps1 -Label phase8` | `backups\tara_pangasinan_20261213-190900_phase8.sql` (152 KB, 22.5 s) and its manifest (29 tables, row counts and `CHECKSUM TABLE` values) |
 | `restore-db.ps1 -Force` into `tara_pangasinan_restore` | 29 of 29 tables match the manifest; **81 checks: 81 PASS, 0 FAIL**; exit code 0 |
 
+Latest run, 2026-12-14, after adding the data-domain CHECK constraints:
+
+| Step | Result |
+|---|---|
+| `backup-db.ps1 -Label regression` | `backups\tara_pangasinan_20261214-000000_regression.sql` (154 KB, 1.8 s) and its 29-table manifest |
+| `restore-db.ps1 -Force` into `tara_pangasinan_restore` | 29 of 29 tables match the manifest; `verify.sql` 38 + `behavior.sql` 14; **82 checks: 82 PASS, 0 FAIL**; copy dropped afterwards |
+| Fresh clone (`db51ebc`) into `C:\xampp\htdocs\tara-fresh`, [INSTALL.md](INSTALL.md) followed | build 77/77, API 124/124 (`-BaseUrl …/tara-fresh/api`), query pack 100/100 with a document identical to the main copy; clone removed afterwards |
+
 ### Incident: MariaDB would not start (2026-12-13)
 
 A real recovery case, handled during Phase 8. The previous MariaDB process had not been shut down cleanly, and on the next start the server aborted:

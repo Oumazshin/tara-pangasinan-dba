@@ -70,7 +70,7 @@ It runs every file above in order with the client's `source` command (never
 piped), skips files not written yet, reads the port from
 `config/database.php`, then runs both test files and prints
 `N checks: N PASS, 0 FAIL`. Exit code 1 on any FAIL. Without `-Force` it asks
-before dropping the database. As of 2026-12-12: **76 checks, all PASS**.
+before dropping the database. As of 2026-12-14: **77 checks, all PASS**.
 
 > Port note: on a machine where MySQL 8 already uses 3306, XAMPP's MariaDB can
 > run on 3307 (see `docs/DBA/SOLO_COMPLETION_PLAN.md` §2). Then add
@@ -95,10 +95,11 @@ sql/
 │   ├── 06_views_routines.sql           Q55–Q69
 │   ├── 07_transactions.sql             Q70–Q75  savepoints, two-session isolation + lock demos
 │   ├── 08_security.sql                 Q76–Q85  grants, runs as each account, audit
-│   └── 09_performance.sql              Q86–Q96  EXPLAIN, FULLTEXT, utf8mb4
+│   ├── 09_performance.sql              Q86–Q96  EXPLAIN, FULLTEXT, utf8mb4
+│   └── 10_ddl_dcl.sql                  Q97–Q100 ALTER/INDEX/TRUNCATE, GRANT/REVOKE on scratch objects
 ├── tests/
 │   ├── verify.sql                      38 read-only checks
-│   └── behavior.sql                    13 trigger/procedure tests (rolled back)
+│   └── behavior.sql                    14 trigger/procedure/constraint tests (rolled back)
 └── legacy/                             v1 schema/seeds, archived read-only —
                                          never run these against the live DB;
                                          they're the "before" for the presentation
@@ -140,14 +141,7 @@ hand: rerun the script.**
 
 ## Continuing the work
 
-If you're picking this up to keep going (Phase 4 onward), in order:
-
-1. Read `docs/DBA/SESSION_HANDOFF.md` for exactly where things stand.
-2. Read `docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md` §4.6–4.9 for what Phases 4–5
-   need (views, routines, triggers, security) — the table/column names are
-   already fixed by `01_schema.sql`, so those sections are close to a literal
-   spec at this point.
-3. Rebuild the DB with the steps above first, so you're working against a
-   known-good state before adding anything.
-4. After adding `06`–`09`, re-run `tests/verify.sql` and add new checks for
-   whatever you just built (e.g. "does the audit trigger actually log a row").
+All phases are done. Where things stand, what was verified and what is left are in
+`docs/DBA/SOLO_COMPLETION_PLAN.md`. Before changing anything, rebuild with the steps
+above so you work against a known-good state, and add a check to `tests/` for
+whatever you add.

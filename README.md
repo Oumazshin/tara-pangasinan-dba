@@ -40,17 +40,20 @@ The name *"Tara"* is Filipino for *"Let's go."*
 |---|---|
 | Consultation and redevelopment plan | ✔ Done: [`docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md`](docs/DBA/DBA_REDEVELOPMENT_HANDOFF.md) |
 | Reference dataset (districts, municipalities, census) | ✔ Done: [`docs/DBA/data/`](docs/DBA/data/README.md) |
-| Phases 0–3: prep, normalization write-up, v2 schema, seeds | ⏳ Next (target for the progress check) |
-| Phases 4–6: views, routines, triggers, security, query pack | Planned |
-| Phases 7–9: API and page updates, backup/restore, final docs | Planned |
+| Prep, normalization write-up, v2 schema (29 tables), sourced seeds | ✔ Done |
+| Views, stored routines, triggers, least-privilege security | ✔ Done |
+| API and pages on the v2 database (Towns pages: Province → District → Municipality) | ✔ Done |
+| Query pack: 100 queries with their real output | ✔ Done: [`docs/DBA/03-QUERY-PACK.md`](docs/DBA/03-QUERY-PACK.md) |
+| Backup/restore, regression and fresh-clone tests | ✔ Done |
+| Final report (title page, background, ERD, data dictionary, queries, screenshots) | ✔ Done: [`docs/DBA/FINAL-REPORT.md`](docs/DBA/FINAL-REPORT.md) |
 
-Until Phase 3 is done, the running app still uses the original (v1) database in `sql/`.
+Last full check (2026-12-14): build 77/77, API 124/124, query pack 100/100, restore 82/82, and a fresh clone passing all three. Details: [`docs/DBA/SOLO_COMPLETION_PLAN.md`](docs/DBA/SOLO_COMPLETION_PLAN.md).
 
 ---
 
 ## The Database at a Glance
 
-| | v1 (web-dev) | v2 (DBA, in progress) |
+| | v1 (web-dev) | v2 (DBA) |
 |---|---|---|
 | Tables | 14 | 29 |
 | Location model | Free-text `location` ("Alaminos" vs "Alaminos City") | `provinces` → `districts` → `municipalities`, linked by foreign keys |
@@ -86,7 +89,7 @@ No frameworks, no build step, no package managers. The project runs on a stock X
 1. Clone the project into your web root, e.g. `C:\xampp\htdocs\tara-pangasinan\`. (Anywhere else works too, with the Apache alias in [`docs/DBA/setup/httpd-tara.conf.example`](docs/DBA/setup/httpd-tara.conf.example).)
 2. Start **Apache** and **MySQL** from the XAMPP Control Panel.
 3. Copy `config/database.example.php` to `config/database.php`. Choose a password for `tara_app`, and change `port` if your MariaDB doesn't listen on 3306.
-4. Build the database. This drops and recreates `tara_pangasinan`, runs `sql/00`–`09`, then all tests; expect `76 checks: 76 PASS, 0 FAIL`:
+4. Build the database. This drops and recreates `tara_pangasinan`, runs `sql/00`–`09`, then all tests; expect `77 checks: 77 PASS, 0 FAIL`:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1
    ```

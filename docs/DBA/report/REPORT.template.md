@@ -79,7 +79,7 @@ Database version 2, described in this report, is that redevelopment. It has 29 t
 1. Redesign the database in **third normal form**, documenting the walk from the unnormalized record to 3NF and every table's reason to exist.
 2. Model the **geographic hierarchy** of Pangasinan with real, sourced data: 6 districts, 48 towns and 144 census figures, with no invented values.
 3. Enforce **integrity in the database itself**: primary, foreign and unique keys, `CHECK` constraints and triggers, so the rules hold for every client, not just the web app.
-4. Provide a **query pack** of 96 queries (CRUD for every main entity, joins, aggregates, subqueries, window functions, views, routines, transactions, security and performance), each with its real output.
+4. Provide a **query pack** of 100 queries (CRUD for every main entity, joins, aggregates, subqueries, window functions, views, routines, transactions, security, performance, and DDL/DCL), each with its real output.
 5. **Secure** the database: least-privilege roles and accounts, column-level privileges, an audit trail the app cannot tamper with, and a hardened application layer.
 6. Make the data **recoverable**: scripted backup and restore that prove the restored data is identical.
 
@@ -166,7 +166,7 @@ How to read it: each line is one foreign key, labelled with the FK column. `||` 
 
 ## 7. Queries and Results
 
-The full query pack has **96 queries** in `sql/queries/01`–`09`, documented with their real output in [03-QUERY-PACK.md](03-QUERY-PACK.md). `scripts/run-queries.ps1` rebuilds the database, runs every query, checks each result against its stated expectation, and writes that document. The last run gave 96/96 PASS, and two consecutive runs produced byte-identical output. Queries that change data run inside `START TRANSACTION … ROLLBACK`, so the pack can run any number of times.
+The full query pack has **100 queries** in `sql/queries/01`–`10`, documented with their real output in [03-QUERY-PACK.md](03-QUERY-PACK.md). `scripts/run-queries.ps1` rebuilds the database, runs every query, checks each result against its stated expectation, and writes that document. The last run gave 100/100 PASS, and two consecutive runs produced byte-identical output. Queries that change data run inside `START TRANSACTION … ROLLBACK`, so the pack can run any number of times.
 
 A selection follows, one or more per DBA concept. Every output below is copied by `scripts/build-report.php` from 03-QUERY-PACK.md, which holds the captured client output.
 
@@ -250,12 +250,12 @@ All results come from real runs of the scripts in `scripts/`.
 
 | Suite | What it checks | Result |
 |---|---|---|
-| `build-db.ps1` (`verify.sql`, `behavior.sql`, `test-security.ps1`) | 38 structure and data checks (row counts, published totals, encoding), 13 behaviour checks (constraints, triggers, procedures, audit), 25 account privilege checks | **76 / 76 PASS** |
+| `build-db.ps1` (`verify.sql`, `behavior.sql`, `test-security.ps1`) | 38 structure and data checks (row counts, published totals, encoding), 14 behaviour checks (constraints, triggers, procedures, audit), 25 account privilege checks | **77 / 77 PASS** |
 | `test-api.ps1` | Every API endpoint as guest and as the demo user, with the database effects read back; 12 parallel bookings against one 30-seat slot | **124 / 124 PASS** |
-| `run-queries.ps1` | The 96-query pack against its stated expectations | **96 / 96 PASS**, output byte-identical on re-run |
-| `restore-db.ps1` | Restore into a copy: 29 tables' row counts and checksums plus `verify.sql` and `behavior.sql` | **81 / 81 PASS** |
-| Disaster recovery | Drop the live database, restore it, re-check privileges | **106 / 106 PASS** |
-| Fresh clone | Clone into a new folder, follow section 12 literally (2026-12-12, before the 2 password checks were added) | build 76/76, API 122/122, queries 96/96 |
+| `run-queries.ps1` | The 100-query pack against its stated expectations | **100 / 100 PASS**, output byte-identical on re-run |
+| `restore-db.ps1` | Restore into a copy: 29 tables' row counts and checksums plus `verify.sql` and `behavior.sql` | **82 / 82 PASS** |
+| Disaster recovery | Drop the live database, restore it, re-check privileges (2026-12-12, before the data-domain CHECKs) | **106 / 106 PASS** |
+| Fresh clone | Clone into a new folder, follow section 12 literally (2026-12-14) | build 77/77, API 124/124, queries 100/100 |
 | Browser walkthrough | Home → Towns → District → Town → Spot → review → save → book → cancel, desktop and 375 px mobile | no console errors |
 
 ## 12. Installation

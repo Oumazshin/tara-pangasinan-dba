@@ -82,6 +82,7 @@ The database rejects bad data itself, whatever client sends it (the app, phpMyAd
 | A row must reference an existing parent; a referenced parent cannot be deleted (e.g. Bolinao while it has spots) | 32 named foreign keys (`RESTRICT`, `CASCADE` or `SET NULL` chosen per relationship) | 1452 / 1451 |
 | No duplicate e-mail, slug, review per user and spot, booking reference… | `UNIQUE` constraints | 1062 |
 | Ratings 1–5, review length 10–1000, coordinates inside Pangasinan, prices ≥ 0, 1–20 adults, `cancelled_at` set exactly when cancelled… | Named `CHECK` constraints | 4025 |
+| Data domain: e-mail format (users, bookings, contact messages), no blank names, lower-case slugs (`hundred-islands`), yes/no flags only 0 or 1, contact message 10–2000 characters | Named `CHECK` constraints (62 in all), so phpMyAdmin or a script cannot store what the API would reject | 4025 |
 | Tours must be booked at least one day ahead; new bookings start `upcoming`; completed/cancelled bookings are final; no reviews on inactive spots | `BEFORE` triggers with `SIGNAL SQLSTATE '45000'` | 1644 |
 | Only the owner can cancel, only upcoming bookings; valid radius and year arguments | `SIGNAL` in `sp_cancel_booking`, `sp_nearby_spots`, `sp_sales_report` | 50404 / 50409 / 50422 |
 | A tour slot never exceeds `max_guests_per_slot` | `SELECT … FOR UPDATE` on the tour row inside the booking transaction ([05-BACKUP-RECOVERY.md §5](05-BACKUP-RECOVERY.md#5-concurrency-check)) | 409 from the API |
@@ -191,4 +192,4 @@ tara_admin: read mysql.user -> expect 1142, got 1142  PASS
 tara_admin: create another database -> expect 1044, got 1044  PASS
 ```
 
-The same 25 checks run at the end of `scripts/build-db.ps1` (76 checks in all) and after every restore into the live database name (`scripts/restore-db.ps1`).
+The same 25 checks run at the end of `scripts/build-db.ps1` (77 checks in all) and after every restore into the live database name (`scripts/restore-db.ps1`).

@@ -70,7 +70,7 @@ Database version 2, described in this report, is that redevelopment. It has 29 t
 1. Redesign the database in **third normal form**, documenting the walk from the unnormalized record to 3NF and every table's reason to exist.
 2. Model the **geographic hierarchy** of Pangasinan with real, sourced data: 6 districts, 48 towns and 144 census figures, with no invented values.
 3. Enforce **integrity in the database itself**: primary, foreign and unique keys, `CHECK` constraints and triggers, so the rules hold for every client, not just the web app.
-4. Provide a **query pack** of 96 queries (CRUD for every main entity, joins, aggregates, subqueries, window functions, views, routines, transactions, security and performance), each with its real output.
+4. Provide a **query pack** of 100 queries (CRUD for every main entity, joins, aggregates, subqueries, window functions, views, routines, transactions, security, performance, and DDL/DCL), each with its real output.
 5. **Secure** the database: least-privilege roles and accounts, column-level privileges, an audit trail the app cannot tamper with, and a hardened application layer.
 6. Make the data **recoverable**: scripted backup and restore that prove the restored data is identical.
 
@@ -1156,7 +1156,7 @@ Defined in `sql/08_triggers.sql` (created after the seeds).
 
 ## 7. Queries and Results
 
-The full query pack has **96 queries** in `sql/queries/01`–`09`, documented with their real output in [03-QUERY-PACK.md](03-QUERY-PACK.md). `scripts/run-queries.ps1` rebuilds the database, runs every query, checks each result against its stated expectation, and writes that document. The last run gave 96/96 PASS, and two consecutive runs produced byte-identical output. Queries that change data run inside `START TRANSACTION … ROLLBACK`, so the pack can run any number of times.
+The full query pack has **100 queries** in `sql/queries/01`–`10`, documented with their real output in [03-QUERY-PACK.md](03-QUERY-PACK.md). `scripts/run-queries.ps1` rebuilds the database, runs every query, checks each result against its stated expectation, and writes that document. The last run gave 100/100 PASS, and two consecutive runs produced byte-identical output. Queries that change data run inside `START TRANSACTION … ROLLBACK`, so the pack can run any number of times.
 
 A selection follows, one or more per DBA concept. Every output below is copied by `scripts/build-report.php` from 03-QUERY-PACK.md, which holds the captured client output.
 
@@ -2373,59 +2373,83 @@ DROP ROLE role_demo_reader;
 
 ## 8. User Interface
 
-### 1. Home
+### 1. Landing page
+
+![Landing page](screenshots/10-landing.png)
+
+`index.html`, the first page. Its four figures (14 destinations, 4.3★ average rating, 3 categories) are computed from `api/spots/list.php`; the rating is the review-weighted average of `v_spot_cards`, the same 4.30 as `AVG(rating)` over the 40 seeded reviews.
+
+### 2. Home
 
 ![Home page](screenshots/01-home.png)
 
-The landing page (top part). Further down, the "Explore by District" cards come from `api/locations/districts.php` and the spot cards from `api/spots/list.php` (`v_spot_cards`). The featured banner is static page content.
+The home page (top part). The "Explore by District" cards come from `api/locations/districts.php`. The "Discover Pangasinan" cards below them are fixed page content that link to the spots; further down, the category cards and the featured banner's rating come from `api/spots/list.php` (`v_spot_cards`).
 
-### 2. Towns (municipality-first navigation)
+### 3. Towns (municipality-first navigation)
 
 ![Towns and cities page](screenshots/02-towns.png)
 
 The entry point of the Province → District → Municipality hierarchy. The header totals (48 towns and cities, 6 districts, 3,188,540 people, 1,364 barangays, 14 spots) and each district's line (town count, 2024 population, spot count) are aggregates computed from the database (`v_district_summary`, `v_municipality_directory`). None of them are stored. Each card shows the town's 2024 census population, barangays, and how many spots, delicacies and festivals it has.
 
-### 3. A town: Bolinao
+### 4. A town: Bolinao
 
 ![Bolinao municipality page](screenshots/03-town-bolinao.png)
 
 `municipality.html?slug=bolinao`. Breadcrumb Pangasinan › 1st District › Bolinao. The fact cards come from `municipalities` and `municipality_populations`; density is computed. Below them are the town's spots, empty-state cards for delicacies and festivals (Bolinao has none yet), things to do (`v_municipality_activities`) and the tours that start there.
 
-### 4. A spot: Patar Beach
+### 5. A spot: Patar Beach
 
 ![Patar Beach details page](screenshots/04-spot-patar-beach.png)
 
 `details.html?id=patar-beach`. The rating (4.5 from 4 reviews) is derived from `reviews` by `v_spot_cards`, not stored. The fee comes from `spot_fees` and the activities from `spot_activities`. "Nearby Destinations" lists distances computed by `sp_nearby_spots` / `fn_distance_km`.
 
-### 5. Explore
+### 6. Explore
 
 ![Explore page with filters](screenshots/05-explore.png)
 
 All 14 spots from `api/spots/list.php`. The category chips and the district and town lists are built from that data, so they offer only categories and places that have spots.
 
-### 6. Mobile layout
+### 7. Map
+
+![Map page](screenshots/11-map.png)
+
+`map.html`: every spot from `api/spots/list.php` on an OpenStreetMap base map. The category chips are built from the spots, so each one shows at least one place.
+
+### 8. Mobile layout
 
 ![Towns page at 390 px](screenshots/06-towns-mobile.png)
 
 The Towns page at phone width (top of the page).
 
-### 7. Booking a tour
+### 9. Booking a tour
 
 ![Plan page, schedule step](screenshots/07-plan-patar-beach.png)
 
 `plan.html?tour=patar-beach`, signed in. The time slots come from `time_slots` and the price from `tours.price_per_guest`. The server recomputes the total when the booking is submitted, checks capacity under `SELECT … FOR UPDATE`, and stores the unit price as a snapshot.
 
-### 8. Saved spots
+### 10. Saved spots
 
 ![Saved destinations](screenshots/08-saved.png)
 
 The signed-in user's list from `saved_spots` (a many-to-many junction), read through the API, not from browser storage.
 
-### 9. Account and booking history
+### 11. Account and booking history
 
 ![Profile page with booking history](screenshots/09-profile-bookings.png)
 
 Booking history from `v_booking_details`, with status (`upcoming`, `completed`) driven by the booking state machine. Cancel calls `sp_cancel_booking`, which checks ownership and status in the database.
+
+### 12. Catalog management in phpMyAdmin
+
+![tourist_spots browsed in phpMyAdmin](screenshots/12-phpmyadmin-browse.png)
+
+The instructor accepted managing the catalog in the DBMS instead of building an admin screen. Here `tourist_spots` is browsed in phpMyAdmin (XAMPP, MariaDB on port 3307); Edit, Copy and Delete act on the table directly, and the same foreign-key, CHECK and trigger rules apply as for the app. The screenshot uses the local install's `root` connection; the account meant for this work is `tara_admin` ([04-SECURITY.md](04-SECURITY.md)).
+
+### 13. Table structure in phpMyAdmin
+
+![tourist_spots structure in phpMyAdmin](screenshots/13-phpmyadmin-structure.png)
+
+The Structure tab of `tourist_spots`: column types, NULL rules, defaults and the column comments from `sql/01_schema.sql`, with the indexes at the bottom (the primary key, the unique slug, the composite `idx_tourist_spots_municipality_category`, the category index and the FULLTEXT index used for search).
 
 ## 9. Security
 
@@ -2511,6 +2535,7 @@ The database rejects bad data itself, whatever client sends it (the app, phpMyAd
 | A row must reference an existing parent; a referenced parent cannot be deleted (e.g. Bolinao while it has spots) | 32 named foreign keys (`RESTRICT`, `CASCADE` or `SET NULL` chosen per relationship) | 1452 / 1451 |
 | No duplicate e-mail, slug, review per user and spot, booking reference… | `UNIQUE` constraints | 1062 |
 | Ratings 1–5, review length 10–1000, coordinates inside Pangasinan, prices ≥ 0, 1–20 adults, `cancelled_at` set exactly when cancelled… | Named `CHECK` constraints | 4025 |
+| Data domain: e-mail format (users, bookings, contact messages), no blank names, lower-case slugs (`hundred-islands`), yes/no flags only 0 or 1, contact message 10–2000 characters | Named `CHECK` constraints (62 in all), so phpMyAdmin or a script cannot store what the API would reject | 4025 |
 | Tours must be booked at least one day ahead; new bookings start `upcoming`; completed/cancelled bookings are final; no reviews on inactive spots | `BEFORE` triggers with `SIGNAL SQLSTATE '45000'` | 1644 |
 | Only the owner can cancel, only upcoming bookings; valid radius and year arguments | `SIGNAL` in `sp_cancel_booking`, `sp_nearby_spots`, `sp_sales_report` | 50404 / 50409 / 50422 |
 | A tour slot never exceeds `max_guests_per_slot` | `SELECT … FOR UPDATE` on the tour row inside the booking transaction ([05-BACKUP-RECOVERY.md §5](05-BACKUP-RECOVERY.md#5-concurrency-check)) | 409 from the API |
@@ -2620,7 +2645,7 @@ tara_admin: read mysql.user -> expect 1142, got 1142  PASS
 tara_admin: create another database -> expect 1044, got 1044  PASS
 ```
 
-The same 25 checks run at the end of `scripts/build-db.ps1` (76 checks in all) and after every restore into the live database name (`scripts/restore-db.ps1`).
+The same 25 checks run at the end of `scripts/build-db.ps1` (77 checks in all) and after every restore into the live database name (`scripts/restore-db.ps1`).
 
 ## 10. Backup and Recovery
 
@@ -2752,6 +2777,14 @@ Latest run, 2026-12-13, after rebuilding with the commented schema:
 | `backup-db.ps1 -Label phase8` | `backups\tara_pangasinan_20261213-190900_phase8.sql` (152 KB, 22.5 s) and its manifest (29 tables, row counts and `CHECKSUM TABLE` values) |
 | `restore-db.ps1 -Force` into `tara_pangasinan_restore` | 29 of 29 tables match the manifest; **81 checks: 81 PASS, 0 FAIL**; exit code 0 |
 
+Latest run, 2026-12-14, after adding the data-domain CHECK constraints:
+
+| Step | Result |
+|---|---|
+| `backup-db.ps1 -Label regression` | `backups\tara_pangasinan_20261214-000000_regression.sql` (154 KB, 1.8 s) and its 29-table manifest |
+| `restore-db.ps1 -Force` into `tara_pangasinan_restore` | 29 of 29 tables match the manifest; `verify.sql` 38 + `behavior.sql` 14; **82 checks: 82 PASS, 0 FAIL**; copy dropped afterwards |
+| Fresh clone (`db51ebc`) into `C:\xampp\htdocs\tara-fresh`, [INSTALL.md](INSTALL.md) followed | build 77/77, API 124/124 (`-BaseUrl …/tara-fresh/api`), query pack 100/100 with a document identical to the main copy; clone removed afterwards |
+
 #### Incident: MariaDB would not start (2026-12-13)
 
 A real recovery case, handled during Phase 8. The previous MariaDB process had not been shut down cleanly, and on the next start the server aborted:
@@ -2788,17 +2821,17 @@ All results come from real runs of the scripts in `scripts/`.
 
 | Suite | What it checks | Result |
 |---|---|---|
-| `build-db.ps1` (`verify.sql`, `behavior.sql`, `test-security.ps1`) | 38 structure and data checks (row counts, published totals, encoding), 13 behaviour checks (constraints, triggers, procedures, audit), 25 account privilege checks | **76 / 76 PASS** |
+| `build-db.ps1` (`verify.sql`, `behavior.sql`, `test-security.ps1`) | 38 structure and data checks (row counts, published totals, encoding), 14 behaviour checks (constraints, triggers, procedures, audit), 25 account privilege checks | **77 / 77 PASS** |
 | `test-api.ps1` | Every API endpoint as guest and as the demo user, with the database effects read back; 12 parallel bookings against one 30-seat slot | **124 / 124 PASS** |
-| `run-queries.ps1` | The 96-query pack against its stated expectations | **96 / 96 PASS**, output byte-identical on re-run |
-| `restore-db.ps1` | Restore into a copy: 29 tables' row counts and checksums plus `verify.sql` and `behavior.sql` | **81 / 81 PASS** |
-| Disaster recovery | Drop the live database, restore it, re-check privileges | **106 / 106 PASS** |
-| Fresh clone | Clone into a new folder, follow section 12 literally (2026-12-12, before the 2 password checks were added) | build 76/76, API 122/122, queries 96/96 |
+| `run-queries.ps1` | The 100-query pack against its stated expectations | **100 / 100 PASS**, output byte-identical on re-run |
+| `restore-db.ps1` | Restore into a copy: 29 tables' row counts and checksums plus `verify.sql` and `behavior.sql` | **82 / 82 PASS** |
+| Disaster recovery | Drop the live database, restore it, re-check privileges (2026-12-12, before the data-domain CHECKs) | **106 / 106 PASS** |
+| Fresh clone | Clone into a new folder, follow section 12 literally (2026-12-14) | build 77/77, API 124/124, queries 100/100 |
 | Browser walkthrough | Home → Towns → District → Town → Spot → review → save → book → cancel, desktop and 375 px mobile | no console errors |
 
 ## 12. Installation
 
-Sets up Tara Pangasinan on a Windows PC from a fresh clone. A clone set up with these steps on 2026-12-12 passed every check (build 76/76, API 122/122, query pack 96/96).
+Sets up Tara Pangasinan on a Windows PC from a fresh clone. A clone set up with these steps on 2026-12-14 passed every check (build 77/77, API 124/124, query pack 100/100).
 
 ### 1. Requirements
 
@@ -2831,7 +2864,7 @@ No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1
    ```
-   Expected last line: `76 checks: 76 PASS, 0 FAIL`. The script asks before dropping an existing database; `-Force` skips the question. If root has a password, pass `-Password <root password>`.
+   Expected last line: `77 checks: 77 PASS, 0 FAIL`. The script asks before dropping an existing database; `-Force` skips the question. If root has a password, pass `-Password <root password>`.
 
 5. **Open the app:** `http://localhost/tara-pangasinan/` (use your folder name if different).
    Demo account: `demo@panel.test` / `panelpass1`.
@@ -2840,7 +2873,7 @@ No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\test-api.ps1 -Force      # every endpoint, 124 checks; rebuilds the DB before and after
-powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force   # the 96-query pack; regenerates docs/DBA/03-QUERY-PACK.md
+powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force   # the 100-query pack; regenerates docs/DBA/03-QUERY-PACK.md
 powershell -ExecutionPolicy Bypass -File scripts\test-security.ps1        # 25 account privilege checks
 powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1            # backup into backups\
 powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1           # restore into tara_pangasinan_restore and verify

@@ -5,7 +5,7 @@ Run-sheet for the live presentation (about 15–20 minutes). Each step says what
 ## Before the demo
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force        # fresh seeded state; expect 76/76 PASS
+powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force        # fresh seeded state; expect 77/77 PASS
 powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -Label before-demo
 ```
 
@@ -53,7 +53,7 @@ Demo account: `demo@panel.test` / `panelpass1`.
 powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force
 ```
 
-Expected: `96 queries: 96 PASS, 0 FAIL`. The script rebuilds the database first, runs all 96 queries, and compares each result with its expectation. Pick a few from [03-QUERY-PACK.md](03-QUERY-PACK.md) to explain:
+Expected: `100 queries: 100 PASS, 0 FAIL`. The script rebuilds the database first, runs all 100 queries, and compares each result with its expectation. Pick a few from [03-QUERY-PACK.md](03-QUERY-PACK.md) to explain:
 
 - **Q18**: breadcrumb join, spot → municipality → district → province.
 - **Q26**: counts per district (`GROUP BY`, `LEFT JOIN`).
@@ -100,7 +100,7 @@ powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1
 powershell -ExecutionPolicy Bypass -File scripts\restore-db.ps1 -Force
 ```
 
-Expected: the restore into `tara_pangasinan_restore` ends with `81 checks: 81 PASS, 0 FAIL`: all 29 tables match the backup's row counts and checksums, and `verify.sql` + `behavior.sql` pass on the copy. Mention the UTF-16 lesson (`₱` → `Γé▒`) from [05-BACKUP-RECOVERY.md §4](05-BACKUP-RECOVERY.md#4-the-utf-16-lesson).
+Expected: the restore into `tara_pangasinan_restore` ends with `82 checks: 82 PASS, 0 FAIL`: all 29 tables match the backup's row counts and checksums, and `verify.sql` + `behavior.sql` pass on the copy. Mention the UTF-16 lesson (`₱` → `Γé▒`) from [05-BACKUP-RECOVERY.md §4](05-BACKUP-RECOVERY.md#4-the-utf-16-lesson).
 
 ## After the demo
 
