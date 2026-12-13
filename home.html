@@ -11,7 +11,7 @@
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/pages/home/main.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
@@ -31,13 +31,13 @@
                 <div class="hero-buttons">
                     <a href="#explore" class="hero-btn-primary">Explore Spots</a>
                     <a href="map.html" class="hero-btn-outline">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> View on Map
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> View on Map
                     </a>
                 </div>
             </div>
             
             <div class="scroll-arrow">
-                <img src="assets/icons/downarrow.svg" alt="Scroll Down">
+                <img src="assets/icons/downarrow.svg" alt="">
             </div>
         </div>
     </header>
@@ -68,97 +68,97 @@
         <div class="discover-grid" id="discover-grid">
     <div class="discover-grid-cell">
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/nature/hundred-island-national-park.jpg'); position: relative;">
-                <span class="discover-pill" style="background: var(--primary);">Nature</span>
+            <div class="discover-img" style="background-image: url('assets/images/nature/hundred-island-national-park.jpg');">
+                <span class="discover-pill" style="background: var(--cat-nature);">Nature</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Alaminos City</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Hundred Islands</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Alaminos City</div>
+                <h3 class="discover-card-title">Hundred Islands</h3>
                 <p class="discover-desc">124 islands and islets scattered across the crystal-clear Lingayen Gulf.</p>
-                <a href="details.html?id=hundred-islands" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="details.html?id=hundred-islands" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/nature/bolinao-falls-1.jpg'); position: relative;">
-                <span class="discover-pill" style="background: var(--primary);">Nature</span>
+            <div class="discover-img" style="background-image: url('assets/images/nature/bolinao-falls-1.jpg');">
+                <span class="discover-pill" style="background: var(--cat-nature);">Nature</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Bolinao</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Bolinao Falls</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Bolinao</div>
+                <h3 class="discover-card-title">Bolinao Falls</h3>
                 <p class="discover-desc">Stunning cascading waterfalls perfect for swimming.</p>
-                <a href="details.html?id=bolinao-falls" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="details.html?id=bolinao-falls" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
     </div>
     <div class="discover-grid-cell">
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/nature/enchanted-cave.jpg'); position: relative;">
-                <span class="discover-pill" style="background: var(--primary);">Nature</span>
+            <div class="discover-img" style="background-image: url('assets/images/nature/enchanted-cave.jpg');">
+                <span class="discover-pill" style="background: var(--cat-nature);">Nature</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Bolinao</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Enchanted Cave</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Bolinao</div>
+                <h3 class="discover-card-title">Enchanted Cave</h3>
                 <p class="discover-desc">Underground pool with crystal clear waters hidden deep inside.</p>
-                <a href="details.html?id=enchanted-cave" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="details.html?id=enchanted-cave" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/historical/bolinao-lighthouse-historical.jpg'); position: relative;">
-                <span class="discover-pill" style="background: #EAB308;">Historical</span>
+            <div class="discover-img" style="background-image: url('assets/images/historical/bolinao-lighthouse-historical.jpg');">
+                <span class="discover-pill" style="background: var(--cat-historical);">Historical</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Bolinao</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Cape Bolinao Lighthouse</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Bolinao</div>
+                <h3 class="discover-card-title">Cape Bolinao Lighthouse</h3>
                 <p class="discover-desc">Historic lighthouse offering breathtaking panoramic views.</p>
-                <a href="details.html?id=cape-bolinao" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="details.html?id=cape-bolinao" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
     </div>
     <div class="discover-grid-cell">
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/beaches/bolinao-patar-beach-1.jpg'); position: relative;">
-                <span class="discover-pill" style="background: #0EA5E9;">Beach</span>
+            <div class="discover-img" style="background-image: url('assets/images/beaches/bolinao-patar-beach-1.jpg');">
+                <span class="discover-pill" style="background: var(--cat-beach);">Beach</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Bolinao</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Patar Beach</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Bolinao</div>
+                <h3 class="discover-card-title">Patar Beach</h3>
                 <p class="discover-desc">Famous golden sand beach renowned for its stunning sunsets.</p>
-                <a href="details.html?id=patar-beach" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="details.html?id=patar-beach" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/festivals/bangus-festival.jpg'); position: relative;">
-                <span class="discover-pill" style="background: #EF4444;">Festival</span>
+            <div class="discover-img" style="background-image: url('assets/images/festivals/bangus-festival.jpg');">
+                <span class="discover-pill" style="background: var(--cat-festival);">Festival</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Dagupan</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Bangus Festival</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Dagupan</div>
+                <h3 class="discover-card-title">Bangus Festival</h3>
                 <p class="discover-desc">Annual vibrant celebration of the city's world-famous milkfish.</p>
-                <a href="municipality.html?slug=dagupan-city#festivals" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="municipality.html?slug=dagupan-city#festivals" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
     </div>
     <div class="discover-grid-cell">
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/beaches/lingayen-beach.jpg'); position: relative;">
-                <span class="discover-pill" style="background: #0EA5E9;">Beach</span>
+            <div class="discover-img" style="background-image: url('assets/images/beaches/lingayen-beach.jpg');">
+                <span class="discover-pill" style="background: var(--cat-beach);">Beach</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Lingayen</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Lingayen Gulf</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Lingayen</div>
+                <h3 class="discover-card-title">Lingayen Gulf</h3>
                 <p class="discover-desc">Historic gulf known for its long gray sand beaches.</p>
-                <a href="details.html?id=lingayen-gulf" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="details.html?id=lingayen-gulf" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
         <div class="discover-card">
-            <div class="discover-img" style="background-image: url('assets/images/historical/manaoag-historical.jpg'); position: relative;">
-                <span class="discover-pill" style="background: #EAB308;">Historical</span>
+            <div class="discover-img" style="background-image: url('assets/images/historical/manaoag-historical.jpg');">
+                <span class="discover-pill" style="background: var(--cat-historical);">Historical</span>
             </div>
             <div class="discover-info">
-                <div class="discover-name"><img src="assets/icons/location.svg" width="12"> Manaoag</div>
-                <h3 style="margin: 0; font-size: 1.25rem; color: var(--dark);">Manaoag Church</h3>
+                <div class="discover-name"><img src="assets/icons/location.svg" width="12" height="12" alt=""> Manaoag</div>
+                <h3 class="discover-card-title">Manaoag Church</h3>
                 <p class="discover-desc">A major pilgrimage site for Catholics in the province.</p>
-                <a href="details.html?id=manaoag-church" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16"></a>
+                <a href="details.html?id=manaoag-church" class="discover-link">Learn More <img src="assets/icons/arrowright.svg" width="16" height="16" alt=""></a>
             </div>
         </div>
     </div>
@@ -169,7 +169,7 @@
     <section class="featured-section">
         <div class="featured-grid">
             <div class="featured-image" style="background-image: url('assets/images/nature/hundred-island-national-park.jpg'); background-size: cover;">
-                <span class="featured-tag">Hundred Islands National Park <img src="assets/icons/arrowright.svg" width="16" style="vertical-align: middle; margin-left: 4px;"></span>
+                <span class="featured-tag">Hundred Islands National Park <img src="assets/icons/arrowright.svg" width="16" height="16" alt="" class="featured-tag-icon"></span>
             </div>
             <div class="featured-content">
                 <div class="fc-category">NATURE AND WILDLIFE</div>
@@ -204,14 +204,14 @@
                 <div id="province-map"></div>
             </div>
             <div class="map-filters">
-                <div class="map-pill active" data-lat="16.1553" data-lng="119.9798">Alaminos</div>
-                <div class="map-pill" data-lat="16.3894" data-lng="119.8961">Bolinao</div>
-                <div class="map-pill" data-lat="16.0186" data-lng="120.2316">Lingayen</div>
-                <div class="map-pill" data-lat="15.9739" data-lng="120.4776">Manaoag</div>
-                <div class="map-pill" data-lat="16.0433" data-lng="120.3333">Dagupan</div>
-                <div class="map-pill" data-lat="15.9235" data-lng="120.3480">San Carlos</div>
-                <div class="map-pill" data-lat="15.9759" data-lng="120.5711">Urdaneta</div>
-                <div class="map-pill" data-lat="16.1932" data-lng="119.8601">Bani</div>
+                <button type="button" class="map-pill active" data-lat="16.1553" data-lng="119.9798">Alaminos</button>
+                <button type="button" class="map-pill" data-lat="16.3894" data-lng="119.8961">Bolinao</button>
+                <button type="button" class="map-pill" data-lat="16.0186" data-lng="120.2316">Lingayen</button>
+                <button type="button" class="map-pill" data-lat="15.9739" data-lng="120.4776">Manaoag</button>
+                <button type="button" class="map-pill" data-lat="16.0433" data-lng="120.3333">Dagupan</button>
+                <button type="button" class="map-pill" data-lat="15.9235" data-lng="120.3480">San Carlos</button>
+                <button type="button" class="map-pill" data-lat="15.9759" data-lng="120.5711">Urdaneta</button>
+                <button type="button" class="map-pill" data-lat="16.1932" data-lng="119.8601">Bani</button>
             </div>
             <div class="map-footer-text">
                 Powered by OpenStreetMap &middot; Centered at 15.8949&deg;N 120.2863&deg;E
@@ -279,10 +279,10 @@
             <div class="category-header">
                 <h2 class="category-title">Browse by Category<div class="category-title-underline"></div></h2>
                 <div class="category-filters" id="categoryFilters">
-                    <div class="map-pill active" data-category="All">All</div>
-                    <div class="map-pill" data-category="Beach">Beach</div>
-                    <div class="map-pill" data-category="Historical">Historical</div>
-                    <div class="map-pill" data-category="Nature">Nature</div>
+                    <button type="button" class="map-pill active" data-category="All">All</button>
+                    <button type="button" class="map-pill" data-category="Beach">Beach</button>
+                    <button type="button" class="map-pill" data-category="Historical">Historical</button>
+                    <button type="button" class="map-pill" data-category="Nature">Nature</button>
                 </div>
             </div>
 

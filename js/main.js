@@ -37,6 +37,12 @@ function paintHeartButtons(id, isSaved) {
     document.querySelectorAll('[data-save-id="' + id + '"]').forEach(function (btn) {
         btn.classList.toggle('saved', isSaved);
         btn.title = isSaved ? 'Remove from saved' : 'Save to list';
+        if (btn.hasAttribute('aria-pressed')) {
+            btn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+            var name = btn.getAttribute('aria-label') || '';
+            name = name.replace(/^(Save|Remove) /, '').replace(/ (to your list|from saved)$/, '');
+            if (name) btn.setAttribute('aria-label', (isSaved ? 'Remove ' : 'Save ') + name + (isSaved ? ' from saved' : ' to your list'));
+        }
         var svg = btn.querySelector('svg');
         if (svg) {
             svg.setAttribute('fill', isSaved ? '#e63946' : 'none');
@@ -45,19 +51,35 @@ function paintHeartButtons(id, isSaved) {
     });
 }
 
+// Success/info toasts close themselves; errors stay until dismissed
+// (docs/DESIGN.md §6). Use this instead of alert().
 function showToast(msg, type) {
     type = type || 'success';
     var old = document.querySelector('.tara-toast');
     if (old) old.remove();
     var t = document.createElement('div');
     t.className = 'tara-toast tara-toast-' + type;
-    t.textContent = msg;
-    document.body.appendChild(t);
-    requestAnimationFrame(function () { t.classList.add('visible'); });
-    setTimeout(function () {
+    t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    var text = document.createElement('span');
+    text.textContent = msg;
+    t.appendChild(text);
+    function close() {
         t.classList.remove('visible');
         setTimeout(function () { if (t.parentNode) t.remove(); }, 300);
-    }, 2500);
+    }
+    if (type === 'error') {
+        var x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'tara-toast-close';
+        x.setAttribute('aria-label', 'Dismiss');
+        x.textContent = '\u00d7';
+        x.addEventListener('click', close);
+        t.appendChild(x);
+    } else {
+        setTimeout(close, 3000);
+    }
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add('visible'); });
 }
 
 function toggleCardSave(e, id) {
@@ -95,6 +117,66 @@ function toggleCardSave(e, id) {
     });
 }
 
+// Star rating picker (review form and review edit form): click, or arrow
+// keys on the focused star. Writes the value to the hidden input.
+function wireRatingPicker(picker, hidden) {
+    var stars = Array.prototype.slice.call(picker.querySelectorAll('[data-val]'));
+    function paint(val) {
+        stars.forEach(function (star, i) {
+            var on = i < val, current = i === val - 1;
+            star.classList.toggle('on', on);
+            star.setAttribute('role', 'radio');
+            star.setAttribute('aria-checked', current ? 'true' : 'false');
+            star.tabIndex = current ? 0 : -1;
+            if (!star.hasAttribute('aria-label')) star.setAttribute('aria-label', (i + 1) + (i ? ' stars' : ' star'));
+        });
+    }
+    function set(val, focus) {
+        val = Math.max(1, Math.min(5, val));
+        hidden.value = val;
+        paint(val);
+        if (focus) stars[val - 1].focus();
+    }
+    picker.setAttribute('role', 'radiogroup');
+    paint(parseInt(hidden.value, 10) || 5);
+    picker.addEventListener('click', function (e) {
+        if (e.target.dataset.val) set(parseInt(e.target.dataset.val, 10), false);
+    });
+    picker.addEventListener('keydown', function (e) {
+        var val = parseInt(hidden.value, 10) || 5;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(val + 1, true); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(val - 1, true); }
+        else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (e.target.dataset.val) set(parseInt(e.target.dataset.val, 10), true); }
+    });
+}
+
+// Drag-and-drop highlight for a photo field (.photo-drop wraps label + input).
+function wirePhotoDrop(dropZone, input) {
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (name) {
+        dropZone.addEventListener(name, function (e) { e.preventDefault(); e.stopPropagation(); }, false);
+    });
+    ['dragenter', 'dragover'].forEach(function (name) {
+        dropZone.addEventListener(name, function () { dropZone.classList.add('is-dragover'); }, false);
+    });
+    ['dragleave', 'drop'].forEach(function (name) {
+        dropZone.addEventListener(name, function () { dropZone.classList.remove('is-dragover'); }, false);
+    });
+    dropZone.addEventListener('drop', function (e) {
+        if (e.dataTransfer.files.length > 0) {
+            input.files = e.dataTransfer.files;
+            input.dispatchEvent(new Event('change')); // runs the preview
+        }
+    }, false);
+}
+
+// Escape closes an open dialog (profile: log out, edit booking).
+document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.logout-modal-overlay').forEach(function (m) {
+        if (m.style.display && m.style.display !== 'none') m.style.display = 'none';
+    });
+});
+
 // ─────────────────────────────────────────────────────────────────
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -110,15 +192,20 @@ document.addEventListener('DOMContentLoaded', function () {
         var hamburger = document.querySelector('.hamburger');
         var navLinks = document.querySelector('.nav-links');
         if (hamburger && navLinks) {
+            var setMenu = function (open) {
+                hamburger.classList.toggle('active', open);
+                navLinks.classList.toggle('active', open);
+                hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+                hamburger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
             hamburger.addEventListener('click', function () {
-                hamburger.classList.toggle('active');
-                navLinks.classList.toggle('active');
+                setMenu(!navLinks.classList.contains('active'));
             });
             navLinks.querySelectorAll('a').forEach(function (a) {
-                a.addEventListener('click', function () {
-                    hamburger.classList.remove('active');
-                    navLinks.classList.remove('active');
-                });
+                a.addEventListener('click', function () { setMenu(false); });
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && navLinks.classList.contains('active')) { setMenu(false); hamburger.focus(); }
             });
         }
 
@@ -177,35 +264,38 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // ─── SHARED HELPERS ──────────────────────────────────────
+    // Category colours are design tokens (css/global/variables.css); one map for
+    // badges, chips and map pins on every page.
     var CAT_COLORS = {
-        Nature: '#10b981',
-        Beach: '#0ea5e9',
-        Historical: '#78716c',
-        Religious: '#8b5cf6',
-        Festival: '#f59e0b',
-        Food: '#ef4444'
+        Nature: 'var(--cat-nature)',
+        Beach: 'var(--cat-beach)',
+        Historical: 'var(--cat-historical)',
+        Religious: 'var(--cat-religious)',
+        Festival: 'var(--cat-festival)',
+        Food: 'var(--cat-food)'
     };
+    function categoryColor(name) { return CAT_COLORS[name] || 'var(--brand)'; }
 
     // Ratings come from the reviews table now: a spot with no reviews has
     // rating 0, which must read "No reviews yet", not zero stars.
     function ratingHTML(spot, size) {
         if (!spot.reviews) {
-            return '<span style="font-size:13px;color:var(--text-light);">No reviews yet</span>';
+            return '<span class="rating-none">No reviews yet</span>';
         }
         return starsHTML(spot.rating, size || 13) +
-            '<span style="margin-left:3px;font-size:13px;">' + spot.rating.toFixed(1) + '</span>';
+            '<span class="rating-value">' + spot.rating.toFixed(1) + '</span>';
     }
 
     function starsHTML(rating, size) {
         size = size || 14;
-        var html = '<div class="stars-row" style="display:flex;align-items:center;gap:2px;">';
+        var html = '<div class="stars-row" role="img" aria-label="Rated ' + (Math.round(rating * 10) / 10) + ' out of 5">';
         for (var i = 1; i <= 5; i++) {
             if (rating >= i - 0.25) {
-                html += '<img src="assets/icons/staryellow.svg" width="' + size + '" height="' + size + '" alt="Star">';
+                html += '<img src="assets/icons/staryellow.svg" width="' + size + '" height="' + size + '" alt="">';
             } else if (rating >= i - 0.75) {
-                html += '<img src="assets/icons/halfstaryellow.svg" width="' + size + '" height="' + size + '" alt="Half Star">';
+                html += '<img src="assets/icons/halfstaryellow.svg" width="' + size + '" height="' + size + '" alt="">';
             } else {
-                html += '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+                html += '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
             }
         }
         html += '</div>';
@@ -217,21 +307,21 @@ document.addEventListener('DOMContentLoaded', function () {
         var heartFill = isSaved ? '#e63946' : 'none';
         var heartStroke = isSaved ? '#e63946' : 'currentColor';
         return '<a href="details.html?id=' + spot.id + '" class="explore-card">' +
-            '<div class="explore-card-img" style="position:relative;overflow:hidden;">' +
-            '<img src="' + spot.image + '" alt="' + escapeHTML(spot.title) + '" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">' +
-            '<span class="explore-card-badge" style="background:' + (CAT_COLORS[spot.category] || '#6b7280') + ';position:relative;z-index:2;">' + spot.category + '</span>' +
+            '<div class="explore-card-img">' +
+            '<img src="' + spot.image + '" alt="' + escapeHTML(spot.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';">' +
+            '<span class="explore-card-badge" style="background:' + categoryColor(spot.category) + '">' + escapeHTML(spot.category) + '</span>' +
             '<button class="card-heart-btn' + (isSaved ? ' saved' : '') + '" data-save-id="' + spot.id + '"' +
             ' onclick="toggleCardSave(event,\'' + spot.id + '\')"' +
-            ' title="' + (isSaved ? 'Remove from saved' : 'Save to list') + '">' +
+            ' title="' + (isSaved ? 'Remove from saved' : 'Save to list') + '" aria-label="' + (isSaved ? 'Remove ' : 'Save ') + escapeHTML(spot.title) + (isSaved ? ' from saved' : ' to your list') + '" aria-pressed="' + isSaved + '">' +
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + heartFill + '" stroke="' + heartStroke + '" stroke-width="2">' +
             '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>' +
             '</svg></button></div>' +
             '<div class="explore-card-body">' +
-            '<div class="explore-card-title">' + spot.title + '</div>' +
+            '<div class="explore-card-title">' + escapeHTML(spot.title) + '</div>' +
             '<div class="explore-card-loc">' +
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
             '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
-            spot.location + '</div>' +
+            escapeHTML(spot.location) + '</div>' +
             '<div class="explore-card-footer">' +
             '<div class="explore-card-rating">' + ratingHTML(spot, 13) + '</div>' +
             '<span class="explore-card-link">View Details' +
@@ -241,7 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Shared with js/towns.js (Towns pages render the same spot cards).
-    window.TaraUI = { cardHTML: cardHTML, starsHTML: starsHTML, ratingHTML: ratingHTML, CAT_COLORS: CAT_COLORS };
+    window.TaraUI = { cardHTML: cardHTML, starsHTML: starsHTML, ratingHTML: ratingHTML, CAT_COLORS: CAT_COLORS, categoryColor: categoryColor };
 
     // ─── DATA FETCH ───────────────────────────────────────────────────
     var spotsData = [];
@@ -282,6 +372,12 @@ document.addEventListener('DOMContentLoaded', function () {
         var exploreCats = document.querySelectorAll('#exploreCats .explore-cat-btn');
         if (exploreCats.length) {
             var expCards = document.querySelectorAll('#exploreGrid .explore-card');
+            var expGrid = document.getElementById('exploreGrid');
+            if (!expCards.length && expGrid) {
+                expGrid.innerHTML = '<div class="state state-error" role="alert"><p class="state-title">Could not load destinations</p>' +
+                    '<p>Check your connection, then reload the page.</p>' +
+                    '<button type="button" class="btn-secondary" onclick="location.reload()">Reload</button></div>';
+            }
             var countEl = document.getElementById('exploreCount');
             exploreCats.forEach(function (btn) {
                 btn.addEventListener('click', function () {
@@ -322,10 +418,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
             grid.innerHTML = filtered.slice(0, 4).map(function (spot) {
                 return '<a href="details.html?id=' + spot.id + '" class="category-card">' +
-                    '<div class="category-img" style="position:relative;overflow:hidden;"><img src="' + spot.image + '" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;"></div>' +
+                    '<div class="category-img"><img src="' + spot.image + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';"></div>' +
                     '<div class="category-info">' +
-                    '<span class="category-name">' + spot.title + '</span>' +
-                    '<span class="category-text">' + spot.location + '</span>' +
+                    '<span class="category-name">' + escapeHTML(spot.title) + '</span>' +
+                    '<span class="category-text">' + escapeHTML(spot.location) + '</span>' +
                     '</div></a>';
             }).join('');
         }
@@ -430,7 +526,7 @@ document.addEventListener('DOMContentLoaded', function () {
             grid.className = 'explore-grid' + (isGrid ? '' : ' list-view');
 
             if (!slice.length) {
-                grid.innerHTML = '<div class="explore-empty">No destinations match your search.</div>';
+                grid.innerHTML = '<div class="state"><p class="state-title">No destinations match</p><p>Try another word, or pick "All" in the categories.</p></div>';
                 paginEl.innerHTML = '';
                 return;
             }
@@ -477,7 +573,12 @@ document.addEventListener('DOMContentLoaded', function () {
         var spot = spotsData.find(function (s) { return s.id === id; });
 
         if (!spot) {
-            document.getElementById('details-loading').textContent = 'Destination not found.';
+            var nf = document.getElementById('details-loading');
+            nf.removeAttribute('aria-busy');
+            nf.innerHTML = '<h1 class="state-title">Destination not found</h1>' +
+                '<p>There is no spot at this address. Browse every spot on Explore.</p>' +
+                '<a href="explore.html">Explore all spots</a>';
+            document.title = 'Destination not found | Tara Pangasinan';
             return;
         }
 
@@ -490,7 +591,7 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('dh-hero').style.backgroundImage = "url('" + spot.image.replace(/ /g, '%20') + "')";
         var badge = document.getElementById('dh-category-badge');
         badge.textContent = spot.category;
-        badge.style.background = CAT_COLORS[spot.category] || '#6b7280';
+        badge.style.background = categoryColor(spot.category);
         document.getElementById('dh-title').textContent = spot.title;
         document.getElementById('dh-location-text').textContent = spot.location + ', Pangasinan · ' + spot.category;
         document.getElementById('bc-spot-name').textContent = spot.title;
@@ -505,7 +606,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Overview
         document.getElementById('overview-text').innerHTML =
-            spot.description.split('\n\n').map(function (p) { return '<p style="margin-bottom:1rem;">' + p + '</p>'; }).join('');
+            spot.description.split('\n\n').map(function (p) { return '<p>' + escapeHTML(p) + '</p>'; }).join('');
 
         // Stats
         var statsEl = document.getElementById('stats-grid');
@@ -522,7 +623,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 return '<div class="activity-card"><div class="activity-icon">' +
                     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
                     '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>' +
-                    '</div><div class="activity-info"><h4>' + act + '</h4><p>Popular experience</p></div></div>';
+                    '</div><div class="activity-info"><h3>' + escapeHTML(act) + '</h3><p>Popular experience</p></div></div>';
             }).join('');
         }
 
@@ -639,7 +740,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }).addTo(dMap);
             L.marker([spot.lat, spot.lng]).addTo(dMap)
                 .bindPopup('<strong>' + spot.title + '</strong><br>' + spot.location + ', Pangasinan<br>' +
-                    '<a href="details.html?id=' + spot.id + '" style="color:#1D9E75;font-family:Inter,sans-serif;font-size:12px;">View Details →</a>')
+                    '<a href="details.html?id=' + spot.id + '" class="popup-link">View Details →</a>')
                 .openPopup();
             document.getElementById('map-caption').textContent = '📍 ' + spot.location + ', Pangasinan, Philippines';
             var dirBtn = document.getElementById('directions-btn');
@@ -668,24 +769,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Nearby: real distances from the stored procedure sp_nearby_spots
         var nearbyEl = document.getElementById('nearby-list');
-        nearbyEl.innerHTML = '<li style="color:var(--text-light);font-size:0.9rem;">Finding spots nearby…</li>';
+        nearbyEl.innerHTML = '<li class="nearby-note">Finding spots nearby…</li>';
         Api.get('spots/nearby.php', { id: spot.id, km: 50 })
             .then(function (near) {
                 if (!near.length) {
-                    nearbyEl.innerHTML = '<li style="color:var(--text-light);font-size:0.9rem;">No other spots within 50 km yet.</li>';
+                    nearbyEl.innerHTML = '<li class="nearby-note">No other spots within 50 km yet.</li>';
                     return;
                 }
                 nearbyEl.innerHTML = near.slice(0, 4).map(function (s) {
                     return '<li>' +
                         '<div class="nearby-img" style="background-image:url(\'' + s.image.replace(/ /g, '%20') + '\');"></div>' +
-                        '<div class="nearby-info"><h4>' + s.title + '</h4><span>' + s.location + ' · ' + s.distance_km.toFixed(1) + ' km</span></div>' +
-                        '<a href="details.html?id=' + s.id + '" style="margin-left:auto;color:#1D9E75;flex-shrink:0;" aria-label="View ' + escapeHTML(s.title) + '">' +
-                        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                        '<div class="nearby-info"><h4>' + escapeHTML(s.title) + '</h4><span>' + escapeHTML(s.location) + ' · ' + s.distance_km.toFixed(1) + ' km</span></div>' +
+                        '<a href="details.html?id=' + s.id + '" class="nearby-go" aria-label="View ' + escapeHTML(s.title) + '">' +
+                        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
                         '<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a></li>';
                 }).join('');
             })
             .catch(function () {
-                nearbyEl.innerHTML = '<li style="color:var(--text-light);font-size:0.9rem;">Could not load nearby spots.</li>';
+                nearbyEl.innerHTML = '<li class="nearby-note">Could not load nearby spots.</li>';
             });
 
         // More in {town}: same municipality first, then the same district, then the rest
@@ -710,24 +811,24 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Owner controls — only show on reviews authored by current user
             var ownerControls = r.is_owner
-                ? '<div class="review-owner-controls" style="margin-left:auto;display:flex;gap:8px;">' +
-                '<button class="btn-link" onclick="startEditReview(' + r.id + ', ' + r.rating + ', this)" data-review-id="' + r.id + '" style="background:#f3f4f6;border:1px solid #e5e7eb;color:var(--dark);cursor:pointer;font-size:0.85rem;padding:6px 12px;border-radius:50px;display:inline-flex;align-items:center;gap:4px;transition:all 0.2s ease;font-weight:500;" onmouseover="this.style.background=\'#e5e7eb\'" onmouseout="this.style.background=\'#f3f4f6\'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Edit</button>' +
-                '<button class="btn-link" onclick="deleteReview(' + r.id + ')" style="background:#fef2f2;border:1px solid #fecaca;color:#dc2626;cursor:pointer;font-size:0.85rem;padding:6px 12px;border-radius:50px;display:inline-flex;align-items:center;gap:4px;transition:all 0.2s ease;font-weight:500;" onmouseover="this.style.background=\'#fee2e2\'" onmouseout="this.style.background=\'#fef2f2\'"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>' +
+                ? '<div class="review-owner-controls">' +
+                '<button type="button" class="btn-chip" onclick="startEditReview(' + r.id + ', ' + r.rating + ', this)" data-review-id="' + r.id + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Edit</button>' +
+                '<button type="button" class="btn-chip btn-chip-danger" onclick="deleteReview(' + r.id + ')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete</button>' +
                 '</div>'
                 : '';
 
             var photoHTML = r.photo_url
-                ? '<div style="margin-top:12px;"><img src="' + r.photo_url + '" alt="Review Photo" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';" style="max-width:100%;height:auto;border-radius:8px;max-height:300px;object-fit:cover;border:1px solid #e5e7eb;"></div>'
+                ? '<div class="review-photo"><img src="' + r.photo_url + '" alt="Review Photo" loading="lazy" onerror="this.onerror=null;this.src=\'assets/icons/image-fallback.svg\';"></div>'
                 : '';
 
-            return '<div class="review-card" id="review-' + r.id + '" style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:16px;">' +
-                '<div class="reviewer-info" style="display:flex;align-items:center;gap:12px;">' +
-                '<div class="avatar" style="background:var(--brand-green);color:white;display:flex;align-items:center;justify-content:center;font-weight:600;border-radius:50%;width:40px;height:40px;">' + initials + '</div>' +
-                '<div><strong style="display:block;color:var(--dark);">' + escapeHTML(r.user_name) + '</strong><span class="date" style="font-size:0.85rem;color:var(--text-light);">' + r.date_label + '</span></div>' +
+            return '<div class="review-card" id="review-' + r.id + '">' +
+                '<div class="reviewer-info">' +
+                '<div class="avatar" aria-hidden="true">' + escapeHTML(initials) + '</div>' +
+                '<div><strong>' + escapeHTML(r.user_name) + '</strong><span class="date">' + escapeHTML(r.date_label) + '</span></div>' +
                 ownerControls +
                 '</div>' +
-                '<div class="review-stars" style="margin:12px 0;">' + starsHTML(r.rating, 14) + '</div>' +
-                '<p class="review-body-text" style="color:var(--text);line-height:1.6;margin:0;">' + escapeHTML(r.body) + '</p>' +
+                '<div class="review-stars">' + starsHTML(r.rating, 14) + '</div>' +
+                '<p class="review-body-text">' + escapeHTML(r.body) + '</p>' +
                 photoHTML +
                 '</div>';
         }
@@ -740,7 +841,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (reviewsState.ratingFilter > 0) {
                 url += '&rating=' + reviewsState.ratingFilter;
             }
-            document.getElementById('review-cards-container').innerHTML = '<div style="display:flex;justify-content:center;padding:40px;"><div style="width:30px;height:30px;border:3px solid #f3f4f6;border-top-color:var(--brand-green);border-radius:50%;animation:spin 1s linear infinite;"></div></div><style>@keyframes spin { to { transform: rotate(360deg); } }</style>';
+            document.getElementById('review-cards-container').innerHTML = '<div class="state state-compact" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Loading reviews…</p></div>';
 
             Api.get(url)
                 .then(function (data) {
@@ -750,7 +851,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (append) {
                         container.insertAdjacentHTML('beforeend', html);
                     } else if (data.reviews.length === 0) {
-                        container.innerHTML = '<p style="text-align:center;color:var(--text-light);padding:32px;">No reviews yet. Be the first!</p>';
+                        container.innerHTML = '<div class="state state-compact"><p class="state-title">No reviews yet</p><p>Visited this spot? Your review will be the first.</p></div>';
                     } else {
                         container.innerHTML = html;
                     }
@@ -762,34 +863,30 @@ document.addEventListener('DOMContentLoaded', function () {
                 .catch(function (err) {
                     console.error('Failed to load reviews:', err);
                     document.getElementById('review-cards-container').innerHTML =
-                        '<p style="text-align:center;color:#dc2626;padding:32px;">Could not load reviews. Please refresh.</p>';
+                        '<div class="state state-error state-compact" role="alert"><p class="state-title">Could not load reviews</p><p>Check your connection, then reload the page.</p></div>';
                 });
         }
 
         function setupReviewForm() {
             var session = localStorage.getItem('tara_session');
             if (session) {
-                document.getElementById('review-form-card').style.display = 'block';
+                var formCard = document.getElementById('review-form-card');
+                formCard.style.display = 'block';
+                // Arriving from Profile → "Leave a Review": bring the form into view.
+                if (location.hash === '#review-form-card') {
+                    formCard.scrollIntoView({ block: 'center' });
+                    var body = document.getElementById('review-body');
+                    if (body) body.focus({ preventScroll: true });
+                }
             } else {
                 document.getElementById('review-login-prompt').style.display = 'block';
                 return;
             }
 
-            // Rating picker (click stars)
+            // Rating picker (click or arrow keys)
             var picker = document.getElementById('rating-picker');
             var hidden = document.getElementById('review-rating');
-            function paint(val) {
-                Array.prototype.forEach.call(picker.children, function (star, i) {
-                    star.style.color = (i < val) ? '#FFB400' : '#d1d5db';
-                });
-            }
-            paint(5);
-            picker.addEventListener('click', function (e) {
-                if (e.target.dataset.val) {
-                    hidden.value = e.target.dataset.val;
-                    paint(parseInt(e.target.dataset.val, 10));
-                }
-            });
+            wireRatingPicker(picker, hidden);
 
             // Submit
             document.getElementById('review-form').addEventListener('submit', function (e) {
@@ -808,12 +905,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 btn.disabled = true;
                 msgEl.textContent = 'Posting…';
-                msgEl.style.color = '#6b7280';
+                msgEl.className = 'review-form-msg';
 
                 Api.post('reviews/create.php', payload)
                     .then(function (data) {
                         msgEl.textContent = '✓ Review posted!';
-                        msgEl.style.color = 'var(--brand-green)';
+                        msgEl.className = 'review-form-msg is-success';
                         document.getElementById('review-body').value = '';
                         clearReviewPhoto('review-photo', 'review-photo-preview');
 
@@ -833,56 +930,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     .catch(function (err) {
                         btn.disabled = false;
                         msgEl.textContent = err.message;
-                        msgEl.style.color = '#dc2626';
+                        msgEl.className = 'review-form-msg is-error';
                         showToast('Failed to post review: ' + err.message, 'error');
                     });
             });
 
             // Drag and Drop Upload UI
-            var dropZone = document.querySelector('label[for="review-photo"]').parentNode;
-            dropZone.style.padding = '20px';
-            dropZone.style.border = '2px dashed #e5e7eb';
-            dropZone.style.borderRadius = '12px';
-            dropZone.style.background = '#f9fafb';
-            dropZone.style.textAlign = 'center';
-            dropZone.style.transition = 'all 0.3s ease';
-
-            var label = dropZone.querySelector('label[for="review-photo"]');
-            label.style.display = 'flex';
-            label.style.flexDirection = 'column';
-            label.style.justifyContent = 'center';
-            label.style.width = '100%';
-
-            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (eventName) {
-                dropZone.addEventListener(eventName, preventDefaults, false);
-            });
-
-            function preventDefaults(e) { e.preventDefault(); e.stopPropagation(); }
-
-            ['dragenter', 'dragover'].forEach(function (eventName) {
-                dropZone.addEventListener(eventName, function () {
-                    dropZone.style.borderColor = 'var(--brand-green)';
-                    dropZone.style.background = '#ecfdf5';
-                }, false);
-            });
-
-            ['dragleave', 'drop'].forEach(function (eventName) {
-                dropZone.addEventListener(eventName, function () {
-                    dropZone.style.borderColor = '#e5e7eb';
-                    dropZone.style.background = '#f9fafb';
-                }, false);
-            });
-
-            dropZone.addEventListener('drop', function (e) {
-                var dt = e.dataTransfer;
-                var files = dt.files;
-                if (files.length > 0) {
-                    var input = document.getElementById('review-photo');
-                    input.files = files; // Assign files to input
-                    var event = new Event('change');
-                    input.dispatchEvent(event); // Trigger preview logic
-                }
-            }, false);
+            wirePhotoDrop(document.querySelector('label[for="review-photo"]').parentNode, document.getElementById('review-photo'));
         }
 
         // ── Edit review (in-place) ───────────────────────────────
@@ -903,91 +957,39 @@ document.addEventListener('DOMContentLoaded', function () {
 
             // Replace body with editable controls; preserve original for cancel
             var editorHTML =
-                '<div class="review-edit-form" style="margin-top:8px;">' +
-                '<div style="display:flex;gap:4px;font-size:24px;color:#d1d5db;cursor:pointer;margin-bottom:8px;" id="edit-rating-picker-' + reviewId + '">' +
-                [1, 2, 3, 4, 5].map(function (n) { return '<span data-val="' + n + '" style="color:' + (n <= currentRating ? '#FFB400' : '#d1d5db') + ';">★</span>'; }).join('') +
+                '<div class="review-edit-form">' +
+                '<div class="rating-picker rating-picker-sm" id="edit-rating-picker-' + reviewId + '" aria-label="Your rating">' +
+                [1, 2, 3, 4, 5].map(function (n) { return '<span data-val="' + n + '">★</span>'; }).join('') +
                 '</div>' +
                 '<input type="hidden" id="edit-rating-' + reviewId + '" value="' + currentRating + '">' +
-                '<textarea id="edit-body-' + reviewId + '" class="form-control" rows="3" minlength="10" maxlength="1000" style="width:100%;resize:vertical;border-radius:12px;padding:12px;border:1px solid #e5e7eb;font-family:inherit;">' + escapeHTML(currentBody) + '</textarea>' +
+                '<label for="edit-body-' + reviewId + '" class="sr-only">Your review</label>' +
+                '<textarea id="edit-body-' + reviewId + '" class="form-control" rows="3" minlength="10" maxlength="1000">' + escapeHTML(currentBody) + '</textarea>' +
 
-                '<div style="margin-top:12px;margin-bottom:12px;">' +
-                '<label for="edit-photo-' + reviewId + '" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--brand-green);font-weight:600;font-size:0.9rem;">' +
-                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' +
+                '<div class="photo-drop photo-drop-sm">' +
+                '<label for="edit-photo-' + reviewId + '" class="photo-drop-label">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>' +
                 (hasPhoto ? 'Replace Photo' : 'Add Photo') +
                 '</label>' +
-                '<input type="file" id="edit-photo-' + reviewId + '" accept="image/jpeg, image/png, image/webp" style="display:none;" onchange="previewReviewPhoto(event, \'edit-photo-preview-' + reviewId + '\')">' +
-                (hasPhoto ? '<div style="margin-left:12px;display:inline-flex;align-items:center;"><input type="checkbox" id="remove-photo-' + reviewId + '" style="margin-right:4px;"> <label for="remove-photo-' + reviewId + '" style="font-size:0.9rem;cursor:pointer;">Remove existing photo</label></div>' : '') +
-                '<div id="edit-photo-preview-' + reviewId + '" style="margin-top:8px;display:none;">' +
-                '<img src="" style="max-width:120px;border-radius:6px;border:1px solid #e5e7eb;">' +
-                '<button type="button" onclick="clearReviewPhoto(\'edit-photo-' + reviewId + '\', \'edit-photo-preview-' + reviewId + '\')" style="display:block;margin-top:4px;color:#ef4444;background:none;border:none;font-size:0.8rem;cursor:pointer;padding:0;">Cancel new photo</button>' +
+                '<input type="file" id="edit-photo-' + reviewId + '" class="sr-only" accept="image/jpeg, image/png, image/webp" onchange="previewReviewPhoto(event, \'edit-photo-preview-' + reviewId + '\')">' +
+                (hasPhoto ? '<div class="remove-photo-option"><input type="checkbox" id="remove-photo-' + reviewId + '"> <label for="remove-photo-' + reviewId + '">Remove existing photo</label></div>' : '') +
+                '<div id="edit-photo-preview-' + reviewId + '" class="photo-preview" style="display:none;">' +
+                '<img src="" alt="Selected photo preview">' +
+                '<button type="button" class="link-danger" onclick="clearReviewPhoto(\'edit-photo-' + reviewId + '\', \'edit-photo-preview-' + reviewId + '\')">Cancel new photo</button>' +
                 '</div>' +
                 '</div>' +
 
-                '<div style="margin-top:8px;display:flex;gap:8px;">' +
-                '<button class="btn-primary" style="padding:6px 16px;border-radius:8px;" onclick="submitEditReview(' + reviewId + ')">Save</button>' +
-                '<button class="btn-outline" style="padding:6px 16px;border-radius:8px;background:white;cursor:pointer;" onclick="cancelEditReview(' + reviewId + ')" data-original-body="' + encodeURIComponent(currentBody) + '" data-original-rating="' + currentRating + '">Cancel</button>' +
+                '<div class="review-edit-actions">' +
+                '<button type="button" class="btn-primary btn-sm" onclick="submitEditReview(' + reviewId + ')">Save</button>' +
+                '<button type="button" class="btn-outline btn-sm" onclick="cancelEditReview(' + reviewId + ')" data-original-body="' + encodeURIComponent(currentBody) + '" data-original-rating="' + currentRating + '">Cancel</button>' +
                 '</div>' +
                 '</div>';
 
             bodyEl.style.display = 'none';
             bodyEl.insertAdjacentHTML('afterend', editorHTML);
 
-            // Wire up the star picker
-            var picker = document.getElementById('edit-rating-picker-' + reviewId);
-            var hidden = document.getElementById('edit-rating-' + reviewId);
-            picker.addEventListener('click', function (e) {
-                if (e.target.dataset.val) {
-                    var val = parseInt(e.target.dataset.val, 10);
-                    hidden.value = val;
-                    Array.prototype.forEach.call(picker.children, function (star, i) {
-                        star.style.color = (i < val) ? '#FFB400' : '#d1d5db';
-                    });
-                }
-            });
-
-            // Drag and Drop Upload UI for Edit Form
-            var dropZone = document.querySelector('label[for="edit-photo-' + reviewId + '"]').parentNode;
-            dropZone.style.padding = '12px';
-            dropZone.style.border = '2px dashed #e5e7eb';
-            dropZone.style.borderRadius = '12px';
-            dropZone.style.background = '#f9fafb';
-            dropZone.style.textAlign = 'center';
-            dropZone.style.transition = 'all 0.3s ease';
-
-            var label = dropZone.querySelector('label[for="edit-photo-' + reviewId + '"]');
-            label.style.display = 'flex';
-            label.style.flexDirection = 'column';
-            label.style.justifyContent = 'center';
-            label.style.width = '100%';
-
-            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (eventName) {
-                dropZone.addEventListener(eventName, function (e) { e.preventDefault(); e.stopPropagation(); }, false);
-            });
-
-            ['dragenter', 'dragover'].forEach(function (eventName) {
-                dropZone.addEventListener(eventName, function () {
-                    dropZone.style.borderColor = 'var(--brand-green)';
-                    dropZone.style.background = '#ecfdf5';
-                }, false);
-            });
-
-            ['dragleave', 'drop'].forEach(function (eventName) {
-                dropZone.addEventListener(eventName, function () {
-                    dropZone.style.borderColor = '#e5e7eb';
-                    dropZone.style.background = '#f9fafb';
-                }, false);
-            });
-
-            dropZone.addEventListener('drop', function (e) {
-                var dt = e.dataTransfer;
-                var files = dt.files;
-                if (files.length > 0) {
-                    var input = document.getElementById('edit-photo-' + reviewId);
-                    input.files = files; // Assign files to input
-                    var event = new Event('change');
-                    input.dispatchEvent(event); // Trigger preview logic
-                }
-            }, false);
+            // Wire up the star picker and the photo drop zone
+            wireRatingPicker(document.getElementById('edit-rating-picker-' + reviewId), document.getElementById('edit-rating-' + reviewId));
+            wirePhotoDrop(document.querySelector('label[for="edit-photo-' + reviewId + '"]').parentNode, document.getElementById('edit-photo-' + reviewId));
         };
 
         window.cancelEditReview = function (reviewId) {
@@ -1011,7 +1013,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var newBody = document.getElementById('edit-body-' + reviewId).value.trim();
 
             if (newBody.length < 10) {
-                alert('Review must be at least 10 characters.');
+                showToast('Review must be at least 10 characters.', 'error');
                 return;
             }
 
@@ -1040,7 +1042,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     loadReviews(false);
                 })
                 .catch(function (err) {
-                    alert('Could not save: ' + err.message);
+                    showToast('Could not save: ' + err.message, 'error');
                 });
         };
 
@@ -1062,7 +1064,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     loadReviews(false);
                 })
                 .catch(function (err) {
-                    alert('Could not delete: ' + err.message);
+                    showToast('Could not delete: ' + err.message, 'error');
                 });
         };
 
@@ -1080,14 +1082,10 @@ document.addEventListener('DOMContentLoaded', function () {
             btn.addEventListener('click', function () {
                 filterBtns.forEach(function (b) {
                     b.classList.remove('active');
-                    b.style.background = 'white';
-                    b.style.color = 'var(--text)';
-                    b.style.borderColor = '#e5e7eb';
+                    b.setAttribute('aria-pressed', 'false');
                 });
                 btn.classList.add('active');
-                btn.style.background = 'var(--brand-green)';
-                btn.style.color = 'white';
-                btn.style.borderColor = 'var(--brand-green)';
+                btn.setAttribute('aria-pressed', 'true');
 
                 reviewsState.ratingFilter = parseInt(btn.dataset.rating, 10);
                 reviewsState.offset = 0;

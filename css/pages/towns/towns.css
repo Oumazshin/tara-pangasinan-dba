@@ -8,13 +8,15 @@
     justify-content: center;
     gap: 8px;
     margin-bottom: 14px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.75);
 }
 
 .towns-hero-crumbs a {
-    color: rgba(255, 255, 255, 0.8);
+    display: inline-block;
+    padding: 3px 0;
+    color: rgba(255, 255, 255, 0.92);
     text-decoration: none;
 }
 
@@ -29,7 +31,7 @@
     max-width: 1280px;
     margin: 0 auto;
     padding: 28px 32px 8px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     color: var(--text-light);
     font-size: 13px;
     text-align: center;
@@ -37,7 +39,7 @@
 
 .province-totals strong {
     display: block;
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 600;
     color: var(--dark-footer);
@@ -60,14 +62,14 @@
 }
 
 .district-block-head h2 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 600;
     color: var(--dark-footer);
 }
 
 .district-block-head p {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     color: var(--text-light);
 }
@@ -78,9 +80,9 @@
     gap: 20px;
 }
 
-@media (max-width: 1200px) { .towns-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 900px)  { .towns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px)  { .towns-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1024px) { .towns-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1024px)  { .towns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px)  { .towns-grid { grid-template-columns: 1fr; } }
 
 /* ── One town ──────────────────────────────────────────────────── */
 .town-facts {
@@ -99,7 +101,7 @@
     background: var(--white);
     border-radius: 12px;
     box-shadow: var(--shadow);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
 }
 
 .town-fact span {
@@ -113,7 +115,7 @@
 }
 
 .town-fact strong {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.25rem;
     font-weight: 600;
     color: var(--dark-footer);
@@ -126,8 +128,8 @@
     color: var(--text-light);
 }
 
-@media (max-width: 1000px) { .town-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px)  { .town-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px; } }
+@media (max-width: 1024px) { .town-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px)  { .town-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0 16px; } }
 
 .town-section {
     max-width: 1280px;
@@ -136,10 +138,10 @@
     scroll-margin-top: 90px;
 }
 
-.town-section:last-of-type { padding-bottom: 72px; }
+#townPage { padding-bottom: 72px; } /* last visible section may vary (Tours hides when empty) */
 
 .town-section h2 {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.75rem;
     font-weight: 600;
     color: var(--dark-footer);
@@ -147,35 +149,29 @@
 }
 
 .town-section .section-underline {
-    width: 48px;
-    height: 4px;
-    border-radius: 9999px;
-    background: var(--brand-green);
-    margin-bottom: 24px;
+    margin: 0 0 24px;
 }
 
 .town-desc {
     max-width: 820px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.7;
     color: var(--text);
 }
 
-.town-empty {
-    padding: 28px;
-    border: 1px dashed var(--border);
-    border-radius: 12px;
-    background: var(--white);
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    color: var(--text-light);
-    text-align: center;
+.town-more {
+    margin-top: 20px;
+}
+
+.town-more .explore-card-link {
+    display: inline-flex;
+    text-decoration: none;
 }
 
 .town-desc-card {
-    padding: 12px 18px 0;
-    font-family: 'Inter', sans-serif;
+    padding: 0 0 10px;
+    font-family: var(--font-body);
     font-size: 13px;
     line-height: 1.5;
     color: var(--text);
@@ -192,7 +188,7 @@
     border-radius: 12px;
     background: var(--white);
     box-shadow: var(--shadow-sm);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
 }
 
 .activity-chip strong {
@@ -224,7 +220,7 @@
     box-shadow: var(--shadow-sm);
     text-decoration: none;
     color: var(--dark-footer);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 14px;
     font-weight: 500;
 }
@@ -243,10 +239,14 @@
     font-weight: 600;
 }
 
-@media (max-width: 700px) { .town-tours { grid-template-columns: 1fr; } }
+@media (max-width: 768px) { .town-tours { grid-template-columns: 1fr; } }
 
 /* Controls bar fits two selects + search on phones */
-@media (max-width: 560px) {
+@media (max-width: 480px) {
     .town-section { padding: 40px 16px 0; }
     .district-block { padding: 28px 0 4px; }
+}
+
+.towns-count {
+    margin-left: auto;
 }

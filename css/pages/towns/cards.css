@@ -32,21 +32,21 @@
 }
 
 .district-card-title {
-    font-family: 'Outfit', sans-serif;
+    font-family: var(--font-display);
     font-size: 1.35rem;
     font-weight: 600;
     color: var(--dark-footer);
 }
 
 .district-card-sub {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
     white-space: nowrap;
 }
 
 .district-card-desc {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     line-height: 1.5;
     color: var(--text);
@@ -57,7 +57,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text-light);
 }
@@ -81,14 +81,14 @@
     border-radius: 99px;
     background: var(--light);
     border: 1px solid var(--border);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 12px;
     color: var(--text);
 }
 
 .content-chip.has {
-    background: rgba(29, 158, 117, 0.08);
-    border-color: rgba(29, 158, 117, 0.35);
+    background: rgba(22, 130, 96, 0.08);
+    border-color: rgba(22, 130, 96, 0.35);
     color: var(--brand-green-hover);
 }
 
@@ -96,7 +96,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     font-weight: 500;
     color: var(--brand-green);
@@ -129,7 +129,7 @@
 }
 
 .town-card-name {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 16px;
     font-weight: 600;
     color: var(--dark-footer);
@@ -140,7 +140,7 @@
     flex-shrink: 0;
     padding: 3px 10px;
     border-radius: 99px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 11px;
     font-weight: 600;
     background: var(--off-white);
@@ -153,7 +153,7 @@
 }
 
 .town-card-tagline {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-body);
     font-size: 13px;
     line-height: 1.5;
     color: var(--text-light);

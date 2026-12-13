@@ -86,7 +86,7 @@
                     '<p>' + plural(d.municipality_count, 'town', 'towns') + ' · ' + num(d.population) + ' people · ' +
                     plural(d.spot_count, 'tourist spot', 'tourist spots') + '</p></div>' +
                     '<div class="towns-grid">' + list.map(townCard).join('') + '</div></section>';
-            }).join('') || '<div class="explore-empty">No town matches “' + esc(searchEl.value) + '”.</div>';
+            }).join('') || '<div class="state"><p class="state-title">No town matches “' + esc(searchEl.value) + '”</p><p>Check the spelling, or clear the search to see all 48 towns.</p></div>';
             countEl.textContent = shown;
         }
 
@@ -112,7 +112,7 @@
                 }
             })
             .catch(function (err) {
-                el.innerHTML = '<div class="explore-empty">Towns could not be loaded: ' + esc(err.message) + '</div>';
+                el.innerHTML = '<div class="state state-error" role="alert"><p class="state-title">Towns could not be loaded</p><p>' + esc(err.message) + '</p><button type="button" class="btn-secondary" onclick="location.reload()">Reload</button></div>';
             });
 
         searchEl.addEventListener('input', render);
@@ -126,14 +126,18 @@
             (note ? '<small>' + note + '</small>' : '') + '</div>';
     }
 
-    function empty(text) { return '<div class="town-empty">' + text + '</div>'; }
+    // Empty section: say what is missing and offer one way on (docs/DESIGN.md §6).
+    function empty(text, href, label) {
+        return '<div class="state state-compact"><p>' + text + '</p>' +
+            (href ? '<a href="' + href + '">' + label + '</a>' : '') + '</div>';
+    }
 
     function foodCard(d) {
         return '<div class="explore-card">' +
             '<div class="explore-card-img" style="background-image:url(\'' + encodeURI(d.image) + '\')">' +
-            (d.type ? '<span class="explore-card-badge" style="background:#ef4444">' + esc(d.type) + '</span>' : '') + '</div>' +
+            (d.type ? '<span class="explore-card-badge" style="background:var(--cat-food)">' + esc(d.type) + '</span>' : '') + '</div>' +
             '<div class="explore-card-body"><div class="explore-card-title">' + esc(d.name) + '</div>' +
-            '<p class="town-desc-card" style="padding:0 0 10px;">' + esc(d.shortDesc) + '</p>' +
+            '<p class="town-desc-card">' + esc(d.shortDesc) + '</p>' +
             (d.where_to_buy ? '<div class="explore-card-footer"><span class="mini-stats">Where: ' + esc(d.where_to_buy) + '</span></div>' : '') +
             '</div></div>';
     }
@@ -141,9 +145,9 @@
     function festivalCard(f) {
         return '<div class="explore-card">' +
             '<div class="explore-card-img" style="background-image:url(\'' + encodeURI(f.image) + '\')">' +
-            '<span class="explore-card-badge" style="background:#f59e0b">' + esc(f.when) + '</span></div>' +
+            '<span class="explore-card-badge" style="background:var(--cat-festival)">' + esc(f.when) + '</span></div>' +
             '<div class="explore-card-body"><div class="explore-card-title">' + esc(f.name) + '</div>' +
-            '<p class="town-desc-card" style="padding:0 0 10px;">' + esc(f.shortDesc) + '</p>' +
+            '<p class="town-desc-card">' + esc(f.shortDesc) + '</p>' +
             (f.featured_delicacy ? '<div class="explore-card-footer"><span class="mini-stats">Featured food: ' + esc(f.featured_delicacy.name) + '</span></div>' : '') +
             '</div></div>';
     }
@@ -182,24 +186,24 @@
             var spotsEl = document.getElementById('townSpots');
             spotsEl.innerHTML = data.spots.length
                 ? data.spots.map(window.TaraUI.cardHTML).join('')
-                : empty('No tourist spots listed for ' + esc(m.name) + ' yet.');
+                : empty('No tourist spots listed for ' + esc(m.name) + ' yet.', 'explore.html', 'Browse spots in every town');
             document.getElementById('townSpotsMore').href = 'explore.html?municipality=' + encodeURIComponent(m.slug);
             document.getElementById('townSpotsMore').style.display = data.spots.length ? '' : 'none';
 
             document.getElementById('townFood').innerHTML = data.delicacies.length
                 ? data.delicacies.map(foodCard).join('')
-                : empty('No delicacies listed for ' + esc(m.name) + ' yet.');
+                : empty('No delicacies listed for ' + esc(m.name) + ' yet.', 'municipalities.html', 'See other towns');
 
             document.getElementById('townFestivals').innerHTML = data.festivals.length
                 ? data.festivals.map(festivalCard).join('')
-                : empty('No festivals listed for ' + esc(m.name) + ' yet.');
+                : empty('No festivals listed for ' + esc(m.name) + ' yet.', 'municipalities.html', 'See other towns');
 
             document.getElementById('townActivities').innerHTML = data.activities.length
                 ? '<div class="activity-chips">' + data.activities.map(function (a) {
                     return '<div class="activity-chip"><strong>' + esc(a.name) + '</strong><span>' +
                         a.where.map(function (w) { return esc(w.name); }).join(', ') + '</span></div>';
                 }).join('') + '</div>'
-                : empty('Nothing listed to do in ' + esc(m.name) + ' yet.');
+                : empty('Nothing listed to do in ' + esc(m.name) + ' yet.', 'municipalities.html', 'See other towns');
 
             var toursEl = document.getElementById('townTours');
             if (data.tours.length) {
@@ -222,10 +226,12 @@
                 if (target) target.scrollIntoView({ behavior: 'instant' });
             }
         }).catch(function (err) {
-            loading.textContent = err.status === 404 || err.status === 422
-                ? 'Town not found. Browse all towns instead.'
-                : 'This town could not be loaded right now.';
-            loading.insertAdjacentHTML('beforeend', ' <a href="municipalities.html" style="color:var(--brand-green);">All towns →</a>');
+            var missing = err.status === 404 || err.status === 422;
+            loading.removeAttribute('aria-busy');
+            if (!missing) loading.classList.add('state-error');
+            loading.innerHTML = '<h1 class="state-title">' + (missing ? 'Town not found' : 'This town could not be loaded') + '</h1>' +
+                '<p>' + (missing ? 'There is no town at this address. Pick one from the list of all 48 towns.' : 'Check your connection, then reload the page.') + '</p>' +
+                '<a href="municipalities.html">All towns</a>';
         });
     }
 

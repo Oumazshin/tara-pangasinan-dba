@@ -9,9 +9,7 @@
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/global/variables.css">
-    <link rel="stylesheet" href="css/global/base.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/pages/register/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Create Account | Tara Pangasinan</title>
@@ -81,11 +79,11 @@
 
                 <div class="auth-options">
                     <label>
-                        <input type="checkbox" style="accent-color: var(--brand-green);" required> I agree to the <a href="#" style="margin-left: 4px;">Terms &amp; Conditions</a>
+                        <input type="checkbox" required> I agree to the Terms &amp; Conditions
                     </label>
                 </div>
 
-                <div id="registerError" style="display:none;color:#dc2626;font-size:14px;margin-bottom:12px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;"></div>
+                <div id="registerError" class="form-error" role="alert" style="display:none;"></div>
 
                 <button type="submit" class="btn-auth" id="registerSubmit">Create Account</button>
             </form>

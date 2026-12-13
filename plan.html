@@ -9,11 +9,7 @@
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/global/variables.css">
-    <link rel="stylesheet" href="css/global/base.css">
-    <link rel="stylesheet" href="css/global/navbar.css">
-    <link rel="stylesheet" href="css/global/footer.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/pages/plan/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Plan Your Visit | Tara Pangasinan</title>
@@ -24,13 +20,12 @@
     <header id="navbar-placeholder"></header>
 
     <!-- Hero -->
-    <header class="plan-hero">
+    <header class="page-hero">
         <div class="plan-hero-content">
-            <p class="plan-hero-label">Plan Your Visit</p>
             <h1>Book Your Tour</h1>
             <p>Secure your spot at Pangasinan's top destinations.</p>
         </div>
-        <svg class="plan-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <svg class="page-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#f8fafc"/>
         </svg>
     </header>
@@ -73,10 +68,10 @@
                         <!-- JS-rendered -->
                     </div>
 
-                    <div id="load-more-tours-wrapper" style="text-align:center;margin-top:24px;display:none;">
-                        <button class="btn-outline" onclick="loadMoreTours()" type="button" style="padding:10px 24px;border-radius:50px;font-family:'Inter',sans-serif;font-weight:500;cursor:pointer;background:white;">
+                    <div id="load-more-tours-wrapper" class="load-more" style="display:none;">
+                        <button class="btn-outline" onclick="loadMoreTours()" type="button">
                             Load More Tours
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-left:4px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <polyline points="6 9 12 15 18 9"/>
                             </svg>
                         </button>
@@ -104,7 +99,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Select Date</label>
+                        <label for="tour-date">Select Date</label>
                         <input type="date" id="tour-date" class="form-control" onchange="onDateChange()">
                     </div>
 
@@ -170,7 +165,7 @@
 
                     <div class="form-group">
                         <label>Contact Details</label>
-                        <input type="text" class="form-control" id="contact-name" placeholder="Full Name" style="margin-bottom:12px;">
+                        <input type="text" class="form-control" id="contact-name" placeholder="Full Name">
                         <div class="form-row">
                             <input type="email" class="form-control" id="contact-email" placeholder="Email Address">
                             <input type="tel" class="form-control" id="contact-phone" placeholder="+63 9XX XXX XXXX">
@@ -178,7 +173,7 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Special Requests <span style="font-weight:400;color:var(--text-light);text-transform:none;letter-spacing:0;">(Optional)</span></label>
+                        <label>Special Requests <span class="label-optional">(Optional)</span></label>
                         <textarea class="form-control form-textarea" id="contact-requests" placeholder="Any dietary needs, accessibility requirements, or special arrangements..."></textarea>
                     </div>
 
@@ -211,7 +206,7 @@
                         <div class="review-tour-card">
                             <div class="review-tour-img" id="review-tour-img"></div>
                             <div class="review-tour-info">
-                                <h4 id="review-tour-name">—</h4>
+                                <h3 id="review-tour-name">—</h3>
                                 <div class="review-row">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                                     <span id="review-tour-loc">—</span>
@@ -260,16 +255,16 @@
                             </div>
                             <div class="review-detail-item">
                                 <div class="review-detail-label">Email</div>
-                                <div class="review-detail-value" id="review-email" style="font-size:13px;">—</div>
+                                <div class="review-detail-value review-detail-small" id="review-email">—</div>
                             </div>
                         </div>
                     </div>
 
                     <div class="policy-box">
-                        <h4>
+                        <h3>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                             Cancellation Policy
-                        </h4>
+                        </h3>
                         <p>Free cancellation up to 24 hours before your tour. Cancellations within 24 hours are non-refundable. Payment is made on-site — no credit card required to book.</p>
                     </div>
 
@@ -348,9 +343,9 @@
 
                         <div class="summary-divider"></div>
 
-                        <div style="margin-bottom: 4px;">
+                        <div class="promo-block">
                             <div class="promo-row">
-                                <input type="text" class="promo-input" id="promo-input-sidebar" placeholder="Promo code" maxlength="20">
+                                <input type="text" class="promo-input" id="promo-input-sidebar" placeholder="Promo code" maxlength="20" aria-label="Promo code">
                                 <button class="btn-promo" type="button" onclick="applyPromo('sidebar')">Apply</button>
                             </div>
                             <span class="promo-msg" id="promo-msg-sidebar"></span>
@@ -387,11 +382,11 @@
             <div class="booking-ref" id="modal-ref">TPG-XXXXXX</div>
             <p id="modal-desc">Your tour has been booked. You can see it in My Profile.</p>
             <div class="modal-actions">
-                <a href="profile.html" class="btn-primary w-100" style="padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-size:15px;text-decoration:none;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <a href="profile.html" class="btn-primary modal-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     View in My Profile
                 </a>
-                <button onclick="resetWizard()" style="padding:12px;border-radius:10px;border:1.5px solid #d1d5db;background:transparent;font-family:'Inter',sans-serif;font-size:14px;font-weight:500;color:var(--text);cursor:pointer;width:100%;">
+                <button type="button" onclick="resetWizard()" class="btn-outline modal-btn">
                     Book Another Tour
                 </button>
             </div>
@@ -476,8 +471,9 @@
             .catch(function (err) {
                 console.error('Failed to load tour data:', err);
                 document.querySelector('.wizard-wrapper').innerHTML =
-                    '<p style="text-align:center;padding:64px;color:#dc2626;">' +
-                    'Could not load tour options. Please refresh the page.</p>';
+                    '<div class="state state-error" role="alert"><p class="state-title">Could not load tour options</p>' +
+                    '<p>Check your connection, then reload the page.</p>' +
+                    '<button type="button" class="btn-secondary" onclick="location.reload()">Reload</button></div>';
             });
     });
 
@@ -543,7 +539,7 @@
         document.getElementById('guest-counters').innerHTML = types.map(g => `
             <div class="guest-counter-row">
                 <div class="guest-info">
-                    <h4>${g.label}</h4>
+                    <h3>${g.label}</h3>
                     <p>${g.sub}</p>
                 </div>
                 <div class="guest-controls">
@@ -854,7 +850,7 @@
             addonsSection.style.display = 'block';
             addonsList.innerHTML = [...state.addons].map(id => {
                 const a = ADDONS.find(x => x.id === id);
-                return a ? `<div class="review-row" style="margin-bottom:6px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span style="color:var(--dark);font-weight:500;">${a.name}</span><span style="margin-left:auto;color:var(--brand-green);">+₱${a.price.toLocaleString()}/guest</span></div>` : '';
+                return a ? `<div class="review-row review-addon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span class="review-addon-name">${a.name}</span><span class="review-addon-price">+₱${a.price.toLocaleString()}/guest</span></div>` : '';
             }).join('');
         } else {
             addonsSection.style.display = 'none';
@@ -900,7 +896,7 @@
                 btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Confirm Booking';
             })
             .catch(function (err) {
-                alert('Booking failed: ' + err.message);
+                showToast('Booking failed: ' + err.message, 'error');
                 btn.disabled = false;
                 btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Confirm Booking';
             });

@@ -10,7 +10,7 @@
     <meta property="og:type" content="website">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/pages/towns/main.css">
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Towns | Tara Pangasinan</title>
@@ -21,11 +21,11 @@
     <header id="navbar-placeholder"></header>
 
     <!-- Hero -->
-    <header class="explore-hero">
-        <p class="explore-hero-label">Province of Pangasinan</p>
+    <header class="page-hero">
+        <p class="page-hero-label">Province of Pangasinan</p>
         <h1>Towns &amp; Cities</h1>
         <p>Start with a district, pick a town, then discover its spots, food and festivals.</p>
-        <svg class="explore-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <svg class="page-hero-wave" viewBox="0 0 1440 64" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,32 C240,64 480,0 720,32 C960,64 1200,0 1440,32 L1440,64 L0,64 Z" fill="#f8fafc"/>
         </svg>
     </header>
@@ -46,14 +46,14 @@
                     <option value="">All districts</option>
                 </select>
             </div>
-            <p class="explore-count" style="margin-left:auto;">Showing <strong id="townCount">0</strong> towns</p>
+            <p class="explore-count towns-count">Showing <strong id="townCount">0</strong> towns</p>
         </div>
     </div>
 
     <!-- District sections -->
     <main class="explore-body">
         <div class="explore-body-inner" id="townsList">
-            <div class="explore-empty">Loading towns…</div>
+            <div class="state" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Loading towns…</p></div>
         </div>
     </main>
 

@@ -107,7 +107,8 @@ click → js/main.js → Api.get/Api.post (js/api.js) → /api/<module>/<action>
 - Navbar/footer live only in `components/`. Don't inline them.
 - Render user text with `.textContent` or `escapeHtml()`. Never `innerHTML = userInput`.
 - `Api.post` accepts `FormData` for uploads (reviews with photos).
-- Keep visual changes minimal: the instructor grades the database, not the visuals.
+- **Design system: [docs/DESIGN.md](docs/DESIGN.md)** (tokens in `css/global/variables.css`, shared components in `css/global/components.css`). Use its tokens, type roles, components and breakpoints; no new hex values, `alert()` or inline styles for static markup. Check pages at 1366/834/390 px.
+- Keep visual changes within that system: the instructor grades the database, not the visuals.
 
 ---
 
