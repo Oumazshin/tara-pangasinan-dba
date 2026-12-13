@@ -732,12 +732,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         // Map
-        if (spot.lat && spot.lng) {
+        // A missing map must never stop the rest of the page (Nearby, reviews)
+        if (spot.lat && spot.lng && window.TaraMaps && TaraMaps.available('details-map')) {
             var dMap = L.map('details-map', { scrollWheelZoom: false })
                 .setView([spot.lat, spot.lng], 13);
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            }).addTo(dMap);
+            TaraMaps.addTiles(dMap);
             L.marker([spot.lat, spot.lng]).addTo(dMap)
                 .bindPopup('<strong>' + spot.title + '</strong><br>' + spot.location + ', Pangasinan<br>' +
                     '<a href="details.html?id=' + spot.id + '" class="popup-link">View Details →</a>')

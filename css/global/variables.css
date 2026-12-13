@@ -1,3 +1,4 @@
+@import "fonts.css";
 /* Design tokens. The rules for using them are in docs/DESIGN.md. */
 :root {
     /* Brand: one hue. --brand for text and buttons (AA on white), the lighter

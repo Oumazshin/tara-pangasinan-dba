@@ -254,6 +254,24 @@
 .explore-card:hover .explore-card-link { gap: 7px; }
 .stars-row { display: flex; align-items: center; gap: 2px; }
 
+/* Map box without tiles (no internet): js/maps.js adds this note */
+.map-offline-note {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 900; /* above Leaflet panes and controls */
+    margin: 0;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    color: var(--ink);
+}
+
 /* Loading spinner (inside a .state block) */
 .spinner {
     width: 28px;

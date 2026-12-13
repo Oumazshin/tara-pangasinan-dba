@@ -9,11 +9,8 @@
     <meta property="og:description" content="Welcome to Tara Pangasinan. Discover the unparalleled beauty, vibrant culture, and hidden wonders of the province.">
     <meta property="og:image" content="assets/images/backgrounds/headerbg.jpg">
     <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/pages/home/main.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg">
     <title>Home | Tara Pangasinan</title>
 </head>
@@ -220,7 +217,8 @@
     </section>
 
     <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/vendor/leaflet/leaflet.js"></script>
+    <script src="js/maps.js"></script>
     <script>
         (function () {
             const pins = [
@@ -237,13 +235,12 @@
             const map = L.map('province-map', {
                 center: [15.8949, 120.2863],
                 zoom: 10,
+            if (!TaraMaps.available('province-map')) return;
                 zoomControl: true,
                 scrollWheelZoom: false
             });
 
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            }).addTo(map);
+            TaraMaps.addTiles(map);
 
             const pinIcon = (name) => L.divIcon({
                 className: '',
