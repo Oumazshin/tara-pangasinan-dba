@@ -475,7 +475,7 @@ Towns and cities (48 LGUs). Each belongs to one district; the province is reache
 | `tagline` | varchar(150) | yes |  |  | One-line summary shown on town cards. |
 | `description` | text | yes |  |  | Longer description for the town page. |
 | `land_area_km2` | decimal(8,2) | yes |  |  | Land area in square kilometres; must be positive. |
-| `income_class` | tinyint(3) unsigned | yes |  |  | LGU income class 1-6 (1 = highest income). |
+| `income_class` | tinyint(3) unsigned | yes |  |  | LGU income class 1-6 (1 = highest income), from each town's Wikipedia infobox; the year is not stated, so check DOF-BLGF before citing it as current. |
 | `barangay_count` | smallint(5) unsigned | yes |  |  | Number of barangays in the town. |
 | `zip_code` | char(4) | yes | UQ |  | Four-digit postal code; unique. |
 | `lat` | decimal(9,6) | yes |  |  | Latitude of the town centre (15.0-17.0). |
@@ -2110,7 +2110,7 @@ The entry point of the Province → District → Municipality hierarchy. The hea
 
 ![Patar Beach details page](screenshots/04-spot-patar-beach.png)
 
-`details.html?id=patar-beach`. The rating (4.5 from 4 reviews) is derived from `reviews` by `v_spot_cards`, not stored. The fee comes from `spot_fees` and the activities from `spot_activities`. "Nearby Destinations" lists distances computed by `sp_nearby_spots` / `fn_distance_km`. The weather card is static placeholder text.
+`details.html?id=patar-beach`. The rating (4.5 from 4 reviews) is derived from `reviews` by `v_spot_cards`, not stored. The fee comes from `spot_fees` and the activities from `spot_activities`. "Nearby Destinations" lists distances computed by `sp_nearby_spots` / `fn_distance_km`.
 
 ### 5. Explore
 
@@ -2261,7 +2261,7 @@ Nine `AFTER` triggers (INSERT, UPDATE and DELETE on `bookings`, `reviews` and `u
 | Threat | Protection | Where |
 |---|---|---|
 | SQL injection | Every query with user input is a PDO prepared statement; `PDO::ATTR_EMULATE_PREPARES => false` so the values travel separately from the SQL text to the server | `includes/db.php`, every endpoint |
-| Stolen passwords | `password_hash()` (bcrypt, `PASSWORD_DEFAULT`) on register and password change; `password_verify()` on login. Plaintext is never stored or logged. Changing the password requires the current one. | `api/auth/register.php`, `api/auth/login.php`, `api/profile/update.php` |
+| Stolen passwords | `password_hash()` (bcrypt, `PASSWORD_DEFAULT`) on register and password change; `password_verify()` on login. Both require at least 8 characters (one rule, tested in `test-api.ps1`). Plaintext is never stored or logged. Changing the password requires the current one. | `api/auth/register.php`, `api/auth/login.php`, `api/profile/update.php` |
 | Password guessing | Every attempt is recorded in `login_attempts`; 5 failures for one e-mail within 15 minutes → `429 rate_limited` until the window passes. Index `idx_login_attempts_email (email, attempted_at)` serves the check. | `api/auth/login.php` |
 | User enumeration | Login answers the same `invalid_credentials` for an unknown e-mail and a wrong password | `api/auth/login.php` |
 | Session fixation / theft | `session.use_strict_mode=1`; `session_regenerate_id(true)` after login and registration; cookie `HttpOnly` (no JavaScript access) and `SameSite=Lax` | `includes/session.php` |
@@ -2297,7 +2297,6 @@ An uncaught exception goes through the same mapping (`set_exception_handler`) af
 #### Known limits
 
 - The session cookie has `secure => false` because the local demo runs on plain HTTP. On HTTPS it must be `true`.
-- Registration requires a 6-character password, but a password change requires 8. Both are hashed the same way; the rule should be one value.
 - `data/spots.json` (the seed source) is readable over HTTP. It holds only public catalog text, no personal data.
 - `tara_report` / `tara_admin` placeholder passwords and passwordless `root` are local-demo settings (section 1).
 
@@ -2504,11 +2503,11 @@ All results come from real runs of the scripts in `scripts/`.
 | Suite | What it checks | Result |
 |---|---|---|
 | `build-db.ps1` (`verify.sql`, `behavior.sql`, `test-security.ps1`) | 38 structure and data checks (row counts, published totals, encoding), 13 behaviour checks (constraints, triggers, procedures, audit), 25 account privilege checks | **76 / 76 PASS** |
-| `test-api.ps1` | Every API endpoint as guest and as the demo user, with the database effects read back; 12 parallel bookings against one 30-seat slot | **122 / 122 PASS** |
+| `test-api.ps1` | Every API endpoint as guest and as the demo user, with the database effects read back; 12 parallel bookings against one 30-seat slot | **124 / 124 PASS** |
 | `run-queries.ps1` | The 96-query pack against its stated expectations | **96 / 96 PASS**, output byte-identical on re-run |
 | `restore-db.ps1` | Restore into a copy: 29 tables' row counts and checksums plus `verify.sql` and `behavior.sql` | **81 / 81 PASS** |
 | Disaster recovery | Drop the live database, restore it, re-check privileges | **106 / 106 PASS** |
-| Fresh clone | Clone into a new folder, follow section 12 literally | build 76/76, API 122/122, queries 96/96 |
+| Fresh clone | Clone into a new folder, follow section 12 literally (2026-12-12, before the 2 password checks were added) | build 76/76, API 122/122, queries 96/96 |
 | Browser walkthrough | Home → Towns → District → Town → Spot → review → save → book → cancel, desktop and 375 px mobile | no console errors |
 
 ## 12. Installation
@@ -2554,7 +2553,7 @@ No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
 ### 3. Optional checks
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\test-api.ps1 -Force      # every endpoint, 122 checks; rebuilds the DB before and after
+powershell -ExecutionPolicy Bypass -File scripts\test-api.ps1 -Force      # every endpoint, 124 checks; rebuilds the DB before and after
 powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force   # the 96-query pack; regenerates docs/DBA/03-QUERY-PACK.md
 powershell -ExecutionPolicy Bypass -File scripts\test-security.ps1        # 25 account privilege checks
 powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1            # backup into backups\
@@ -2603,8 +2602,7 @@ All scripts read the port from `config/database.php`.
 - **Content.** The catalog keeps the original app's 14 spots, 5 delicacies and 5 festivals, so several towns have no content yet (query Q20 lists them). 110 sourced candidates are ready in `docs/DBA/data/content_candidates.csv`. Adding them is data entry in phpMyAdmin, with no schema change.
 - **Point-in-time recovery.** Backups are full logical dumps. Recovering to a moment between backups would need MariaDB's binary log, which XAMPP leaves off.
 - **Deployment settings.** The local demo runs on HTTP with placeholder passwords for `tara_report` and `tara_admin` and a passwordless XAMPP `root`. A real deployment needs HTTPS (secure session cookie) and real passwords (section 9).
-- **Password policy.** Registration accepts 6 characters while a password change requires 8; this should be a single rule.
-- **Weather card.** The spot page still shows the web-development phase's fixed weather text (28°C, partly cloudy). It is not data. A real feed, or removing the card, is left for later.
+- **Income class.** The income classes come from each town's Wikipedia infobox, which gives no year. They should be checked against DOF-BLGF before being cited as current.
 - **Portability.** The SQL targets MariaDB 10.4 and avoids features MySQL 8 lacks. Two differences remain: `SET DEFAULT ROLE … FOR` (MySQL: `TO`) and the CHECK error number (MySQL: 3819), which the API already maps.
 
 The live presentation follows [06-DEMO-SCRIPT.md](06-DEMO-SCRIPT.md).

@@ -662,7 +662,6 @@ document.addEventListener('DOMContentLoaded', function () {
             ws.textContent = spot.website;
             ws.href = 'https://' + spot.website;
         }
-        document.getElementById('weather-location').textContent = spot.location;
 
         // Rating (computed by the database view; 0 reviews → "No reviews yet")
         setRatingSummary(spot.rating, spot.reviews);

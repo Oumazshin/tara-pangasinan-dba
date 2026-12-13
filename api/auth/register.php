@@ -34,9 +34,9 @@ if (!valid_email($email)) {
     json_error('Please provide a valid email address.', 'invalid_email', 422);
 }
 
-// Enforce minimum password length
-if (strlen($password) < 6) {
-    json_error('Password must be at least 6 characters.', 'weak_password', 422);
+// Enforce minimum password length (same rule as a password change in profile/update.php)
+if (strlen($password) < 8) {
+    json_error('Password must be at least 8 characters.', 'weak_password', 422);
 }
 
 // Split full name into first / last (split on first space)

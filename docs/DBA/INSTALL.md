@@ -41,7 +41,7 @@ No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
 ## 3. Optional checks
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\test-api.ps1 -Force      # every endpoint, 122 checks; rebuilds the DB before and after
+powershell -ExecutionPolicy Bypass -File scripts\test-api.ps1 -Force      # every endpoint, 124 checks; rebuilds the DB before and after
 powershell -ExecutionPolicy Bypass -File scripts\run-queries.ps1 -Force   # the 96-query pack; regenerates docs/DBA/03-QUERY-PACK.md
 powershell -ExecutionPolicy Bypass -File scripts\test-security.ps1        # 25 account privilege checks
 powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1            # backup into backups\

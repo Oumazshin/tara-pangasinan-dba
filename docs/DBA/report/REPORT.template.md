@@ -227,11 +227,11 @@ All results come from real runs of the scripts in `scripts/`.
 | Suite | What it checks | Result |
 |---|---|---|
 | `build-db.ps1` (`verify.sql`, `behavior.sql`, `test-security.ps1`) | 38 structure and data checks (row counts, published totals, encoding), 13 behaviour checks (constraints, triggers, procedures, audit), 25 account privilege checks | **76 / 76 PASS** |
-| `test-api.ps1` | Every API endpoint as guest and as the demo user, with the database effects read back; 12 parallel bookings against one 30-seat slot | **122 / 122 PASS** |
+| `test-api.ps1` | Every API endpoint as guest and as the demo user, with the database effects read back; 12 parallel bookings against one 30-seat slot | **124 / 124 PASS** |
 | `run-queries.ps1` | The 96-query pack against its stated expectations | **96 / 96 PASS**, output byte-identical on re-run |
 | `restore-db.ps1` | Restore into a copy: 29 tables' row counts and checksums plus `verify.sql` and `behavior.sql` | **81 / 81 PASS** |
 | Disaster recovery | Drop the live database, restore it, re-check privileges | **106 / 106 PASS** |
-| Fresh clone | Clone into a new folder, follow section 12 literally | build 76/76, API 122/122, queries 96/96 |
+| Fresh clone | Clone into a new folder, follow section 12 literally (2026-12-12, before the 2 password checks were added) | build 76/76, API 122/122, queries 96/96 |
 | Browser walkthrough | Home → Towns → District → Town → Spot → review → save → book → cancel, desktop and 375 px mobile | no console errors |
 
 ## 12. Installation
@@ -243,8 +243,7 @@ All results come from real runs of the scripts in `scripts/`.
 - **Content.** The catalog keeps the original app's 14 spots, 5 delicacies and 5 festivals, so several towns have no content yet (query Q20 lists them). 110 sourced candidates are ready in `docs/DBA/data/content_candidates.csv`. Adding them is data entry in phpMyAdmin, with no schema change.
 - **Point-in-time recovery.** Backups are full logical dumps. Recovering to a moment between backups would need MariaDB's binary log, which XAMPP leaves off.
 - **Deployment settings.** The local demo runs on HTTP with placeholder passwords for `tara_report` and `tara_admin` and a passwordless XAMPP `root`. A real deployment needs HTTPS (secure session cookie) and real passwords (section 9).
-- **Password policy.** Registration accepts 6 characters while a password change requires 8; this should be a single rule.
-- **Weather card.** The spot page still shows the web-development phase's fixed weather text (28°C, partly cloudy). It is not data. A real feed, or removing the card, is left for later.
+- **Income class.** The income classes come from each town's Wikipedia infobox, which gives no year. They should be checked against DOF-BLGF before being cited as current.
 - **Portability.** The SQL targets MariaDB 10.4 and avoids features MySQL 8 lacks. Two differences remain: `SET DEFAULT ROLE … FOR` (MySQL: `TO`) and the CHECK error number (MySQL: 3819), which the API already maps.
 
 The live presentation follows [06-DEMO-SCRIPT.md](06-DEMO-SCRIPT.md).

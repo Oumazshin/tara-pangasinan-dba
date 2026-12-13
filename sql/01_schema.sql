@@ -88,7 +88,7 @@ CREATE TABLE municipalities (
     tagline         VARCHAR(150) NULL COMMENT 'One-line summary shown on town cards.',
     description     TEXT NULL COMMENT 'Longer description for the town page.',
     land_area_km2   DECIMAL(8,2) NULL COMMENT 'Land area in square kilometres; must be positive.',
-    income_class    TINYINT UNSIGNED NULL COMMENT 'LGU income class 1-6 (1 = highest income).',
+    income_class    TINYINT UNSIGNED NULL COMMENT 'LGU income class 1-6 (1 = highest income), from each town''s Wikipedia infobox; the year is not stated, so check DOF-BLGF before citing it as current.',
     barangay_count  SMALLINT UNSIGNED NULL COMMENT 'Number of barangays in the town.',
     zip_code        CHAR(4) NULL COMMENT 'Four-digit postal code; unique.',
     lat             DECIMAL(9,6) NULL COMMENT 'Latitude of the town centre (15.0-17.0).',

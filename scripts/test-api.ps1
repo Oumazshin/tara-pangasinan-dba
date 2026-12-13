@@ -344,6 +344,8 @@ try {
     Check 'auth/logout: session ended' ($r.Body.data.logged_in -eq $false)
 
     # ═══ Registration and login throttling ═══════════════════════════════
+    Expect 'auth/register 7-character password' 422 (Invoke-Api POST 'auth/register.php' @{ name = 'Api Tester'; email = 'api.short@example.com'; password = 'short77' }) | Out-Null
+    Check 'auth/register short password: no user created' ((Get-Db "SELECT COUNT(*) FROM users WHERE email = 'api.short@example.com'") -eq '0')
     $r = Expect 'auth/register' 200 (Invoke-Api POST 'auth/register.php' @{ name = 'Api Tester'; email = 'api.tester@example.com'; password = 'testpass123' })
     $newId = [int]$r.Body.data.user.id
     Check 'auth/register: hashed password, logged in' (

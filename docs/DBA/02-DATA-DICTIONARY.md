@@ -98,7 +98,7 @@ Towns and cities (48 LGUs). Each belongs to one district; the province is reache
 | `tagline` | varchar(150) | yes |  |  | One-line summary shown on town cards. |
 | `description` | text | yes |  |  | Longer description for the town page. |
 | `land_area_km2` | decimal(8,2) | yes |  |  | Land area in square kilometres; must be positive. |
-| `income_class` | tinyint(3) unsigned | yes |  |  | LGU income class 1-6 (1 = highest income). |
+| `income_class` | tinyint(3) unsigned | yes |  |  | LGU income class 1-6 (1 = highest income), from each town's Wikipedia infobox; the year is not stated, so check DOF-BLGF before citing it as current. |
 | `barangay_count` | smallint(5) unsigned | yes |  |  | Number of barangays in the town. |
 | `zip_code` | char(4) | yes | UQ |  | Four-digit postal code; unique. |
 | `lat` | decimal(9,6) | yes |  |  | Latitude of the town centre (15.0-17.0). |

@@ -21,7 +21,7 @@
 | Schema + seeds | 29 tables, seeds 02–05 build cleanly (the old handoff's "23 checks" was a miscount; there were 30). |
 | Views / routines / triggers | 8 views, 1 function + 3 procedures, 12 triggers (`06`–`08`). Build + tests: **51/51 PASS** (38 read-only in `verify.sql`, 13 in `behavior.sql`). |
 | Security | `09_security.sql`: 3 roles/accounts. App connects as `tara_app` (no root). 25 allow/deny checks PASS. Total build checks: **76/76 PASS**. |
-| API | All 22 v1 endpoints run on v2 (slug contract and response keys kept) + 6 new (`locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`). `scripts/test-api.ps1`: **122/122 PASS** (incl. 12 parallel bookings against one 30-place slot). |
+| API | All 22 v1 endpoints run on v2 (slug contract and response keys kept) + 6 new (`locations/*`, `delicacies/list`, `festivals/list`, `spots/nearby`). `scripts/test-api.ps1`: **124/124 PASS** (incl. 12 parallel bookings against one 30-place slot). |
 | Live app | Province → District → Town → Spot navigation: `municipalities.html`, `municipality.html?slug=`, navbar **Towns**, home "Explore by District", Explore district/town filters, 4-level breadcrumb on details. Plan price preview = server rule. Walked through in the browser, desktop + 375 px. |
 | Query pack | 96 queries in `sql/queries/01`–`09` (handoff §6 complete). `scripts/run-queries.ps1`: **96/96 checks PASS**, two consecutive runs byte-identical; output in [03-QUERY-PACK.md](03-QUERY-PACK.md). |
 | Backup / restore | `scripts/backup-db.ps1` (dump + row-count/checksum manifest) and `scripts/restore-db.ps1` (default target `tara_pangasinan_restore`). Restore into a copy: **81/81 PASS**; live database dropped and restored: **106/106 PASS** incl. account privileges. |
@@ -155,6 +155,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-13 | Demo-script facts against the server | 4025 and 1451 messages as quoted; Bolinao has 5 spots + 5 tours, no delicacies/festivals (script corrected) |
 | 2026-12-13 | UI screenshots (headless Edge over DevTools, demo login through the real form) | 9 pages, 0 console errors; only `tara_session` in `localStorage` |
 | 2026-12-13 | `build-report.php` | `FINAL-REPORT.md` 2,610 lines, sections 1–13, 32 selected queries, 32 relative links all resolve |
+| 2026-12-13 | Follow-up fixes: placeholder weather card removed from `details.html`; registration minimum raised from 6 to 8 characters (same as a password change); income-class source caveat in the schema comment | build **76/76**; `test-api.ps1 -Force` **124/124** (new: 7-character password → 422, no user created); `run-queries.ps1 -Force` **96/96**, document unchanged; screenshots retaken, 0 console errors |
 | 2026-12-12 | `run-queries.ps1 -Force` twice in a row | **96/96 PASS** both times; documents identical (0 differing lines); DB left in seeded state (audit_log 0, 15 bookings, 40 reviews); no mojibake, password hash or local path in the doc |
 
 ## 7. Next action

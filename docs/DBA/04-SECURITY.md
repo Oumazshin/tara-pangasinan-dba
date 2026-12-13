@@ -117,7 +117,7 @@ Nine `AFTER` triggers (INSERT, UPDATE and DELETE on `bookings`, `reviews` and `u
 | Threat | Protection | Where |
 |---|---|---|
 | SQL injection | Every query with user input is a PDO prepared statement; `PDO::ATTR_EMULATE_PREPARES => false` so the values travel separately from the SQL text to the server | `includes/db.php`, every endpoint |
-| Stolen passwords | `password_hash()` (bcrypt, `PASSWORD_DEFAULT`) on register and password change; `password_verify()` on login. Plaintext is never stored or logged. Changing the password requires the current one. | `api/auth/register.php`, `api/auth/login.php`, `api/profile/update.php` |
+| Stolen passwords | `password_hash()` (bcrypt, `PASSWORD_DEFAULT`) on register and password change; `password_verify()` on login. Both require at least 8 characters (one rule, tested in `test-api.ps1`). Plaintext is never stored or logged. Changing the password requires the current one. | `api/auth/register.php`, `api/auth/login.php`, `api/profile/update.php` |
 | Password guessing | Every attempt is recorded in `login_attempts`; 5 failures for one e-mail within 15 minutes → `429 rate_limited` until the window passes. Index `idx_login_attempts_email (email, attempted_at)` serves the check. | `api/auth/login.php` |
 | User enumeration | Login answers the same `invalid_credentials` for an unknown e-mail and a wrong password | `api/auth/login.php` |
 | Session fixation / theft | `session.use_strict_mode=1`; `session_regenerate_id(true)` after login and registration; cookie `HttpOnly` (no JavaScript access) and `SameSite=Lax` | `includes/session.php` |
@@ -153,7 +153,6 @@ An uncaught exception goes through the same mapping (`set_exception_handler`) af
 ### Known limits
 
 - The session cookie has `secure => false` because the local demo runs on plain HTTP. On HTTPS it must be `true`.
-- Registration requires a 6-character password, but a password change requires 8. Both are hashed the same way; the rule should be one value.
 - `data/spots.json` (the seed source) is readable over HTTP. It holds only public catalog text, no personal data.
 - `tara_report` / `tara_admin` placeholder passwords and passwordless `root` are local-demo settings (section 1).
 

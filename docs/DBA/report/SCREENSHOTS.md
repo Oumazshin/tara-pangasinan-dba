@@ -1,6 +1,6 @@
 # User Interface Screenshots
 
-> Captured on 2026-12-13 from the running app (`http://localhost/tara-pangasinan/`) on the freshly built database, in headless Microsoft Edge at 1366 px wide (one view at 390 px for mobile). Every page loaded with no console errors. The logged-in pages use the seeded demo account. Places, towns, figures, ratings, prices and bookings come from the database through the API. Fixed page text, such as the home banner, is static, and so is the weather card on the spot page, a placeholder from the web-development phase.
+> Captured on 2026-12-13 from the running app (`http://localhost/tara-pangasinan/`) on the freshly built database, in headless Microsoft Edge at 1366 px wide (one view at 390 px for mobile). Every page loaded with no console errors. The logged-in pages use the seeded demo account. Places, towns, figures, ratings, prices and bookings come from the database through the API. Fixed page text, such as the home banner, is static.
 
 ## 1. Home
 
@@ -24,7 +24,7 @@ The entry point of the Province → District → Municipality hierarchy. The hea
 
 ![Patar Beach details page](../screenshots/04-spot-patar-beach.png)
 
-`details.html?id=patar-beach`. The rating (4.5 from 4 reviews) is derived from `reviews` by `v_spot_cards`, not stored. The fee comes from `spot_fees` and the activities from `spot_activities`. "Nearby Destinations" lists distances computed by `sp_nearby_spots` / `fn_distance_km`. The weather card is static placeholder text.
+`details.html?id=patar-beach`. The rating (4.5 from 4 reviews) is derived from `reviews` by `v_spot_cards`, not stored. The fee comes from `spot_fees` and the activities from `spot_activities`. "Nearby Destinations" lists distances computed by `sp_nearby_spots` / `fn_distance_km`.
 
 ## 5. Explore
 
