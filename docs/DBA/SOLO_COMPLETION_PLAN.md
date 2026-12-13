@@ -161,7 +161,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 
 ## 7. Next action
 
-1. Type the instructor's name on the title page of `docs/DBA/submission/Tara-Pangasinan-DBA-Final-Report.docx`, then re-save the PDF from Word.
+1. Submit `docs/DBA/submission/Tara-Pangasinan-DBA-Final-Report.pdf` (or the .docx) in the format the instructor asks for. The title page has no instructor line (removed 2026-12-13 at James's request).
 2. Shouma reviews and merges https://github.com/shousrn/tara-pangasinan-dba/pull/1; Pauline (Documentation Lead) reads the report.
 3. After the merge: delete the local branch `backup/before-reauthor-20261213` and `C:\xampp\mysql\data_backup_20261213_aria`.
 4. Later (after the thesis defense): presentation slides from `06-DEMO-SCRIPT.md` and one rehearsal of the live demo.

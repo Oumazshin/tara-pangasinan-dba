@@ -17,8 +17,6 @@ Polytechnic University of the Philippines
 | Guarin, Pauline | Documentation Lead |
 | Soriano, Shouma King | Backend Lead & UI/UX Designer |
 
-Instructor: ______________________
-
 December 2026
 
 </div>
