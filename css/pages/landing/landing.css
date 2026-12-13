@@ -187,6 +187,13 @@
     color: var(--surface);
     line-height: 1;
 }
+.ls-val .ls-star {
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 2px;
+    vertical-align: 0;
+    color: var(--star);
+}
 
 .ls-lbl {
     font-family: var(--font-body);

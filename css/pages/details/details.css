@@ -775,6 +775,10 @@
     color: var(--star);
 }
 
+.rating-picker [role="radio"] .ui-icon {
+    display: block; /* no inline gap under the star */
+}
+
 .rating-picker-sm {
     margin-bottom: 8px;
     padding: 0;

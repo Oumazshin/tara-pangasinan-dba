@@ -266,6 +266,16 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
+/* UI icons drawn by uiIcon() in js/main.js (never emoji): sized to the text */
+.ui-icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.14em;
+    flex-shrink: 0;
+    pointer-events: none; /* clicks reach the button or star around it */
+}
+
     box-shadow: var(--shadow-sm);
     font-family: var(--font-body);
     font-size: 0.875rem;

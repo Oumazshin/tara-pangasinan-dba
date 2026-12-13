@@ -183,7 +183,10 @@
                 const stars = spots.reduce((n, s) => n + (s.rating || 0) * s.reviews, 0);
                 document.querySelectorAll('[data-stat="spots"]').forEach(el => { el.textContent = spots.length; });
                 document.querySelector('[data-stat="categories"]').textContent = new Set(spots.map(s => s.category)).size;
-                if (reviews) document.querySelector('[data-stat="rating"]').textContent = `${(stars / reviews).toFixed(1)}★`;
+                if (reviews) {
+                    // star drawn as SVG (index.html does not load main.js)
+                    document.querySelector('[data-stat="rating"]').innerHTML = `${(stars / reviews).toFixed(1)}<svg class="ui-icon ls-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" d="M12 2.8l2.85 5.8 6.4.93-4.63 4.5 1.09 6.37L12 17.4l-5.71 3l1.09-6.37-4.63-4.5 6.4-.93z"/></svg>`;
+                }
             } catch (e) {
                 console.warn('Landing stats unavailable:', e.message);
             }

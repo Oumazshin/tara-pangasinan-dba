@@ -495,7 +495,7 @@
                     </p>
                     <div class="tour-card-meta">
                         <p class="tour-card-price">₱${t.price.toLocaleString()} <span>/person</span></p>
-                        <span class="tour-card-rating">⭐ ${t.rating} (${t.reviews_count})</span>
+                        <span class="tour-card-rating">${TaraUI.icon('star')} ${t.rating} (${t.reviews_count})</span>
                     </div>
                 </div>
             </div>
@@ -514,10 +514,18 @@
         renderTourCards();
     }
 
+    // Sunrise (before 7 AM), morning, afternoon: drawn icons instead of the
+    // emoji stored in time_slots.icon
+    function slotIcon(value) {
+        const m = /^(\d+):\d+\s*(AM|PM)/i.exec(value || '');
+        const h = m ? (parseInt(m[1], 10) % 12) + (m[2].toUpperCase() === 'PM' ? 12 : 0) : 12;
+        return TaraUI.icon(h < 7 ? 'sunrise' : h < 12 ? 'sun' : 'sun-cloud');
+    }
+
     function renderTimeSlots() {
         document.getElementById('time-slots').innerHTML = TIME_SLOTS.map(ts => `
             <div class="time-slot ${state.time === ts.value ? 'selected' : ''}" onclick="selectTime('${ts.value}')" id="ts-${ts.value.replace(':','').replace(' ','')}">
-                <div class="time-slot-icon">${ts.icon}</div>
+                <div class="time-slot-icon">${slotIcon(ts.value)}</div>
                 <div class="time-slot-info">
                     <div class="time-slot-time">${ts.value}</div>
                     <div class="time-slot-label">${ts.label}</div>
@@ -644,17 +652,15 @@
                 state.promoDiscount  = { type: data.discount_type, value: data.discount_value };
                 document.getElementById('promo-input-sidebar').value = data.code;
                 document.getElementById('promo-input-step3').value   = data.code;
-                msgEl.textContent    = '✓ Code applied: ' + data.label;
+                msgEl.innerHTML = TaraUI.icon('check') + ' ' + escapeHTML('Code applied: ' + data.label);
                 msgEl.className = 'promo-msg success';
-                msgEl.style.color    = 'var(--brand-green)';
                 updateSummary();
             })
             .catch(function (err) {
                 state.promoCode = '';
                 state.promoDiscount = 0;
-                msgEl.textContent = '✗ ' + err.message;
+                msgEl.innerHTML = TaraUI.icon('x') + ' ' + escapeHTML(err.message);
                 msgEl.className = 'promo-msg error';
-                msgEl.style.color = '#dc2626';
                 updateSummary();
             });
     }

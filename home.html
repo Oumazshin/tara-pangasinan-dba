@@ -439,7 +439,7 @@
                 const btn = document.getElementById('home-save-btn');
                 if(!btn) return;
                 const saved = getSavedIds().includes('hundred-islands');
-                btn.textContent = saved ? 'Saved ✓' : 'Add to List';
+                btn.innerHTML = saved ? TaraUI.icon('check') + ' Saved' : 'Add to List';
                 if(saved) {
                     btn.style.borderColor = '#1D9E75';
                     btn.style.color = '#1D9E75';

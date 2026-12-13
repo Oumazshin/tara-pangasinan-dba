@@ -134,11 +134,11 @@
                         <!-- Review form (visible only when logged in) -->
                         <div id="review-form-card" class="review-card review-form-card" style="display:none;">
                             <h3>Share Your Experience</h3>
-                            <form id="review-form">
+                            <form id="review-form" class="review-form">
                                 <div class="form-group">
                                     <span class="form-label" id="rating-picker-label">Your Rating</span>
                                     <div id="rating-picker" class="rating-picker" role="radiogroup" aria-labelledby="rating-picker-label">
-                                        <span data-val="1" role="radio" tabindex="-1" aria-checked="false" aria-label="1 star">★</span><span data-val="2" role="radio" tabindex="-1" aria-checked="false" aria-label="2 stars">★</span><span data-val="3" role="radio" tabindex="-1" aria-checked="false" aria-label="3 stars">★</span><span data-val="4" role="radio" tabindex="-1" aria-checked="false" aria-label="4 stars">★</span><span data-val="5" role="radio" tabindex="0" aria-checked="true" aria-label="5 stars">★</span>
+                                        <span data-val="1" role="radio" tabindex="-1" aria-checked="false" aria-label="1 star"></span><span data-val="2" role="radio" tabindex="-1" aria-checked="false" aria-label="2 stars"></span><span data-val="3" role="radio" tabindex="-1" aria-checked="false" aria-label="3 stars"></span><span data-val="4" role="radio" tabindex="-1" aria-checked="false" aria-label="4 stars"></span><span data-val="5" role="radio" tabindex="0" aria-checked="true" aria-label="5 stars"></span>
                                     </div>
                                     <input type="hidden" id="review-rating" value="5">
                                 </div>
@@ -325,7 +325,7 @@
                 const icon = document.getElementById('save-icon');
                 const label = document.getElementById('save-label');
                 if (saved) {
-                    label.textContent = 'Saved ✓';
+                    label.textContent = 'Saved';
                     btn.style.borderColor = '#1D9E75';
                     btn.style.color = '#1D9E75';
                     btn.style.background = 'rgba(29,158,117,0.07)';

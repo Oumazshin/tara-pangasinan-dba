@@ -117,10 +117,30 @@ function toggleCardSave(e, id) {
     });
 }
 
+// UI icons (docs/DESIGN.md: icons are drawn as SVG, never emoji). 24×24,
+// stroked in currentColor so they take the text colour; decorative only
+// (aria-hidden), the text next to them carries the meaning.
+var UI_ICON_PATHS = {
+    star:      '<path fill="currentColor" stroke="currentColor" stroke-width="1" d="M12 2.8l2.85 5.8 6.4.93-4.63 4.5 1.09 6.37L12 17.4l-5.71 3l1.09-6.37-4.63-4.5 6.4-.93z"/>',
+    pin:       '<path d="M12 21.2s-6.8-5.9-6.8-11.1a6.8 6.8 0 0 1 13.6 0c0 5.2-6.8 11.1-6.8 11.1z"/><circle cx="12" cy="10" r="2.5"/>',
+    check:     '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    x:         '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    sunrise:   '<path d="M2.5 18.5h19M6 21.5h12"/><path d="M7 18.5a5 5 0 0 1 10 0"/><path d="M12 2.5v6M9.3 5.2 12 2.5l2.7 2.7"/><path d="M3.8 12.3l1.6 1.3M20.2 12.3l-1.6 1.3"/>',
+    sun:       '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+    'sun-cloud': '<circle cx="9" cy="8.5" r="3.2"/><path d="M9 2.3v1.4M2.8 8.5h1.4M4.6 4.1l1 1M13.4 4.1l-1 1"/><path d="M8.6 20.5h9.2a3.6 3.6 0 0 0 .3-7.2 5.2 5.2 0 0 0-9.9 1.3 3 3 0 0 0 .4 5.9z"/>'
+};
+function uiIcon(name, extraClass) {
+    var paths = UI_ICON_PATHS[name];
+    if (!paths) return '';
+    return '<svg class="ui-icon' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
+        ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + paths + '</svg>';
+}
+
 // Star rating picker (review form and review edit form): click, or arrow
 // keys on the focused star. Writes the value to the hidden input.
 function wireRatingPicker(picker, hidden) {
     var stars = Array.prototype.slice.call(picker.querySelectorAll('[data-val]'));
+    stars.forEach(function (star) { if (!star.querySelector('svg')) star.innerHTML = uiIcon('star'); });
     function paint(val) {
         stars.forEach(function (star, i) {
             var on = i < val, current = i === val - 1;
@@ -140,13 +160,14 @@ function wireRatingPicker(picker, hidden) {
     picker.setAttribute('role', 'radiogroup');
     paint(parseInt(hidden.value, 10) || 5);
     picker.addEventListener('click', function (e) {
-        if (e.target.dataset.val) set(parseInt(e.target.dataset.val, 10), false);
+        var star = e.target.closest('[data-val]');
+        if (star) set(parseInt(star.dataset.val, 10), false);
     });
     picker.addEventListener('keydown', function (e) {
         var val = parseInt(hidden.value, 10) || 5;
         if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); set(val + 1, true); }
         else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); set(val - 1, true); }
-        else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (e.target.dataset.val) set(parseInt(e.target.dataset.val, 10), true); }
+        else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); var star = e.target.closest('[data-val]'); if (star) set(parseInt(star.dataset.val, 10), true); }
     });
 }
 
@@ -331,7 +352,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Shared with js/towns.js (Towns pages render the same spot cards).
-    window.TaraUI = { cardHTML: cardHTML, starsHTML: starsHTML, ratingHTML: ratingHTML, CAT_COLORS: CAT_COLORS, categoryColor: categoryColor };
+    window.TaraUI = { cardHTML: cardHTML, starsHTML: starsHTML, ratingHTML: ratingHTML, CAT_COLORS: CAT_COLORS, categoryColor: categoryColor, icon: uiIcon };
 
     // ─── DATA FETCH ───────────────────────────────────────────────────
     var spotsData = [];
@@ -741,7 +762,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .bindPopup('<strong>' + spot.title + '</strong><br>' + spot.location + ', Pangasinan<br>' +
                     '<a href="details.html?id=' + spot.id + '" class="popup-link">View Details →</a>')
                 .openPopup();
-            document.getElementById('map-caption').textContent = '📍 ' + spot.location + ', Pangasinan, Philippines';
+            document.getElementById('map-caption').innerHTML = uiIcon('pin') + ' ' + escapeHTML(spot.location + ', Pangasinan, Philippines');
             var dirBtn = document.getElementById('directions-btn');
             if (dirBtn) dirBtn.href = 'https://www.google.com/maps?q=' + spot.lat + ',' + spot.lng;
         }
@@ -908,7 +929,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 Api.post('reviews/create.php', payload)
                     .then(function (data) {
-                        msgEl.textContent = '✓ Review posted!';
+                        msgEl.innerHTML = uiIcon('check') + ' Review posted!';
                         msgEl.className = 'review-form-msg is-success';
                         document.getElementById('review-body').value = '';
                         clearReviewPhoto('review-photo', 'review-photo-preview');
@@ -958,7 +979,7 @@ document.addEventListener('DOMContentLoaded', function () {
             var editorHTML =
                 '<div class="review-edit-form">' +
                 '<div class="rating-picker rating-picker-sm" id="edit-rating-picker-' + reviewId + '" aria-label="Your rating">' +
-                [1, 2, 3, 4, 5].map(function (n) { return '<span data-val="' + n + '">★</span>'; }).join('') +
+                [1, 2, 3, 4, 5].map(function (n) { return '<span data-val="' + n + '">' + uiIcon('star') + '</span>'; }).join('') +
                 '</div>' +
                 '<input type="hidden" id="edit-rating-' + reviewId + '" value="' + currentRating + '">' +
                 '<label for="edit-body-' + reviewId + '" class="sr-only">Your review</label>' +
