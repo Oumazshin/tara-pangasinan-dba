@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-12 · **Current phase:** 8 (documentation)
+**Last updated:** 2026-12-13 · **Current phase:** all 8 phases done; push pending
 
 ---
 
@@ -35,6 +35,7 @@
 - `C:\xampp\phpMyAdmin\config.inc.php`: `port = '3307'` (backup `.bak`).
 - `C:\xampp\apache\conf\extra\httpd-tara.conf` + `Include` line at the end of `httpd.conf` (backup `httpd.conf.bak`).
 - `config/database.php` (git-ignored): `tara_app`, a random local password, `port => 3307`. `build-db.ps1` applies that password to the account after `09_security.sql`.
+- `C:\xampp\mysql\data_backup_20261213_aria\`: copy of the MariaDB data folder taken before the 2026-12-13 Aria repair (incident in [05-BACKUP-RECOVERY.md](05-BACKUP-RECOVERY.md)). Safe to delete once you're satisfied.
 - `tara_report` / `tara_admin` keep the placeholder passwords from `09_security.sql` (local, `@localhost` only). Root keeps XAMPP's empty password (changing it breaks phpMyAdmin's default config — handoff §4.9).
 
 Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` (reads the port from `config/database.php`).
@@ -50,7 +51,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 5 | Frontend: Towns pages, navbar, breadcrumbs, filters | ✅ Done | Home → Towns → Town → Spot → review/save/book/cancel in browser, desktop + mobile, no console errors |
 | 6 | Query pack `04`–`09` + finish `01`–`03`, real output in `03-QUERY-PACK.md` | ✅ Done | Fresh build + pack run twice → identical output |
 | 7 | Testing, performance, backup/restore scripts, fresh-clone test | ✅ Done | Restore into `tara_pangasinan_restore` passes verify |
-| 8 | Docs: ERD, data dictionary, security, backup, install, demo script, final report + screenshots | ⏳ Next | All criteria-doc sections present and accurate |
+| 8 | Docs: ERD, data dictionary, security, backup, install, demo script, final report + screenshots | ✅ Done | All criteria-doc sections present; every figure from a real run |
 
 ## 4. Known issues / backlog
 
@@ -146,8 +147,16 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | Backlog 11 browser walkthrough | Guest with stale `tara_saved`: key deleted on load, no filled hearts; heart / details Save → "Sign in to save spots" toast → login page, nothing stored; `saved.html` → sign-in prompt. Demo user: hearts = DB (`patar-beach`); save Bolinao Falls → DB row; details shows "Saved ✓" after reload, unsave → row gone; `saved.html` remove → row gone; home "Saved ✓" for Hundred Islands; logout → `localStorage` empty; no console errors. `test-api.ps1` 122/122 afterwards |
 | 2026-12-12 | Backlog 14 browser check | Stale `tara_user` planted → deleted on the next `main.js` page (login/register don't load `main.js`; login redirects to home); demo login, profile (data from the API), registration of a test account → `localStorage` = `tara_session` only; logout → empty. `test-api.ps1` 122/122 afterwards, DB reseeded |
 | 2026-12-12 | Slow logins during that check (1–13 s) | Not the change: the server's writes were briefly slow (a rolled-back INSERT took 0.6–1.6 s while reads took 50 ms; no lock holder, no stuck transaction, disk idle a minute later, then 80 ms). Login only looked broken because the test waited 3 s; both logins had succeeded (`login_attempts`, `last_login_at`). Likely a short I/O stall on the dev machine after repeated rebuilds; noted, not reproducible |
+| 2026-12-13 | XAMPP MariaDB start | Aborted: Aria redo failed after an unclean shutdown. Data folder copied, `aria_log.*` moved aside, `mysqlcheck --repair mysql` (5 system tables; `tara_*` accounts lost), rebuild recreated them: **76/76 PASS** |
+| 2026-12-13 | Column/table `COMMENT`s added to `01_schema.sql` (215 columns, 29 tables) | build **76/76**; `run-queries.ps1 -Force` **96/96**, `03-QUERY-PACK.md` byte-identical; `test-api.ps1 -Force` **122/122** |
+| 2026-12-13 | `gen-data-dictionary.php` | 29 tables, 215 columns, 32 FKs, 39 CHECKs, 8 views, 4 routines, 12 triggers; no missing comment; ERD overview + 5 area diagrams rendered to PNG (headless Edge + Mermaid 10) |
+| 2026-12-13 | `test-security.ps1` standalone | 25/25 PASS, exit 0 (now exits 1 on any FAIL: wrong `tara_report` password → 8 FAIL, exit 1) |
+| 2026-12-13 | `backup-db.ps1 -Label phase8` + `restore-db.ps1 -Force` | 152 KB dump; restore **81/81 PASS**; copy dropped afterwards |
+| 2026-12-13 | Demo-script facts against the server | 4025 and 1451 messages as quoted; Bolinao has 5 spots + 5 tours, no delicacies/festivals (script corrected) |
+| 2026-12-13 | UI screenshots (headless Edge over DevTools, demo login through the real form) | 9 pages, 0 console errors; only `tara_session` in `localStorage` |
+| 2026-12-13 | `build-report.php` | `FINAL-REPORT.md` 2,610 lines, sections 1–13, 32 selected queries, 32 relative links all resolve |
 | 2026-12-12 | `run-queries.ps1 -Force` twice in a row | **96/96 PASS** both times; documents identical (0 differing lines); DB left in seeded state (audit_log 0, 15 bookings, 40 reviews); no mojibake, password hash or local path in the doc |
 
 ## 7. Next action
 
-Phase 8 (docs): `02-DATA-DICTIONARY.md` generated from `information_schema`; ERD (Mermaid `erDiagram` + PNG export); `04-SECURITY.md`; `05-BACKUP-RECOVERY.md` (from the Phase 7 results above, incl. the DEFINER caveat and the lock experiment); `INSTALL.md` (README steps + machine notes from §2); `06-DEMO-SCRIPT.md`; UI screenshots; `FINAL-REPORT.md` with title page, background, ERD, normalization, data dictionary, queries + results, screenshots, security, backup/recovery, installation. No open decisions.
+Push the branch: needs collaborator access to `shousrn/tara-pangasinan-dba` from Shouma, or a fork + pull request. Optional: a .docx export of `FINAL-REPORT.md` and filling in the instructor's name on the title page. Optional content expansion from `content_candidates.csv` stays deferred.

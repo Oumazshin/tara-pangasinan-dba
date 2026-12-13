@@ -27,13 +27,15 @@ $repo = Split-Path -Parent $PSScriptRoot
 $cfg  = & $PhpExe -r 'echo json_encode(require $argv[1]);' (Join-Path $repo 'config\database.php') | ConvertFrom-Json
 $pass = @{ tara_app = "$($cfg.password)"; tara_report = $ReportPassword; tara_admin = $AdminPassword }
 
+$script:failed = 0
+
 function Test-Stmt([string]$Account, [string]$Sql, [string]$Expect, [string]$Label) {
     $env:MYSQL_PWD = $pass[$Account]
     try {
         $out = cmd /c "`"$MysqlExe`" --protocol=TCP --host=localhost --port=$($cfg.port) --user=$Account --default-character-set=utf8mb4 --batch tara_pangasinan -e `"$Sql`" 2>&1"
     } finally { Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue }
     $got = if (($out -join "`n") -match 'ERROR (\d+)') { $Matches[1] } else { 'ok' }
-    $result = if ($got -eq $Expect) { 'PASS' } else { 'FAIL' }
+    $result = if ($got -eq $Expect) { 'PASS' } else { $script:failed++; 'FAIL' }
     "{0}: {1} -> expect {2}, got {3}`t{4}" -f $Account, $Label, $Expect, $got, $result
 }
 
@@ -67,3 +69,6 @@ Test-Stmt tara_admin 'SELECT COUNT(*) FROM audit_log'                          o
 Test-Stmt tara_admin 'START TRANSACTION; UPDATE tourist_spots SET name = name WHERE spot_id = 1; ROLLBACK' ok 'update catalog'
 Test-Stmt tara_admin 'SELECT COUNT(*) FROM mysql.user'                         1142 'read mysql.user'
 Test-Stmt tara_admin 'CREATE DATABASE tara_probe'                              1044 'create another database'
+
+# Exit code: 0 when every check passed, 1 otherwise.
+exit [int]($script:failed -gt 0)
