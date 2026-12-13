@@ -156,8 +156,14 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-13 | UI screenshots (headless Edge over DevTools, demo login through the real form) | 9 pages, 0 console errors; only `tara_session` in `localStorage` |
 | 2026-12-13 | `build-report.php` | `FINAL-REPORT.md` 2,610 lines, sections 1–13, 32 selected queries, 32 relative links all resolve |
 | 2026-12-13 | Follow-up fixes: placeholder weather card removed from `details.html`; registration minimum raised from 6 to 8 characters (same as a password change); income-class source caveat in the schema comment | build **76/76**; `test-api.ps1 -Force` **124/124** (new: 7-character password → 422, no user created); `run-queries.ps1 -Force` **96/96**, document unchanged; screenshots retaken, 0 console errors |
+| 2026-12-13 | Word/PDF export of `FINAL-REPORT.md` (`docs/DBA/submission/`, git-ignored) | 80 pages, Letter; opened and exported to PDF by Microsoft Word without errors; pages checked visually (title page, contents, ERD, data dictionary, queries, the 2 landscape result tables Q66/Q87, screenshots) |
 | 2026-12-12 | `run-queries.ps1 -Force` twice in a row | **96/96 PASS** both times; documents identical (0 differing lines); DB left in seeded state (audit_log 0, 15 bookings, 40 reviews); no mojibake, password hash or local path in the doc |
 
 ## 7. Next action
 
-Push the branch: needs collaborator access to `shousrn/tara-pangasinan-dba` from Shouma, or a fork + pull request. Optional: a .docx export of `FINAL-REPORT.md` and filling in the instructor's name on the title page. Optional content expansion from `content_candidates.csv` stays deferred.
+1. Type the instructor's name on the title page of `docs/DBA/submission/Tara-Pangasinan-DBA-Final-Report.docx`, then re-save the PDF from Word.
+2. Shouma reviews and merges https://github.com/shousrn/tara-pangasinan-dba/pull/1; Pauline (Documentation Lead) reads the report.
+3. After the merge: delete the local branch `backup/before-reauthor-20261213` and `C:\xampp\mysql\data_backup_20261213_aria`.
+4. Later (after the thesis defense): presentation slides from `06-DEMO-SCRIPT.md` and one rehearsal of the live demo.
+
+The Word file is regenerated from `FINAL-REPORT.md` with a local converter (Node + the `docx` library, outside the repo, since the project has no package manager); if the Markdown changes, ask for a new export.
