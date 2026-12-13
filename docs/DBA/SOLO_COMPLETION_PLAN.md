@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-14 · **Current phase:** all 8 phases done; pushed, PR open
+**Last updated:** 2026-12-14 · **Current phase:** all 8 phases done; pushed, PR open; UI refinement pass done (commit c8abb3f)
 
 ---
 
@@ -78,6 +78,8 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 19 | ~~14 tables had no data-domain rule: an invalid e-mail, a blank name, an upper-case slug or a flag of 2 could be stored through phpMyAdmin~~ | **Fixed** (2026-12-13): 23 named CHECKs in `01_schema.sql` (seed data checked against them first: 0 violations); `behavior.sql` test 11b expects error 4025 for each kind |
 | 20 | ~~The query pack had no DDL (ALTER, CREATE/DROP INDEX, TRUNCATE) or DCL (GRANT/REVOKE) query of its own~~ | **Fixed** (2026-12-13): `sql/queries/10_ddl_dcl.sql`, Q97–Q100, on `demo_` tables and a throwaway role that are dropped again; report §7.10 shows real DDL excerpts |
 | 21 | ~~`map.html` showed "API KEY REQUIRED" on every tile~~: CARTO's free basemap now needs a key (tested with and without a `Referer`) | **Fixed** (2026-12-14): OpenStreetMap tiles, like the other two maps |
+| 22 | ~~UI drift and accessibility gaps~~: brand green `#1D9E75` failed AA for text and white-on-green buttons (3.4:1); 13 breakpoints; ~150 static inline styles; 18 images without `alt`; `outline:none` without a replacement; no `prefers-reduced-motion`; 9 `alert()` calls; the spot page clipped at 390 px; the closed mobile menu's links were still Tab stops; fake controls ("Remember me", "Forgot password?", Terms link to `#`, a "Leave a Review" that only showed a thank-you alert); Explore's fallback cards showed typed-in ratings | **Fixed** (2026-12-14, UI pass): one design system ([../DESIGN.md](../DESIGN.md)), tokens + shared components (`css/global/components.css`), AA contrast, focus rings, toasts, state blocks; "Leave a Review" opens the real review form. No PHP/SQL change |
+| 23 | 10 of the 24 tours (festival and delicacy tours such as `bangus-festival`, `puto-calasiao`) have no spot with the same slug, so a booking of one of them would make Profile's "View Details" / "Leave a Review" land on "Destination not found" (reviews belong to spots). The seeded demo bookings are all spot tours. | Leave; noted as a limitation (fix = a tour → first `tour_spots` spot link, needs an API field) |
 
 ## 5. Decisions
 
@@ -120,6 +122,8 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | Parallel booking test uses .NET `HttpClient` with cookies off | Real concurrency from one process; separate PHP sessions, so PHP's session file lock can't serialize the requests and hide a race |
 | 2026-12-12 | No index changes in Phase 7 | Every API lookup EXPLAINed (`range`/`ref`, 1–2 rows); the remaining filesorts sort one user's handful of rows |
 | 2026-12-12 | Behaviour tests use MariaDB anonymous blocks (`BEGIN NOT ATOMIC`) with handlers, rolled back | Turns expected errors into PASS/FAIL rows without leaving data behind (MariaDB-only syntax; acceptable since 10.4 is the target) |
+| 2026-12-14 | UI pass **refines** the existing green identity instead of redesigning; one design-system document `docs/DESIGN.md` (CLAUDE.md §8 points to it) | UI is 20 % of the grade, but the database is what is graded; keep the look the team approved, fix contrast/consistency/states/accessibility |
+| 2026-12-14 | Design skills (Interface Design, Impeccable, UI/UX Pro Max; Frontend Design already present) installed globally by sparse clone + junction under `~/.claude/`; no npx installers, hooks or the Impeccable engine binary; nothing added to the repo | Third-party code stays outside the project and nothing runs automatically |
 
 ## 6. Validation log
 
@@ -171,6 +175,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-14 | Full regression | `test-security.ps1` **25/25**; `run-queries.ps1 -Force` again: **100/100**, document byte-identical to the first run; `backup-db.ps1 -Label regression` (154 KB); `restore-db.ps1 -Force` **82/82** (copy dropped); `test-api.ps1 -Force` **124/124** |
 | 2026-12-14 | Fresh clone of `db51ebc` into `htdocs\tara-fresh`, INSTALL.md steps | build **77/77**; test-api **124/124** (`-BaseUrl …/tara-fresh/api`); run-queries **100/100**, document identical to the main copy; clone removed |
 | 2026-12-14 | Screenshots retaken (13, incl. landing, Map, phpMyAdmin browse + structure) | headless Edge; 0 console errors on every page; Map page shows real tiles after #21 |
+| 2026-12-14 | UI refinement pass | scripted audit of 19 page states × 1366/834/390 (headless Edge): 0 console errors (except the deliberate `slug=nowhere` 404), 0 failed requests, 0 overflow/clipping, 0 contrast failures, 0 unlabeled inputs, 0 images without `alt`, 0 heading-level skips, `h1` on every page; small targets only the off-screen honeypot and the label-wrapped register checkbox. Browser flows: login error, Explore search/category/empty, save/unsave (server list checked), review post (keyboard stars) / edit / delete, photo preview + remove, 4-step booking → TPG ref, booking edit (total recomputed ₱4,500) / cancel, Profile "Leave a Review" → form focused, Towns search/empty, Map search/keyboard/popup/empty (12/12 tiles), contact send, register mismatch + 409 duplicate, mobile menu Escape/focus return. `test-api.ps1 -Force` **124/124**; `build-db.ps1 -Force` **77/77** (twice; seeded state restored after the flows); 13 report screenshots retaken (0 console errors); `FINAL-REPORT.md` + Word/PDF regenerated (90 pages; screenshot pages checked) |
 
 ## 7. Next action
 
