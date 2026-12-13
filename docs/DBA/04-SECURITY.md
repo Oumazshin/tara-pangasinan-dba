@@ -124,6 +124,7 @@ Nine `AFTER` triggers (INSERT, UPDATE and DELETE on `bookings`, `reviews` and `u
 | Cross-site request forgery | `SameSite=Lax` cookie, every mutation is `POST` with a JSON body, and a `POST` whose `Origin` header names another host is rejected with `403 bad_origin` | `includes/session.php` |
 | Cross-site scripting | User text is rendered with `textContent` or `escapeHtml()`, never `innerHTML = userInput`; `X-Content-Type-Options: nosniff` | `js/main.js`, pages, `.htaccess` |
 | Clickjacking | `X-Frame-Options: SAMEORIGIN` | `.htaccess` |
+| Page addresses leaking to other sites | `Referrer-Policy: strict-origin-when-cross-origin`: other sites see only the origin (`http://localhost/`), never a page path or query string. The stricter `same-origin` sent no `Referer` at all, and OpenStreetMap's tile servers answer that with "403 Access blocked" images, so the maps broke | `.htaccess` |
 | Cross-origin API use | No CORS headers (v1 sent `Access-Control-Allow-Origin: *`, audit finding #24) | `.htaccess` |
 | ID enumeration (reading another user's booking) | Ownership is part of the `WHERE` clause; a booking that exists but is not yours returns **404**, the same as one that does not exist | `api/bookings/*`, `sp_cancel_booking` |
 | Tampered prices | Booking totals are recomputed on the server from `tours.price_per_guest`, `addons.price` and the promo rules; the client's total is ignored. Prices are snapshotted into the booking. | `includes/bookings.php` |

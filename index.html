@@ -58,17 +58,17 @@
             <!-- Stats Row -->
             <div class="landing-stats anim-4">
                 <div class="ls-item">
-                    <span class="ls-val">8+</span>
+                    <span class="ls-val" data-stat="spots">–</span>
                     <span class="ls-lbl">Destinations</span>
                 </div>
                 <div class="ls-sep"></div>
                 <div class="ls-item">
-                    <span class="ls-val">4.8★</span>
+                    <span class="ls-val" data-stat="rating">–</span>
                     <span class="ls-lbl">Avg. Rating</span>
                 </div>
                 <div class="ls-sep"></div>
                 <div class="ls-item">
-                    <span class="ls-val">5</span>
+                    <span class="ls-val" data-stat="categories">–</span>
                     <span class="ls-lbl">Categories</span>
                 </div>
                 <div class="ls-sep"></div>
@@ -118,7 +118,7 @@
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
                 </div>
-                <h3>Explore 8+ Destinations</h3>
+                <h3>Explore <span data-stat="spots">the</span> Destinations</h3>
                 <p>Discover nature parks, pristine beaches, historic sites, festivals, and hidden gems across the province — with detailed guides for each.</p>
                 <a href="explore.html" class="lf-card-link">
                     Browse All
@@ -174,6 +174,24 @@
             </a>
         </div>
     </section>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Landing stats come from the database (api/spots/list.php), never typed in.
+        // If the API is unreachable the placeholders stay.
+        (async () => {
+            try {
+                const spots = await Api.get('spots/list.php');
+                const reviews = spots.reduce((n, s) => n + s.reviews, 0);
+                const stars = spots.reduce((n, s) => n + (s.rating || 0) * s.reviews, 0);
+                document.querySelectorAll('[data-stat="spots"]').forEach(el => { el.textContent = spots.length; });
+                document.querySelector('[data-stat="categories"]').textContent = new Set(spots.map(s => s.category)).size;
+                if (reviews) document.querySelector('[data-stat="rating"]').textContent = `${(stars / reviews).toFixed(1)}★`;
+            } catch (e) {
+                console.warn('Landing stats unavailable:', e.message);
+            }
+        })();
+    </script>
 
 </body>
 </html>

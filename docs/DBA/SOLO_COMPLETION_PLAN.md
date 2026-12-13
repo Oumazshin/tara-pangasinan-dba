@@ -71,6 +71,9 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 14 | ~~`tara_user` (name, e-mail) written to `localStorage` but never read~~ | **Fixed** (Phase 7): writes removed; `main.js` deletes old copies on load. `tara_session` is now the only key the app stores (CLAUDE.md §9.3) |
 | 13 | `run-queries.ps1` wrote CRLF (captured client output) inside an LF document, mixing line endings | **Fixed** (Phase 7): one line ending, the one the checkout already uses |
 | 12 | `Religious` category exists with 0 spots, so it never shows as a filter chip (chips come from the data). `map.html`/`saved.html` still list Festival/Food colours that no spot has (harmless). | Leave; content is out of scope |
+| 15 | ~~Home and spot-page maps showed OpenStreetMap "403 Access blocked" tiles~~: the Phase 3 header `Referrer-Policy: same-origin` sent no `Referer`, which OSM's tile policy requires (tested: same tile without `Referer` = block image, with `Referer: http://localhost/` = real tile) | **Fixed** (2026-12-13): `strict-origin-when-cross-origin` in `.htaccess`; `map.html` (CARTO tiles) was never affected |
+| 16 | ~~Landing page `index.html` showed hand-typed v1 figures~~ ("8+" destinations, "4.8★", "5" categories; the database has 14, 4.3, 3) | **Fixed** (2026-12-13): read from `api/spots/list.php` (rating = review-weighted average, the same 4.30 as `AVG(rating)` over the 40 reviews) |
+| 17 | `map.html` filter chips are typed in the HTML (All, Nature, Beach, Hist., Fest., Food); Festival and Food have no spots, so those two show an empty map | Open (cosmetic): build the chips from the data as `explore.html` does |
 
 ## 5. Decisions
 
@@ -156,6 +159,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-13 | UI screenshots (headless Edge over DevTools, demo login through the real form) | 9 pages, 0 console errors; only `tara_session` in `localStorage` |
 | 2026-12-13 | `build-report.php` | `FINAL-REPORT.md` 2,610 lines, sections 1–13, 32 selected queries, 32 relative links all resolve |
 | 2026-12-13 | Follow-up fixes: placeholder weather card removed from `details.html`; registration minimum raised from 6 to 8 characters (same as a password change); income-class source caveat in the schema comment | build **76/76**; `test-api.ps1 -Force` **124/124** (new: 7-character password → 422, no user created); `run-queries.ps1 -Force` **96/96**, document unchanged; screenshots retaken, 0 console errors |
+| 2026-12-13 | Map tiles + landing stats fix | `backup-db.ps1 -Label before-map-fix-tests` (153 KB); `test-api.ps1 -Force` **124/124**; `build-db.ps1 -Force` **76/76**; browser: Home map 12/12 tiles and spot map 6/6 tiles show real map images, Map page 16/16 tiles + 14 markers, landing reads 14 / 4.3★ / 3, 0 console errors |
 | 2026-12-13 | Word/PDF export of `FINAL-REPORT.md` (`docs/DBA/submission/`, git-ignored) | 80 pages, Letter; opened and exported to PDF by Microsoft Word without errors; pages checked visually (title page, contents, ERD, data dictionary, queries, the 2 landscape result tables Q66/Q87, screenshots) |
 | 2026-12-12 | `run-queries.ps1 -Force` twice in a row | **96/96 PASS** both times; documents identical (0 differing lines); DB left in seeded state (audit_log 0, 15 bookings, 40 reviews); no mojibake, password hash or local path in the doc |
 
