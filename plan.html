@@ -367,7 +367,7 @@
                             </div>
                             <div class="trust-item">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-                                Local expert guides included
+                                Inclusions listed on each tour
                             </div>
                         </div>
                     </div>
@@ -385,7 +385,7 @@
             </div>
             <h3>Booking Confirmed!</h3>
             <div class="booking-ref" id="modal-ref">TPG-XXXXXX</div>
-            <p id="modal-desc">Your tour has been booked. A confirmation will be sent to your email.</p>
+            <p id="modal-desc">Your tour has been booked. You can see it in My Profile.</p>
             <div class="modal-actions">
                 <a href="profile.html" class="btn-primary w-100" style="padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-size:15px;text-decoration:none;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -893,7 +893,7 @@
                 document.getElementById('modal-ref').textContent = data.ref;
                 document.getElementById('modal-desc').textContent =
                     data.tour_name + ' on ' + formatDate(data.tour_date) +
-                    ' at ' + data.tour_time + '. Confirmation sent to ' + data.email + '.';
+                    ' at ' + data.tour_time + '. Saved to your bookings in My Profile.';
                 document.getElementById('successModal').classList.add('active');
 
                 btn.disabled = false;

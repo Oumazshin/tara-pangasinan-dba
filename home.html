@@ -174,15 +174,7 @@
             <div class="featured-content">
                 <div class="fc-category">NATURE AND WILDLIFE</div>
                 <h3 class="fc-title">Hundred Islands National Park</h3>
-                <div class="fc-rating">
-                    <img src="assets/icons/staryellow.svg" alt="Star">
-                    <img src="assets/icons/staryellow.svg" alt="Star">
-                    <img src="assets/icons/staryellow.svg" alt="Star">
-                    <img src="assets/icons/staryellow.svg" alt="Star">
-                    <img src="assets/icons/halfstaryellow.svg" alt="Half Star">
-                    <span style="font-weight: 600; margin-left: 8px;">4.5</span>
-                    <span class="fc-rating-text">(124 reviews)</span>
-                </div>
+                <div class="fc-rating" id="featured-rating"></div>
                 <div class="fc-desc">One of the most famous tourist destinations in the Philippines. It consists of 124 islands at low tide and 123 islands at high tide, scattered in Lingayen Gulf. Perfect for island hopping, snorkeling, and discovering hidden coves.</div>
                 <div class="fc-buttons-wrapper">
                     <div class="fc-buttons">
@@ -249,7 +241,7 @@
                 scrollWheelZoom: false
             });
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);
 
@@ -432,6 +424,17 @@
                 closeHomeLb();
             }
         });
+
+        // Featured banner rating: read from the database (api/spots/list.php,
+        // which reads v_spot_cards), never typed in.
+        Api.get('spots/list.php').then(spots => {
+            const spot = spots.find(s => s.id === 'hundred-islands');
+            const el = document.getElementById('featured-rating');
+            if (!spot || !el) return;
+            el.innerHTML = TaraUI.ratingHTML(spot, 18) + (spot.reviews
+                ? '<span class="fc-rating-text">(' + spot.reviews + (spot.reviews === 1 ? ' review' : ' reviews') + ')</span>'
+                : '');
+        }).catch(() => {});
 
         // Home Add to List Button Logic
         document.addEventListener('DOMContentLoaded', () => {

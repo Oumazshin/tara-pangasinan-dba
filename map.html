@@ -51,13 +51,9 @@
                 <input type="text" id="mapSearch" placeholder="Search destinations...">
             </div>
 
-            <div class="map-filters-inline">
+            <!-- Category chips after "All" are built from the spots the API returns -->
+            <div class="map-filters-inline" id="mapFilters">
                 <button class="map-filter-btn active" data-category="All">All</button>
-                <button class="map-filter-btn" data-category="Nature">Nature</button>
-                <button class="map-filter-btn" data-category="Beach">Beach</button>
-                <button class="map-filter-btn" data-category="Historical">Hist.</button>
-                <button class="map-filter-btn" data-category="Festival">Fest.</button>
-                <button class="map-filter-btn" data-category="Food">Food</button>
             </div>
 
             <div id="sidebar-cards-container">
@@ -125,12 +121,25 @@
         Api.get('spots/list.php')
             .then(function(data) {
                 allSpots = data;
+                buildFilters();
                 renderMapAndSidebar();
             })
             .catch(function(error) {
                 console.error('Error loading spots:', error);
                 document.getElementById('sidebar-cards-container').innerHTML = '<div style="padding:20px; text-align:center; color:red;">Failed to load destinations.</div>';
             });
+
+        // One chip per category that has at least one spot, so no chip leads to an empty map.
+        function buildFilters() {
+            const bar = document.getElementById('mapFilters');
+            [...new Set(allSpots.map(s => s.category))].forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'map-filter-btn';
+                btn.dataset.category = cat;
+                btn.textContent = cat;
+                bar.appendChild(btn);
+            });
+        }
 
         function renderMapAndSidebar() {
             const container = document.getElementById('sidebar-cards-container');
@@ -231,13 +240,13 @@
         }
 
         // Filter Logic
-        document.querySelectorAll('.map-filter-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                document.querySelectorAll('.map-filter-btn').forEach(b => b.classList.remove('active'));
-                e.currentTarget.classList.add('active');
-                activeCategory = e.currentTarget.getAttribute('data-category');
-                renderMapAndSidebar();
-            });
+        document.getElementById('mapFilters').addEventListener('click', (e) => {
+            const btn = e.target.closest('.map-filter-btn');
+            if (!btn) return;
+            document.querySelectorAll('.map-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeCategory = btn.dataset.category;
+            renderMapAndSidebar();
         });
 
         // Search Logic

@@ -193,4 +193,7 @@
     line-height: 1.6;
 }
 
-
+/* The team section reuses the value cards; four people, so the grid fits them. */
+.values-grid.team-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
