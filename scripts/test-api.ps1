@@ -276,10 +276,16 @@ try {
     Check "capacity: slot filled to $cap guests" ((Get-Db "SELECT SUM(adults + children) FROM bookings b JOIN tours t USING (tour_id) WHERE t.slug = 'tondol-beach' AND tour_date = '$future2' AND slot_id = 3") -eq "$cap")
     Expect 'bookings/create over capacity' 409 (Invoke-Api POST 'bookings/create.php' @{ tour_id = 'tondol-beach'; date = $future2; time = '1:00 PM'; adults = 1; name = 'Late Comer'; email = 'late@example.com' }) | Out-Null
 
+    # A festival tour visits no spot: its booking links to the town, not a spot
+    $fest = Invoke-Api POST 'bookings/create.php' @{ tour_id = 'bangus-festival'; date = $future; time = '8:00 AM'; adults = 1; name = 'Demo User'; email = 'demo@panel.test' }
+    $festTown = Get-Db "SELECT m.slug FROM tours t JOIN municipalities m USING (municipality_id) WHERE t.slug = 'bangus-festival'"
+
     $r = Expect 'bookings/list' 200 (Invoke-Api GET 'bookings/list.php')
     $mine = $r.Body.data.bookings | Where-Object { $_.ref -eq $ref }
-    Check 'bookings/list: new booking with v1 keys' ($null -ne $mine -and $mine.tour_id -eq 'hundred-islands' -and
-        $mine.tour_time -eq '8:00 AM' -and $mine.addons[0].addon_id -eq 'snorkel' -and $mine.tour_location -eq 'Alaminos City')
+    $festRow = $r.Body.data.bookings | Where-Object { $_.ref -eq $fest.Body.data.ref }
+    Check 'bookings/list: new booking with v1 keys, spot/town links' ($null -ne $mine -and $mine.tour_id -eq 'hundred-islands' -and
+        $mine.tour_time -eq '8:00 AM' -and $mine.addons[0].addon_id -eq 'snorkel' -and $mine.tour_location -eq 'Alaminos City' -and
+        $mine.spot_slug -eq 'hundred-islands' -and $null -ne $festRow -and $null -eq $festRow.spot_slug -and $festRow.town_slug -eq $festTown)
     Check 'bookings/list: only own bookings' (@($r.Body.data.bookings).Count -eq [int](Get-Db 'SELECT COUNT(*) FROM bookings WHERE user_id = 1'))
 
     $sub1  = ($price + $snork) * 1

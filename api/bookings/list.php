@@ -6,6 +6,9 @@
  * (booking + tour + municipality + time slot in one place), with add-ons.
  * Keys kept from v1: id, ref, tour_id (slug), tour_time ("8:00 AM"), name,
  * email, phone, requests, created_at, tour_location, addons[].
+ * Also spot_slug (the tour's first stop in tour_spots; NULL for festival and
+ * food tours, which visit no spot) and town_slug (the tour's municipality),
+ * so the Profile page can link a booking to its spot or its town.
  */
 require_once __DIR__ . '/../../includes/db.php';
 require_once __DIR__ . '/../../includes/response.php';
@@ -30,8 +33,19 @@ $b_stmt = $pdo->prepare("
         booked_at         AS created_at,
         cancelled_at,
         tour_name, tour_image,
-        tour_municipality AS tour_location
-    FROM v_booking_details
+        tour_municipality AS tour_location,
+        (SELECT s.slug
+           FROM tours t
+           JOIN tour_spots tsp   ON tsp.tour_id = t.tour_id
+           JOIN tourist_spots s  ON s.spot_id   = tsp.spot_id
+          WHERE t.slug = v.tour_slug
+          ORDER BY tsp.stop_order
+          LIMIT 1)        AS spot_slug,
+        (SELECT m.slug
+           FROM tours t
+           JOIN municipalities m ON m.municipality_id = t.municipality_id
+          WHERE t.slug = v.tour_slug) AS town_slug
+    FROM v_booking_details v
     WHERE user_id = ?
     ORDER BY booked_at DESC, booking_id DESC
 ");

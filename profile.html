@@ -420,15 +420,20 @@
             var statusClass = { upcoming: 'status-upcoming', completed: 'status-completed', cancelled: 'status-cancelled' }[b.status];
             var statusText  = { upcoming: 'Upcoming', completed: 'Completed', cancelled: 'Cancelled' }[b.status];
 
-            var detailHref = b.tour_id ? 'details.html?id=' + b.tour_id : 'explore.html';
+            // Spot tours link to their spot; festival and food tours visit no
+            // spot (spot_slug is null), so they link to their town instead.
+            var detailHref = b.spot_slug ? 'details.html?id=' + encodeURIComponent(b.spot_slug)
+                           : b.town_slug ? 'municipality.html?slug=' + encodeURIComponent(b.town_slug)
+                           : 'explore.html';
 
             var actions = '';
             if (b.status === 'upcoming') {
                 actions = '<button class="btn-action" onclick="editBooking(' + b.id + ')">Edit</button>' +
                           '<button class="btn-action btn-action-danger" onclick="cancelBooking(' + b.id + ')">Cancel</button>';
             } else if (b.status === 'completed') {
+                // Reviews belong to spots, so only a spot tour offers one
                 actions = '<a href="' + detailHref + '" class="btn-action">View Details</a>' +
-                          '<a href="' + (b.tour_id ? 'details.html?id=' + encodeURIComponent(b.tour_id) + '#review-form-card' : 'explore.html') + '" class="btn-action btn-action-green">Leave a Review</a>';
+                          (b.spot_slug ? '<a href="details.html?id=' + encodeURIComponent(b.spot_slug) + '#review-form-card" class="btn-action btn-action-green">Leave a Review</a>' : '');
             } else { // cancelled
                 actions = '<a href="plan.html?tour=' + b.tour_id + '" class="btn-action btn-action-green">Rebook</a>' +
                           '<button class="btn-action btn-action-danger" onclick="deleteBooking(' + b.id + ')">Delete History</button>';
