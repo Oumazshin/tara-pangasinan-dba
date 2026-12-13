@@ -7,6 +7,9 @@
  *   <!-- include: FILE -->      the whole of docs/DBA/FILE without its title and
  *                               header note, every heading moved down one level
  *   <!-- queries: Q01 Q02 … --> those query sections of 03-QUERY-PACK.md
+ *   <!-- excerpt: FILE | START | END -->  lines of FILE (repo-relative) from the
+ *                               first line containing START to the first line
+ *                               after it that ends with END, as a SQL block
  *
  * Run after gen-data-dictionary.php and run-queries.ps1:
  *   C:\xampp\php\php.exe scripts\build-report.php
@@ -70,6 +73,20 @@ function query_sections(string $dir): array {
     return array_map(fn($s) => rtrim(implode("\n", demote($s)), "\n"), $sections);
 }
 
+/** A statement copied from a source file, so the report never drifts from the SQL. */
+function excerpt(string $root, string $file, string $start, string $end): string {
+    $lines = explode("\n", read_lf("$root/$file"));
+    $from = null;
+    foreach ($lines as $i => $l) {
+        if ($from === null && str_contains($l, $start)) $from = $i;
+        if ($from !== null && str_ends_with(rtrim($l), $end)) {
+            return "From `$file`:\n\n```sql\n" . implode("\n", array_slice($lines, $from, $i - $from + 1)) . "\n```";
+        }
+    }
+    fwrite(STDERR, "Excerpt not found: $file | $start | $end\n");
+    exit(1);
+}
+
 $src = read_lf($templateFile);
 $crlf = strpos(file_get_contents($templateFile), "\r\n") !== false;
 // Drop the template's own leading note.
@@ -80,6 +97,8 @@ $out = [];
 foreach (explode("\n", $src) as $line) {
     if (preg_match('/^<!-- include: (\S+) -->$/', $line, $m)) {
         $out[] = include_doc($dir, $m[1]);
+    } elseif (preg_match('/^<!-- excerpt: (\S+) \| (.+?) \| (\S+) -->$/', $line, $m)) {
+        $out[] = excerpt(dirname($dir, 2), $m[1], $m[2], $m[3]);
     } elseif (preg_match('/^<!-- queries: ([Q\d ]+) -->$/', $line, $m)) {
         $queries ??= query_sections($dir);
         $parts = [];
@@ -91,6 +110,9 @@ foreach (explode("\n", $src) as $line) {
             $parts[] = $queries[$q];
         }
         $out[] = implode("\n\n", $parts);
+    } elseif (preg_match('/^<!-- (include|queries|excerpt):/', $line)) {
+        fwrite(STDERR, "Malformed directive: $line\n");
+        exit(1);
     } else {
         $out[] = $line;
     }

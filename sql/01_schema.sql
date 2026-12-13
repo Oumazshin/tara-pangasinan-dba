@@ -104,7 +104,9 @@ CREATE TABLE municipalities (
     CONSTRAINT chk_municipalities_lat CHECK (lat IS NULL OR lat BETWEEN 15.0 AND 17.0),
     CONSTRAINT chk_municipalities_lng CHECK (lng IS NULL OR lng BETWEEN 119.5 AND 121.0),
     CONSTRAINT fk_municipalities_district FOREIGN KEY (district_id)
-        REFERENCES districts (district_id) ON DELETE RESTRICT
+        REFERENCES districts (district_id) ON DELETE RESTRICT,
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_municipalities_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Towns and cities (48 LGUs). Each belongs to one district; the province is reached through the district (3NF).';
 
@@ -140,7 +142,9 @@ CREATE TABLE categories (
     icon        VARCHAR(255) NULL COMMENT 'Path of the category icon.',
     description VARCHAR(300) NULL COMMENT 'Short description of the category.',
     CONSTRAINT uq_categories_name UNIQUE (name),
-    CONSTRAINT uq_categories_slug UNIQUE (slug)
+    CONSTRAINT uq_categories_slug UNIQUE (slug),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_categories_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Kinds of tourist spot (Nature, Beach, Historical, Religious).';
 
@@ -180,7 +184,11 @@ CREATE TABLE tourist_spots (
         REFERENCES categories (category_id) ON DELETE RESTRICT,
     INDEX idx_tourist_spots_municipality_category (municipality_id, category_id),
     INDEX idx_tourist_spots_category (category_id),
-    FULLTEXT INDEX ft_tourist_spots_search (name, short_desc, description)
+    FULLTEXT INDEX ft_tourist_spots_search (name, short_desc, description),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_tourist_spots_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$'),
+    CONSTRAINT chk_tourist_spots_open_24h_flag CHECK (is_open_24h IN (0, 1)),
+    CONSTRAINT chk_tourist_spots_active_flag CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews.';
 
@@ -226,7 +234,9 @@ CREATE TABLE activities (
     name        VARCHAR(80) NOT NULL COMMENT 'Activity name; unique.',
     slug        VARCHAR(80) NOT NULL COMMENT 'URL key; unique.',
     CONSTRAINT uq_activities_name UNIQUE (name),
-    CONSTRAINT uq_activities_slug UNIQUE (slug)
+    CONSTRAINT uq_activities_slug UNIQUE (slug),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_activities_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Things to do (Swimming, Photography...), shared by spots and festivals.';
 
@@ -258,7 +268,9 @@ CREATE TABLE delicacies (
     CONSTRAINT uq_delicacies_slug UNIQUE (slug),
     CONSTRAINT fk_delicacies_municipality FOREIGN KEY (municipality_id)
         REFERENCES municipalities (municipality_id) ON DELETE RESTRICT,
-    INDEX idx_delicacies_municipality (municipality_id)
+    INDEX idx_delicacies_municipality (municipality_id),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_delicacies_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Local food specialties, each from one town.';
 
@@ -285,7 +297,9 @@ CREATE TABLE festivals (
     CONSTRAINT fk_festivals_delicacy FOREIGN KEY (featured_delicacy_id)
         REFERENCES delicacies (delicacy_id) ON DELETE SET NULL,
     INDEX idx_festivals_municipality (municipality_id),
-    INDEX idx_festivals_month (month_start)
+    INDEX idx_festivals_month (month_start),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_festivals_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Town festivals with their usual month(s).';
 
@@ -320,7 +334,12 @@ CREATE TABLE users (
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When the account was created.',
     updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'When the row was last changed (set automatically).',
     -- UNIQUE already creates an index; no separate idx_email (v1 finding #15).
-    CONSTRAINT uq_users_email UNIQUE (email)
+    CONSTRAINT uq_users_email UNIQUE (email),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_users_email CHECK (email REGEXP '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'),
+    CONSTRAINT chk_users_first_name CHECK (CHAR_LENGTH(TRIM(first_name)) > 0),
+    CONSTRAINT chk_users_last_name CHECK (CHAR_LENGTH(TRIM(last_name)) > 0),
+    CONSTRAINT chk_users_active_flag CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Registered app users. Passwords are stored only as bcrypt hashes.';
 
@@ -393,7 +412,10 @@ CREATE TABLE tours (
     CONSTRAINT fk_tours_municipality FOREIGN KEY (municipality_id)
         REFERENCES municipalities (municipality_id) ON DELETE RESTRICT,
     CONSTRAINT fk_tours_badge FOREIGN KEY (badge_id)
-        REFERENCES tour_badges (badge_id) ON DELETE SET NULL
+        REFERENCES tour_badges (badge_id) ON DELETE SET NULL,
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_tours_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$'),
+    CONSTRAINT chk_tours_active_flag CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Bookable guided tours, priced per guest.';
 
@@ -438,7 +460,9 @@ CREATE TABLE addons (
     price       DECIMAL(10,2) NOT NULL COMMENT 'Current price in pesos per paying guest.',
     is_active   BOOLEAN NOT NULL DEFAULT 1 COMMENT '0 hides the extra from new bookings.',
     CONSTRAINT uq_addons_code UNIQUE (code),
-    CONSTRAINT chk_addons_price CHECK (price >= 0)
+    CONSTRAINT chk_addons_price CHECK (price >= 0),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_addons_active_flag CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Optional extras a booking can add, priced per guest.';
 
@@ -454,7 +478,9 @@ CREATE TABLE promos (
     expires_at    DATETIME NULL COMMENT 'End of the validity window, optional; after starts_at.',
     CONSTRAINT chk_promos_value CHECK (value > 0),
     CONSTRAINT chk_promos_percent_bound CHECK (discount_type = 'fixed' OR value <= 100),
-    CONSTRAINT chk_promos_dates CHECK (starts_at IS NULL OR expires_at IS NULL OR expires_at > starts_at)
+    CONSTRAINT chk_promos_dates CHECK (starts_at IS NULL OR expires_at IS NULL OR expires_at > starts_at),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_promos_active_flag CHECK (is_active IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Discount codes. Natural primary key: the code is typed by users and never changes.';
 
@@ -500,7 +526,9 @@ CREATE TABLE bookings (
     CONSTRAINT fk_bookings_promo FOREIGN KEY (promo_code)
         REFERENCES promos (code) ON DELETE SET NULL,
     INDEX idx_bookings_user_status (user_id, status),
-    INDEX idx_bookings_tour_date_slot (tour_id, tour_date, slot_id)
+    INDEX idx_bookings_tour_date_slot (tour_id, tour_date, slot_id),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_bookings_contact_email CHECK (contact_email REGEXP '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Tour bookings. Prices and contact details are snapshots taken at booking time, so later changes do not rewrite history.';
 
@@ -535,7 +563,13 @@ CREATE TABLE contact_messages (
     CONSTRAINT fk_contact_messages_user FOREIGN KEY (user_id)
         REFERENCES users (user_id) ON DELETE SET NULL,
     INDEX idx_contact_messages_submitted (submitted_at),
-    INDEX idx_contact_messages_ip_submitted (ip_address, submitted_at)
+    INDEX idx_contact_messages_ip_submitted (ip_address, submitted_at),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_contact_messages_email CHECK (email REGEXP '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$'),
+    CONSTRAINT chk_contact_messages_first_name CHECK (CHAR_LENGTH(TRIM(first_name)) > 0),
+    CONSTRAINT chk_contact_messages_last_name CHECK (CHAR_LENGTH(TRIM(last_name)) > 0),
+    CONSTRAINT chk_contact_messages_length CHECK (CHAR_LENGTH(message) BETWEEN 10 AND 2000),
+    CONSTRAINT chk_contact_messages_read_flag CHECK (is_read IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Messages sent through the contact form.';
 
@@ -570,6 +604,8 @@ CREATE TABLE login_attempts (
     succeeded    BOOLEAN NOT NULL COMMENT '1 if the password was right.',
     attempted_at DATETIME NOT NULL COMMENT 'When the attempt happened.',
     INDEX idx_login_attempts_email (email, attempted_at),
-    INDEX idx_login_attempts_ip (ip_address, attempted_at)
+    INDEX idx_login_attempts_ip (ip_address, attempted_at),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_login_attempts_succeeded_flag CHECK (succeeded IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     COMMENT='Every login attempt, for throttling (5 failures per e-mail in 15 minutes = blocked).';

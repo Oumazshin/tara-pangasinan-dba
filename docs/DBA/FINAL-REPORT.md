@@ -379,7 +379,7 @@ normal-form argument.
 
 ## 6. Data Dictionary
 
-Database `tara_pangasinan`: **29 tables, 215 columns, 32 foreign keys, 39 CHECK constraints, 8 views, 4 routines, 12 triggers.** Engine InnoDB, character set `utf8mb4`, collation `utf8mb4_unicode_ci` on every table.
+Database `tara_pangasinan`: **29 tables, 215 columns, 32 foreign keys, 62 CHECK constraints, 8 views, 4 routines, 12 triggers.** Engine InnoDB, character set `utf8mb4`, collation `utf8mb4_unicode_ci` on every table.
 
 **Conventions.** Plural snake_case table names; `<entity>_id` integer surrogate keys (`AUTO_INCREMENT`) plus a unique `slug` where the API needs a stable public key; one natural key on purpose (`promos.code`). Constraints are named `fk_<table>_<target>`, `uq_…`, `chk_…`, `idx_…`. Key column: **PK** primary key, **FK** foreign key (target and ON DELETE rule in the meaning), **UQ** member of a unique constraint, **IX** first column of a plain index.
 
@@ -489,6 +489,7 @@ Towns and cities (48 LGUs). Each belongs to one district; the province is reache
 - `chk_municipalities_income`: CHECK (`income_class` is null or `income_class` between 1 and 6)
 - `chk_municipalities_lat`: CHECK (`lat` is null or `lat` between 15.0 and 17.0)
 - `chk_municipalities_lng`: CHECK (`lng` is null or `lng` between 119.5 and 121.0)
+- `chk_municipalities_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (municipality_id)
 - `fk_municipalities_district`: index (district_id)
 - `uq_municipalities_name`: UNIQUE (name)
@@ -529,6 +530,7 @@ Kinds of tourist spot (Nature, Beach, Historical, Religious). *(4 rows)*
 
 **Constraints and indexes**
 
+- `chk_categories_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (category_id)
 - `uq_categories_name`: UNIQUE (name)
 - `uq_categories_slug`: UNIQUE (slug)
@@ -568,9 +570,12 @@ Places to visit. Ratings are not stored here: v_spot_cards derives them from rev
 - `fk_tourist_spots_category`: FOREIGN KEY (`category_id`) → `categories` (`category_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 - `fk_tourist_spots_municipality`: FOREIGN KEY (`municipality_id`) → `municipalities` (`municipality_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 - `chk_tourist_spots_24h`: CHECK (`is_open_24h` = 0 or `opening_time` is null and `closing_time` is null)
+- `chk_tourist_spots_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_tourist_spots_hours`: CHECK (`opening_time` is null or `closing_time` is null or `closing_time` > `opening_time`)
 - `chk_tourist_spots_lat`: CHECK (`lat` is null or `lat` between 15.0 and 17.0)
 - `chk_tourist_spots_lng`: CHECK (`lng` is null or `lng` between 119.5 and 121.0)
+- `chk_tourist_spots_open_24h_flag`: CHECK (`is_open_24h` in (0,1))
+- `chk_tourist_spots_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `chk_tourist_spots_year`: CHECK (`year_established` is null or `year_established` between 1500 and 2100)
 - `PRIMARY`: PRIMARY KEY (spot_id)
 - `ft_tourist_spots_search`: FULLTEXT index (name, short_desc, description)
@@ -646,6 +651,7 @@ Things to do (Swimming, Photography...), shared by spots and festivals. *(42 row
 
 **Constraints and indexes**
 
+- `chk_activities_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (activity_id)
 - `uq_activities_name`: UNIQUE (name)
 - `uq_activities_slug`: UNIQUE (slug)
@@ -688,6 +694,7 @@ Local food specialties, each from one town. *(5 rows)*
 **Constraints and indexes**
 
 - `fk_delicacies_municipality`: FOREIGN KEY (`municipality_id`) → `municipalities` (`municipality_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+- `chk_delicacies_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (delicacy_id)
 - `idx_delicacies_municipality`: index (municipality_id)
 - `uq_delicacies_slug`: UNIQUE (slug)
@@ -719,6 +726,7 @@ Town festivals with their usual month(s). *(5 rows)*
 - `chk_festivals_month_end`: CHECK (`month_end` is null or `month_end` between 1 and 12)
 - `chk_festivals_month_order`: CHECK (`month_end` is null or `month_start` is not null)
 - `chk_festivals_month_start`: CHECK (`month_start` is null or `month_start` between 1 and 12)
+- `chk_festivals_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (festival_id)
 - `fk_festivals_delicacy`: index (featured_delicacy_id)
 - `idx_festivals_month`: index (month_start)
@@ -765,6 +773,10 @@ Registered app users. Passwords are stored only as bcrypt hashes. *(10 rows)*
 
 **Constraints and indexes**
 
+- `chk_users_active_flag`: CHECK (`is_active` in (0,1))
+- `chk_users_email`: CHECK (`email` regexp '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
+- `chk_users_first_name`: CHECK (char_length(trim(`first_name`)) > 0)
+- `chk_users_last_name`: CHECK (char_length(trim(`last_name`)) > 0)
 - `PRIMARY`: PRIMARY KEY (user_id)
 - `uq_users_email`: UNIQUE (email)
 
@@ -852,10 +864,12 @@ Bookable guided tours, priced per guest. *(24 rows)*
 
 - `fk_tours_badge`: FOREIGN KEY (`badge_id`) → `tour_badges` (`badge_id`) ON DELETE SET NULL ON UPDATE RESTRICT
 - `fk_tours_municipality`: FOREIGN KEY (`municipality_id`) → `municipalities` (`municipality_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+- `chk_tours_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_tours_duration_max`: CHECK (`duration_hours_max` is null or `duration_hours_max` >= `duration_hours_min`)
 - `chk_tours_duration_min`: CHECK (`duration_hours_min` > 0)
 - `chk_tours_max_guests`: CHECK (`max_guests_per_slot` > 0)
 - `chk_tours_price`: CHECK (`price_per_guest` >= 0)
+- `chk_tours_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (tour_id)
 - `fk_tours_badge`: index (badge_id)
 - `fk_tours_municipality`: index (municipality_id)
@@ -927,6 +941,7 @@ Optional extras a booking can add, priced per guest. *(5 rows)*
 
 **Constraints and indexes**
 
+- `chk_addons_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_addons_price`: CHECK (`price` >= 0)
 - `PRIMARY`: PRIMARY KEY (addon_id)
 - `uq_addons_code`: UNIQUE (code)
@@ -947,6 +962,7 @@ Discount codes. Natural primary key: the code is typed by users and never change
 
 **Constraints and indexes**
 
+- `chk_promos_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_promos_dates`: CHECK (`starts_at` is null or `expires_at` is null or `expires_at` > `starts_at`)
 - `chk_promos_percent_bound`: CHECK (`discount_type` = 'fixed' or `value` <= 100)
 - `chk_promos_value`: CHECK (`value` > 0)
@@ -988,6 +1004,7 @@ Tour bookings. Prices and contact details are snapshots taken at booking time, s
 - `chk_bookings_adults`: CHECK (`adults` between 1 and 20)
 - `chk_bookings_cancelled_at`: CHECK (`status` = 'cancelled' = (`cancelled_at` is not null))
 - `chk_bookings_children`: CHECK (`children` <= 20)
+- `chk_bookings_contact_email`: CHECK (`contact_email` regexp '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
 - `chk_bookings_discount`: CHECK (`discount` >= 0)
 - `chk_bookings_infants`: CHECK (`infants` <= 20)
 - `chk_bookings_total`: CHECK (`total` >= 0)
@@ -1039,6 +1056,11 @@ Messages sent through the contact form. *(4 rows)*
 **Constraints and indexes**
 
 - `fk_contact_messages_user`: FOREIGN KEY (`user_id`) → `users` (`user_id`) ON DELETE SET NULL ON UPDATE RESTRICT
+- `chk_contact_messages_email`: CHECK (`email` regexp '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
+- `chk_contact_messages_first_name`: CHECK (char_length(trim(`first_name`)) > 0)
+- `chk_contact_messages_last_name`: CHECK (char_length(trim(`last_name`)) > 0)
+- `chk_contact_messages_length`: CHECK (char_length(`message`) between 10 and 2000)
+- `chk_contact_messages_read_flag`: CHECK (`is_read` in (0,1))
 - `PRIMARY`: PRIMARY KEY (message_id)
 - `fk_contact_messages_user`: index (user_id)
 - `idx_contact_messages_ip_submitted`: index (ip_address, submitted_at)
@@ -1082,6 +1104,7 @@ Every login attempt, for throttling (5 failures per e-mail in 15 minutes = block
 
 **Constraints and indexes**
 
+- `chk_login_attempts_succeeded_flag`: CHECK (`succeeded` in (0,1))
 - `PRIMARY`: PRIMARY KEY (attempt_id)
 - `idx_login_attempts_email`: index (email, attempted_at)
 - `idx_login_attempts_ip`: index (ip_address, attempted_at)
@@ -2083,6 +2106,270 @@ EXPLAIN SELECT name FROM tourist_spots WHERE MATCH(name, short_desc, description
 |    1 | SIMPLE      | tourist_spots | fulltext | ft_tourist_spots_search | ft_tourist_spots_search | 0       |      | 1    | Using where |
 +------+-------------+---------------+----------+-------------------------+-------------------------+---------+------+------+-------------+
 ```
+
+### 7.10 Data definition and data control (DDL, DCL)
+
+The schema itself is built with DDL. Below are some of the statements, copied by `scripts/build-report.php` straight from the build scripts, so they always match what runs. The other DDL and DCL statements (`ALTER TABLE`, `CREATE INDEX`, `TRUNCATE`, `REVOKE`) follow, run on scratch copies that each query creates and drops itself.
+
+A table with its keys, foreign keys and CHECK rules (the data domain):
+
+From `sql/01_schema.sql`:
+
+```sql
+CREATE TABLE tourist_spots (
+    spot_id            SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY COMMENT 'Surrogate key.',
+    municipality_id    SMALLINT UNSIGNED NOT NULL COMMENT 'Town the spot is in. FK to municipalities, RESTRICT.',
+    category_id        TINYINT UNSIGNED NOT NULL COMMENT 'Kind of spot. FK to categories, RESTRICT.',
+    slug               VARCHAR(80) NOT NULL COMMENT 'URL key used by the API (e.g. hundred-islands); unique.',
+    name               VARCHAR(150) NOT NULL COMMENT 'Display name.',
+    spot_type          VARCHAR(80) NULL COMMENT 'Finer description of the spot, e.g. Golden Sand Beach.',
+    short_desc         VARCHAR(300) NOT NULL COMMENT 'One-paragraph summary for cards.',
+    description        TEXT NOT NULL COMMENT 'Full description for the details page; part of the FULLTEXT index.',
+    image              VARCHAR(255) NOT NULL COMMENT 'Path of the main photo.',
+    address_line       VARCHAR(200) NULL COMMENT 'Barangay or landmark text.',
+    lat                DECIMAL(9,6) NULL COMMENT 'Latitude (15.0-17.0); used by fn_distance_km and the map.',
+    lng                DECIMAL(9,6) NULL COMMENT 'Longitude (119.5-121.0).',
+    is_open_24h        BOOLEAN NOT NULL DEFAULT 0 COMMENT '1 when the spot never closes; then opening/closing times must be NULL.',
+    opening_time       TIME NULL COMMENT 'Daily opening time, if fixed.',
+    closing_time       TIME NULL COMMENT 'Daily closing time; must be after opening_time.',
+    schedule_note      VARCHAR(150) NULL COMMENT 'Free-text schedule detail that does not fit the time columns.',
+    year_established   SMALLINT UNSIGNED NULL COMMENT 'Year built or founded (1500-2100), for historical spots.',
+    best_time_to_visit VARCHAR(80) NULL COMMENT 'Recommended season or time of day.',
+    contact_phone      VARCHAR(30) NULL COMMENT 'Contact number, if published.',
+    website            VARCHAR(255) NULL COMMENT 'Official website, if any.',
+    is_active          BOOLEAN NOT NULL DEFAULT 1 COMMENT '0 hides the spot from the app (and blocks new reviews) without deleting it.',
+    created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When the row was created.',
+    updated_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'When the row was last changed (set automatically).',
+    CONSTRAINT uq_tourist_spots_slug UNIQUE (slug),
+    CONSTRAINT chk_tourist_spots_lat CHECK (lat IS NULL OR lat BETWEEN 15.0 AND 17.0),
+    CONSTRAINT chk_tourist_spots_lng CHECK (lng IS NULL OR lng BETWEEN 119.5 AND 121.0),
+    CONSTRAINT chk_tourist_spots_year CHECK (year_established IS NULL OR year_established BETWEEN 1500 AND 2100),
+    CONSTRAINT chk_tourist_spots_24h CHECK (is_open_24h = 0 OR (opening_time IS NULL AND closing_time IS NULL)),
+    CONSTRAINT chk_tourist_spots_hours CHECK (opening_time IS NULL OR closing_time IS NULL OR closing_time > opening_time),
+    CONSTRAINT fk_tourist_spots_municipality FOREIGN KEY (municipality_id)
+        REFERENCES municipalities (municipality_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_tourist_spots_category FOREIGN KEY (category_id)
+        REFERENCES categories (category_id) ON DELETE RESTRICT,
+    INDEX idx_tourist_spots_municipality_category (municipality_id, category_id),
+    INDEX idx_tourist_spots_category (category_id),
+    FULLTEXT INDEX ft_tourist_spots_search (name, short_desc, description),
+    -- Data domain: formats and allowed values the column type alone does not enforce.
+    CONSTRAINT chk_tourist_spots_slug CHECK (slug REGEXP '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$'),
+    CONSTRAINT chk_tourist_spots_open_24h_flag CHECK (is_open_24h IN (0, 1)),
+    CONSTRAINT chk_tourist_spots_active_flag CHECK (is_active IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+    COMMENT='Places to visit. Ratings are not stored here: v_spot_cards derives them from reviews.';
+```
+
+A view that computes the per-district figures instead of storing them:
+
+From `sql/06_views.sql`:
+
+```sql
+CREATE OR REPLACE VIEW v_district_summary AS
+SELECT
+    d.district_id,
+    d.district_no,
+    d.name                              AS district_name,
+    d.description,
+    pr.name                             AS province_name,
+    COUNT(md.municipality_id)           AS municipality_count,
+    SUM(md.lgu_type <> 'Municipality')  AS city_count,
+    SUM(md.population)                  AS total_population,
+    SUM(md.land_area_km2)               AS total_land_area_km2,
+    SUM(md.barangay_count)              AS total_barangays,
+    SUM(md.spot_count)                  AS spot_count,
+    SUM(md.delicacy_count)              AS delicacy_count,
+    SUM(md.festival_count)              AS festival_count,
+    ROUND(dr.avg_rating, 2)             AS avg_spot_rating,
+    COALESCE(dr.review_count, 0)        AS review_count
+FROM districts d
+JOIN provinces pr ON pr.province_id = d.province_id
+LEFT JOIN v_municipality_directory md ON md.district_id = d.district_id
+LEFT JOIN (SELECT m.district_id, AVG(r.rating) AS avg_rating, COUNT(*) AS review_count
+           FROM reviews r
+           JOIN tourist_spots  s ON s.spot_id = r.spot_id AND s.is_active = 1
+           JOIN municipalities m ON m.municipality_id = s.municipality_id
+           GROUP BY m.district_id) dr ON dr.district_id = d.district_id
+GROUP BY d.district_id, d.district_no, d.name, d.description, pr.name,
+         dr.avg_rating, dr.review_count;
+```
+
+A trigger that enforces the booking state machine:
+
+From `sql/08_triggers.sql`:
+
+```sql
+CREATE TRIGGER trg_bookings_bu_status
+BEFORE UPDATE ON bookings
+FOR EACH ROW
+BEGIN
+    IF NEW.status <> OLD.status THEN
+        IF OLD.status <> 'upcoming' THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Completed and cancelled bookings cannot change status.';
+        END IF;
+        IF NEW.status = 'cancelled' AND NEW.cancelled_at IS NULL THEN
+            SET NEW.cancelled_at = NOW();
+        END IF;
+    END IF;
+
+    -- Rescheduling an upcoming booking must also move it into the future.
+    IF NEW.status = 'upcoming' AND NEW.tour_date <> OLD.tour_date AND NEW.tour_date <= CURDATE() THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Tours must be booked at least one day in advance.';
+    END IF;
+END$$
+```
+
+A stored procedure that checks ownership and state before cancelling:
+
+From `sql/07_routines.sql`:
+
+```sql
+CREATE PROCEDURE sp_cancel_booking(IN p_booking_id INT UNSIGNED, IN p_user_id INT UNSIGNED)
+MODIFIES SQL DATA
+COMMENT 'Cancel an upcoming booking that belongs to the given user'
+BEGIN
+    DECLARE v_status VARCHAR(10);
+
+    UPDATE bookings
+    SET status = 'cancelled'
+    WHERE booking_id = p_booking_id
+      AND user_id    = p_user_id
+      AND status     = 'upcoming';
+
+    IF ROW_COUNT() = 0 THEN
+        SELECT status INTO v_status
+        FROM bookings
+        WHERE booking_id = p_booking_id AND user_id = p_user_id;
+
+        IF v_status IS NULL THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Booking not found.', MYSQL_ERRNO = 50404;
+        ELSEIF v_status = 'cancelled' THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Booking already cancelled.', MYSQL_ERRNO = 50409;
+        ELSE
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Cannot cancel a completed tour.', MYSQL_ERRNO = 50409;
+        END IF;
+    END IF;
+END$$
+```
+
+Roles for least privilege (the full grants are in section 9):
+
+From `sql/09_security.sql`:
+
+```sql
+CREATE ROLE role_tara_app;
+CREATE ROLE role_tara_report;
+CREATE ROLE role_tara_admin;
+```
+
+#### Q97 — CREATE TABLE … LIKE, then ALTER TABLE ADD COLUMN
+
+**Concept:** DDL. LIKE copies a table's columns, keys and CHECKs (not its data or foreign keys); ALTER TABLE changes the structure afterwards.  
+**Expected:** 3 rows (spot_id, name and the new visitor_note column, in table order).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP TABLE IF EXISTS demo_spots;
+CREATE TABLE demo_spots LIKE tourist_spots;
+ALTER TABLE demo_spots ADD COLUMN visitor_note VARCHAR(100) NULL AFTER name;
+SELECT COLUMN_NAME AS column_name, COLUMN_TYPE AS column_type, IS_NULLABLE AS nullable
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = 'tara_pangasinan' AND TABLE_NAME = 'demo_spots'
+  AND COLUMN_NAME IN ('spot_id', 'name', 'visitor_note')
+ORDER BY ORDINAL_POSITION;
+DROP TABLE demo_spots;
+```
+
+```text
++--------------+----------------------+----------+
+| column_name  | column_type          | nullable |
++--------------+----------------------+----------+
+| spot_id      | smallint(5) unsigned | NO       |
+| name         | varchar(150)         | NO       |
+| visitor_note | varchar(100)         | YES      |
++--------------+----------------------+----------+
+```
+
+#### Q98 — CREATE INDEX and DROP INDEX
+
+**Concept:** CREATE TABLE … AS SELECT copies data but no keys; CREATE INDEX adds one, DROP INDEX removes it.  
+**Expected:** 1 row (the new index is the only one on the copy).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP TABLE IF EXISTS demo_fees;
+CREATE TABLE demo_fees AS SELECT * FROM spot_fees;
+CREATE INDEX idx_demo_fees_amount ON demo_fees (amount_min);
+SELECT INDEX_NAME AS index_name, COLUMN_NAME AS column_name, NON_UNIQUE AS non_unique
+FROM information_schema.STATISTICS
+WHERE TABLE_SCHEMA = 'tara_pangasinan' AND TABLE_NAME = 'demo_fees';
+DROP INDEX idx_demo_fees_amount ON demo_fees;
+DROP TABLE demo_fees;
+```
+
+```text
++----------------------+-------------+------------+
+| index_name           | column_name | non_unique |
++----------------------+-------------+------------+
+| idx_demo_fees_amount | amount_min  |          1 |
++----------------------+-------------+------------+
+```
+
+#### Q99 — TRUNCATE TABLE
+
+**Concept:** TRUNCATE empties a table in one step (DDL: commits at once, resets AUTO_INCREMENT, fires no DELETE triggers), unlike DELETE.  
+**Expected:** 1 row (rows_after = 0, while rows_before is the number copied).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP TABLE IF EXISTS demo_messages;
+CREATE TABLE demo_messages AS SELECT * FROM contact_messages;
+SELECT (SELECT COUNT(*) FROM demo_messages) AS rows_before INTO @before;
+TRUNCATE TABLE demo_messages;
+SELECT @before AS rows_before, COUNT(*) AS rows_after FROM demo_messages;
+DROP TABLE demo_messages;
+```
+
+```text
++-------------+------------+
+| rows_before | rows_after |
++-------------+------------+
+|           4 |          0 |
++-------------+------------+
+```
+
+#### Q100 — GRANT and REVOKE on a throwaway role
+
+**Concept:** DCL. GRANT gives a privilege and REVOKE takes it back; SHOW GRANTS lists what is left.  
+**Expected:** 2 rows (USAGE, plus SELECT on municipalities; the SELECT on districts was revoked).  
+**Check:** PASS — the output below matches
+
+```sql
+DROP ROLE IF EXISTS role_demo_reader;
+CREATE ROLE role_demo_reader;
+GRANT SELECT ON tara_pangasinan.municipalities TO role_demo_reader;
+GRANT SELECT ON tara_pangasinan.districts TO role_demo_reader;
+REVOKE SELECT ON tara_pangasinan.districts FROM role_demo_reader;
+SHOW GRANTS FOR role_demo_reader;
+DROP ROLE role_demo_reader;
+```
+
+```text
++--------------------------------------------------------------------------+
+| Grants for role_demo_reader                                              |
++--------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `role_demo_reader`                                 |
+| GRANT SELECT ON `tara_pangasinan`.`municipalities` TO `role_demo_reader` |
++--------------------------------------------------------------------------+
+```
+
+<!-- END GENERATED -->
 
 ## 8. User Interface
 

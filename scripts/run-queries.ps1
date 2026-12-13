@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Runs the query pack (sql/queries/0*.sql) against a freshly built database,
+  Runs the query pack (sql/queries/NN_*.sql) against a freshly built database,
   checks every query's "-- Expected:" line against the real output, and
   regenerates the results part of docs/DBA/03-QUERY-PACK.md.
 
@@ -178,7 +178,7 @@ function Read-PackFile([string]$Path) {
 
 # -- 3. Run every file --
 $version = (& $MysqlExe --protocol=TCP --host=localhost --port=$port --user=root --batch --skip-column-names -e 'SELECT VERSION()').Trim()
-$files   = Get-ChildItem (Join-Path $repo 'sql\queries') -Filter '0*.sql' | Sort-Object Name
+$files   = Get-ChildItem (Join-Path $repo 'sql\queries') -Filter '*.sql' | Where-Object { $_.Name -match '^\d\d_' } | Sort-Object Name
 $md      = New-Object System.Text.StringBuilder
 $total = 0; $failed = 0; $summary = @()
 

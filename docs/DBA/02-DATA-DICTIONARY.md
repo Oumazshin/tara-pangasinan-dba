@@ -4,7 +4,7 @@
 > (do not edit by hand). Meanings are the `COMMENT`s in `sql/01_schema.sql`; row counts are the
 > seeded database right after `scripts/build-db.ps1`. Diagram: [ERD.md](ERD.md).
 
-Database `tara_pangasinan`: **29 tables, 215 columns, 32 foreign keys, 39 CHECK constraints, 8 views, 4 routines, 12 triggers.** Engine InnoDB, character set `utf8mb4`, collation `utf8mb4_unicode_ci` on every table.
+Database `tara_pangasinan`: **29 tables, 215 columns, 32 foreign keys, 62 CHECK constraints, 8 views, 4 routines, 12 triggers.** Engine InnoDB, character set `utf8mb4`, collation `utf8mb4_unicode_ci` on every table.
 
 **Conventions.** Plural snake_case table names; `<entity>_id` integer surrogate keys (`AUTO_INCREMENT`) plus a unique `slug` where the API needs a stable public key; one natural key on purpose (`promos.code`). Constraints are named `fk_<table>_<target>`, `uq_…`, `chk_…`, `idx_…`. Key column: **PK** primary key, **FK** foreign key (target and ON DELETE rule in the meaning), **UQ** member of a unique constraint, **IX** first column of a plain index.
 
@@ -114,6 +114,7 @@ Towns and cities (48 LGUs). Each belongs to one district; the province is reache
 - `chk_municipalities_income`: CHECK (`income_class` is null or `income_class` between 1 and 6)
 - `chk_municipalities_lat`: CHECK (`lat` is null or `lat` between 15.0 and 17.0)
 - `chk_municipalities_lng`: CHECK (`lng` is null or `lng` between 119.5 and 121.0)
+- `chk_municipalities_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (municipality_id)
 - `fk_municipalities_district`: index (district_id)
 - `uq_municipalities_name`: UNIQUE (name)
@@ -154,6 +155,7 @@ Kinds of tourist spot (Nature, Beach, Historical, Religious). *(4 rows)*
 
 **Constraints and indexes**
 
+- `chk_categories_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (category_id)
 - `uq_categories_name`: UNIQUE (name)
 - `uq_categories_slug`: UNIQUE (slug)
@@ -193,9 +195,12 @@ Places to visit. Ratings are not stored here: v_spot_cards derives them from rev
 - `fk_tourist_spots_category`: FOREIGN KEY (`category_id`) → `categories` (`category_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 - `fk_tourist_spots_municipality`: FOREIGN KEY (`municipality_id`) → `municipalities` (`municipality_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 - `chk_tourist_spots_24h`: CHECK (`is_open_24h` = 0 or `opening_time` is null and `closing_time` is null)
+- `chk_tourist_spots_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_tourist_spots_hours`: CHECK (`opening_time` is null or `closing_time` is null or `closing_time` > `opening_time`)
 - `chk_tourist_spots_lat`: CHECK (`lat` is null or `lat` between 15.0 and 17.0)
 - `chk_tourist_spots_lng`: CHECK (`lng` is null or `lng` between 119.5 and 121.0)
+- `chk_tourist_spots_open_24h_flag`: CHECK (`is_open_24h` in (0,1))
+- `chk_tourist_spots_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `chk_tourist_spots_year`: CHECK (`year_established` is null or `year_established` between 1500 and 2100)
 - `PRIMARY`: PRIMARY KEY (spot_id)
 - `ft_tourist_spots_search`: FULLTEXT index (name, short_desc, description)
@@ -271,6 +276,7 @@ Things to do (Swimming, Photography...), shared by spots and festivals. *(42 row
 
 **Constraints and indexes**
 
+- `chk_activities_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (activity_id)
 - `uq_activities_name`: UNIQUE (name)
 - `uq_activities_slug`: UNIQUE (slug)
@@ -313,6 +319,7 @@ Local food specialties, each from one town. *(5 rows)*
 **Constraints and indexes**
 
 - `fk_delicacies_municipality`: FOREIGN KEY (`municipality_id`) → `municipalities` (`municipality_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+- `chk_delicacies_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (delicacy_id)
 - `idx_delicacies_municipality`: index (municipality_id)
 - `uq_delicacies_slug`: UNIQUE (slug)
@@ -344,6 +351,7 @@ Town festivals with their usual month(s). *(5 rows)*
 - `chk_festivals_month_end`: CHECK (`month_end` is null or `month_end` between 1 and 12)
 - `chk_festivals_month_order`: CHECK (`month_end` is null or `month_start` is not null)
 - `chk_festivals_month_start`: CHECK (`month_start` is null or `month_start` between 1 and 12)
+- `chk_festivals_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (festival_id)
 - `fk_festivals_delicacy`: index (featured_delicacy_id)
 - `idx_festivals_month`: index (month_start)
@@ -390,6 +398,10 @@ Registered app users. Passwords are stored only as bcrypt hashes. *(10 rows)*
 
 **Constraints and indexes**
 
+- `chk_users_active_flag`: CHECK (`is_active` in (0,1))
+- `chk_users_email`: CHECK (`email` regexp '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
+- `chk_users_first_name`: CHECK (char_length(trim(`first_name`)) > 0)
+- `chk_users_last_name`: CHECK (char_length(trim(`last_name`)) > 0)
 - `PRIMARY`: PRIMARY KEY (user_id)
 - `uq_users_email`: UNIQUE (email)
 
@@ -477,10 +489,12 @@ Bookable guided tours, priced per guest. *(24 rows)*
 
 - `fk_tours_badge`: FOREIGN KEY (`badge_id`) → `tour_badges` (`badge_id`) ON DELETE SET NULL ON UPDATE RESTRICT
 - `fk_tours_municipality`: FOREIGN KEY (`municipality_id`) → `municipalities` (`municipality_id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+- `chk_tours_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_tours_duration_max`: CHECK (`duration_hours_max` is null or `duration_hours_max` >= `duration_hours_min`)
 - `chk_tours_duration_min`: CHECK (`duration_hours_min` > 0)
 - `chk_tours_max_guests`: CHECK (`max_guests_per_slot` > 0)
 - `chk_tours_price`: CHECK (`price_per_guest` >= 0)
+- `chk_tours_slug`: CHECK (`slug` regexp '(?-i)^[a-z0-9]+(-[a-z0-9]+)*$')
 - `PRIMARY`: PRIMARY KEY (tour_id)
 - `fk_tours_badge`: index (badge_id)
 - `fk_tours_municipality`: index (municipality_id)
@@ -552,6 +566,7 @@ Optional extras a booking can add, priced per guest. *(5 rows)*
 
 **Constraints and indexes**
 
+- `chk_addons_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_addons_price`: CHECK (`price` >= 0)
 - `PRIMARY`: PRIMARY KEY (addon_id)
 - `uq_addons_code`: UNIQUE (code)
@@ -572,6 +587,7 @@ Discount codes. Natural primary key: the code is typed by users and never change
 
 **Constraints and indexes**
 
+- `chk_promos_active_flag`: CHECK (`is_active` in (0,1))
 - `chk_promos_dates`: CHECK (`starts_at` is null or `expires_at` is null or `expires_at` > `starts_at`)
 - `chk_promos_percent_bound`: CHECK (`discount_type` = 'fixed' or `value` <= 100)
 - `chk_promos_value`: CHECK (`value` > 0)
@@ -613,6 +629,7 @@ Tour bookings. Prices and contact details are snapshots taken at booking time, s
 - `chk_bookings_adults`: CHECK (`adults` between 1 and 20)
 - `chk_bookings_cancelled_at`: CHECK (`status` = 'cancelled' = (`cancelled_at` is not null))
 - `chk_bookings_children`: CHECK (`children` <= 20)
+- `chk_bookings_contact_email`: CHECK (`contact_email` regexp '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
 - `chk_bookings_discount`: CHECK (`discount` >= 0)
 - `chk_bookings_infants`: CHECK (`infants` <= 20)
 - `chk_bookings_total`: CHECK (`total` >= 0)
@@ -664,6 +681,11 @@ Messages sent through the contact form. *(4 rows)*
 **Constraints and indexes**
 
 - `fk_contact_messages_user`: FOREIGN KEY (`user_id`) → `users` (`user_id`) ON DELETE SET NULL ON UPDATE RESTRICT
+- `chk_contact_messages_email`: CHECK (`email` regexp '^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$')
+- `chk_contact_messages_first_name`: CHECK (char_length(trim(`first_name`)) > 0)
+- `chk_contact_messages_last_name`: CHECK (char_length(trim(`last_name`)) > 0)
+- `chk_contact_messages_length`: CHECK (char_length(`message`) between 10 and 2000)
+- `chk_contact_messages_read_flag`: CHECK (`is_read` in (0,1))
 - `PRIMARY`: PRIMARY KEY (message_id)
 - `fk_contact_messages_user`: index (user_id)
 - `idx_contact_messages_ip_submitted`: index (ip_address, submitted_at)
@@ -707,6 +729,7 @@ Every login attempt, for throttling (5 failures per e-mail in 15 minutes = block
 
 **Constraints and indexes**
 
+- `chk_login_attempts_succeeded_flag`: CHECK (`succeeded` in (0,1))
 - `PRIMARY`: PRIMARY KEY (attempt_id)
 - `idx_login_attempts_email`: index (email, attempted_at)
 - `idx_login_attempts_ip`: index (ip_address, attempted_at)

@@ -206,6 +206,32 @@ A selection follows, one or more per DBA concept. Every output below is copied b
 
 <!-- queries: Q87 Q92 -->
 
+### 7.10 Data definition and data control (DDL, DCL)
+
+The schema itself is built with DDL. Below are some of the statements, copied by `scripts/build-report.php` straight from the build scripts, so they always match what runs. The other DDL and DCL statements (`ALTER TABLE`, `CREATE INDEX`, `TRUNCATE`, `REVOKE`) follow, run on scratch copies that each query creates and drops itself.
+
+A table with its keys, foreign keys and CHECK rules (the data domain):
+
+<!-- excerpt: sql/01_schema.sql | CREATE TABLE tourist_spots ( | ; -->
+
+A view that computes the per-district figures instead of storing them:
+
+<!-- excerpt: sql/06_views.sql | CREATE OR REPLACE VIEW v_district_summary AS | ; -->
+
+A trigger that enforces the booking state machine:
+
+<!-- excerpt: sql/08_triggers.sql | CREATE TRIGGER trg_bookings_bu_status | END$$ -->
+
+A stored procedure that checks ownership and state before cancelling:
+
+<!-- excerpt: sql/07_routines.sql | CREATE PROCEDURE sp_cancel_booking( | END$$ -->
+
+Roles for least privilege (the full grants are in section 9):
+
+<!-- excerpt: sql/09_security.sql | CREATE ROLE role_tara_app; | role_tara_admin; -->
+
+<!-- queries: Q97 Q98 Q99 Q100 -->
+
 ## 8. User Interface
 
 <!-- include: report/SCREENSHOTS.md -->

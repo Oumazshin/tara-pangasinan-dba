@@ -192,6 +192,22 @@ BEGIN NOT ATOMIC
     SELECT 'Review rating 6 rejected by CHECK (4025)' AS check_name, IF(v_err = 4025, 'PASS', 'FAIL') AS result;
 END$$
 
+-- 11b. Data-domain CHECKs: bad e-mail, blank name, upper-case slug, flag 2, short message.
+BEGIN NOT ATOMIC
+    DECLARE v_fails INT DEFAULT 0;
+    DECLARE v_err INT DEFAULT 0;
+    DECLARE CONTINUE HANDLER FOR SQLEXCEPTION GET DIAGNOSTICS CONDITION 1 v_err = MYSQL_ERRNO;
+    START TRANSACTION;
+    SET v_err = 0; UPDATE users SET email = 'not-an-email' WHERE user_id = 1;               IF v_err = 4025 THEN SET v_fails = v_fails + 1; END IF;
+    SET v_err = 0; UPDATE users SET first_name = '   ' WHERE user_id = 1;                   IF v_err = 4025 THEN SET v_fails = v_fails + 1; END IF;
+    SET v_err = 0; UPDATE tourist_spots SET slug = 'Sky-Plaza' WHERE slug = 'sky-plaza';     IF v_err = 4025 THEN SET v_fails = v_fails + 1; END IF;
+    SET v_err = 0; UPDATE tours SET is_active = 2 WHERE slug = 'hundred-islands';            IF v_err = 4025 THEN SET v_fails = v_fails + 1; END IF;
+    SET v_err = 0; INSERT INTO contact_messages (first_name, last_name, email, subject, message, submitted_at)
+                   VALUES ('Test', 'Sender', 'test@example.com', 'other', 'short', NOW());   IF v_err = 4025 THEN SET v_fails = v_fails + 1; END IF;
+    ROLLBACK;
+    SELECT 'Data-domain CHECKs reject 5 bad values (4025 each)' AS check_name, IF(v_fails = 5, 'PASS', 'FAIL') AS result;
+END$$
+
 -- 12. Procedure argument validation.
 BEGIN NOT ATOMIC
     DECLARE v_err1 INT DEFAULT 0;
