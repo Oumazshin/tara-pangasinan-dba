@@ -147,6 +147,40 @@
     line-height: 1.6;
 }
 
+/* Photo credits (js/credits.js) */
+.credits-intro {
+    max-width: 720px;
+    margin: -32px auto 32px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-light);
+    text-align: center;
+}
+
+.credits-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-light);
+}
+
+.credits-list strong {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.credits-list a {
+    color: var(--brand);
+}
+
 /* The team section reuses the value cards; four people, so the grid fits them. */
 .values-grid.team-grid {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

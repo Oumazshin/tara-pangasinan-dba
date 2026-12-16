@@ -36,6 +36,15 @@
     text-decoration: none;
 }
 
+/* Taste of Pangasinan (home): food and festival cards from js/towns.js */
+.taste-section .explore-card {
+    color: inherit;
+    text-decoration: none;
+}
+.taste-section .explore-card-loc {
+    margin-bottom: var(--space-2);
+}
+
 @media (max-width: 1024px) {
     .districts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

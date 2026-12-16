@@ -12,6 +12,18 @@
     overflow: hidden;
 }
 .page-hero > * { position: relative; z-index: 1; }
+/* Town header photo (js/credits.js lists which towns have one). A deep-green
+   scrim (brand-strong mixed with ink) at 78-86% keeps white text above 4.5:1
+   even over a pure-white photo pixel; without color-mix support the whole
+   declaration is dropped and the plain gradient above stays. */
+.page-hero.has-photo {
+    background:
+        linear-gradient(160deg,
+            color-mix(in srgb, color-mix(in srgb, var(--brand-strong), var(--ink)) 78%, transparent) 0%,
+            color-mix(in srgb, color-mix(in srgb, var(--brand-strong), var(--ink)) 86%, transparent) 100%),
+        var(--hero-photo) center / cover no-repeat,
+        var(--brand-strong);
+}
 .page-hero-label {
     font-family: var(--font-body);
     font-size: 0.8rem;

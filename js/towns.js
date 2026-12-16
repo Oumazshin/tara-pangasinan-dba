@@ -3,6 +3,7 @@
  *
  * Runs on three pages, whichever element it finds:
  *   #homeDistricts   home.html          district cards   (api/locations/districts.php)
+ *   #homeTaste       home.html          food + festival cards (api/delicacies|festivals/list.php)
  *   #townsList       municipalities.html all 48 towns     (districts + municipalities)
  *   #townPage        municipality.html   one town         (api/locations/municipality.php)
  *
@@ -61,6 +62,16 @@
                 num(t.municipalities) + ' towns and cities in six districts, home to ' + num(t.population) + ' people.';
         }).catch(function () {
             el.innerHTML = '<p class="districts-loading">Districts could not be loaded right now.</p>';
+        });
+    }
+
+    // ── home.html: three delicacies and three festivals ─────────────────
+    function initHomeTaste(el) {
+        Promise.all([Api.get('delicacies/list.php'), Api.get('festivals/list.php')]).then(function (r) {
+            el.innerHTML = r[0].slice(0, 3).map(function (d) { return foodCard(d, true); }).join('') +
+                r[1].slice(0, 3).map(function (f) { return festivalCard(f, true); }).join('');
+        }).catch(function () {
+            el.innerHTML = '<p class="districts-loading">Food and festivals could not be loaded right now.</p>';
         });
     }
 
@@ -132,24 +143,38 @@
             (href ? '<a href="' + href + '">' + label + '</a>' : '') + '</div>';
     }
 
-    function foodCard(d) {
-        return '<div class="explore-card">' +
-            '<div class="explore-card-img" style="background-image:url(\'' + encodeURI(d.image) + '\')">' +
-            (d.type ? '<span class="explore-card-badge" style="background:var(--cat-food)">' + esc(d.type) + '</span>' : '') + '</div>' +
-            '<div class="explore-card-body"><div class="explore-card-title">' + esc(d.name) + '</div>' +
-            '<p class="town-desc-card">' + esc(d.shortDesc) + '</p>' +
-            (d.where_to_buy ? '<div class="explore-card-footer"><span class="mini-stats">Where: ' + esc(d.where_to_buy) + '</span></div>' : '') +
-            '</div></div>';
+    // Food and festival cards. On the home page (linked = true) the card
+    // links to its town's section and names the town; on a town page it is static.
+    function cardOpen(item, section, linked) {
+        return linked
+            ? '<a class="explore-card" href="municipality.html?slug=' + encodeURIComponent(item.municipality.slug) + '#' + section + '">'
+            : '<div class="explore-card">';
+    }
+    function cardTown(item, linked) {
+        return linked
+            ? '<div class="explore-card-loc">' + window.TaraUI.icon('pin') + ' ' + esc(item.municipality.name) + '</div>' : '';
     }
 
-    function festivalCard(f) {
-        return '<div class="explore-card">' +
+    function foodCard(d, linked) {
+        linked = linked === true;
+        return cardOpen(d, 'delicacies', linked) +
+            '<div class="explore-card-img" style="background-image:url(\'' + encodeURI(d.image) + '\')">' +
+            (d.type ? '<span class="explore-card-badge" style="background:var(--cat-food)">' + esc(d.type) + '</span>' : '') + '</div>' +
+            '<div class="explore-card-body"><div class="explore-card-title">' + esc(d.name) + '</div>' + cardTown(d, linked) +
+            '<p class="town-desc-card">' + esc(d.shortDesc) + '</p>' +
+            (d.where_to_buy ? '<div class="explore-card-footer"><span class="mini-stats">Where: ' + esc(d.where_to_buy) + '</span></div>' : '') +
+            '</div>' + (linked ? '</a>' : '</div>');
+    }
+
+    function festivalCard(f, linked) {
+        linked = linked === true;
+        return cardOpen(f, 'festivals', linked) +
             '<div class="explore-card-img" style="background-image:url(\'' + encodeURI(f.image) + '\')">' +
             '<span class="explore-card-badge" style="background:var(--cat-festival)">' + esc(f.when) + '</span></div>' +
-            '<div class="explore-card-body"><div class="explore-card-title">' + esc(f.name) + '</div>' +
+            '<div class="explore-card-body"><div class="explore-card-title">' + esc(f.name) + '</div>' + cardTown(f, linked) +
             '<p class="town-desc-card">' + esc(f.shortDesc) + '</p>' +
             (f.featured_delicacy ? '<div class="explore-card-footer"><span class="mini-stats">Featured food: ' + esc(f.featured_delicacy.name) + '</span></div>' : '') +
-            '</div></div>';
+            '</div>' + (linked ? '</a>' : '</div>');
     }
 
     function initTownPage(el) {
@@ -167,6 +192,15 @@
             document.getElementById('townLabel').textContent = m.district.name + ' · ' + m.lgu_type;
             document.getElementById('townName').textContent = m.name;
             document.getElementById('townTagline').textContent = m.tagline || 'A town of Pangasinan';
+
+            // Header photo where one is listed in js/credits.js; otherwise the green stays
+            var photo = (window.TaraCredits || []).filter(function (c) { return c.town === m.slug; })[0];
+            if (photo) {
+                var hero = document.querySelector('#townPage .page-hero');
+                // absolute URL: a url() in a custom property resolves against the stylesheet, not the page
+                hero.style.setProperty('--hero-photo', 'url("' + new URL(encodeURI(photo.file), document.baseURI).href + '")');
+                hero.classList.add('has-photo');
+            }
 
             document.getElementById('townFacts').innerHTML =
                 fact('Population', m.population !== null ? num(m.population) : null, m.population_year ? 'Census ' + m.population_year : '') +
@@ -238,6 +272,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         var el;
         if ((el = document.getElementById('homeDistricts'))) initHomeDistricts(el);
+        if ((el = document.getElementById('homeTaste'))) initHomeTaste(el);
         if ((el = document.getElementById('townsList'))) initTownsList(el);
         if ((el = document.getElementById('townPage'))) initTownPage(el);
     });

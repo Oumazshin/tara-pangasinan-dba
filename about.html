@@ -83,12 +83,37 @@
         </div>
     </section>
 
+    <!-- Photo credits: the free-licensed photos added for the presentation (js/credits.js, also CREDITS.md) -->
+    <section class="story-section credits-section" id="credits">
+        <div class="container">
+            <div class="values-header">
+                <h2>Photo Credits</h2>
+            </div>
+            <p class="credits-intro">The town header photos come from Wikimedia Commons and are used under the free license named next to each one. Every other photo in the app was part of the original web development project.</p>
+            <ul class="credits-list" id="photoCredits"></ul>
+        </div>
+    </section>
+
     <!-- Footer -->
     <footer id="footer-placeholder"></footer>
 
     <script src="js/api.js"></script>
     <script src="js/components.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/credits.js"></script>
+    <script>
+        // Photo credits from js/credits.js (text from Commons: always escaped)
+        (function () {
+            var list = document.getElementById('photoCredits');
+            var credits = window.TaraCredits || [];
+            if (!credits.length) { list.closest('section').hidden = true; return; }
+            list.innerHTML = credits.map(function (c) {
+                return '<li><strong>' + escapeHTML(c.subject) + '</strong> ' +
+                    '<span>' + escapeHTML(c.author) + ', <a href="' + escapeHTML(c.licenseUrl) + '" target="_blank" rel="noopener">' + escapeHTML(c.license) + '</a>, ' +
+                    '<a href="' + escapeHTML(c.source) + '" target="_blank" rel="noopener">Wikimedia Commons</a></span></li>';
+            }).join('');
+        })();
+    </script>
 </body>
 </html>
 
