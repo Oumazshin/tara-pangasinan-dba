@@ -6,7 +6,7 @@
 > Grading: correctness 30 % · requirements 30 % · UI 20 % · DB design 20 %.
 > Submission document must contain: title page, background, **ERD**, data dictionary, queries, UI screenshots.
 
-**Last updated:** 2026-12-14 · **Current phase:** all 8 phases done; pushed, PR open; UI refinement pass done (commit c8abb3f)
+**Last updated:** 2026-12-16 · **Current phase:** all 8 phases done; pushed, PR open; presentation prep done (offline mode, issue 23, SVG icons, 14 town photos, phpMyAdmin `tara_admin` login, demo script rehearsed)
 
 ---
 
@@ -32,7 +32,7 @@
 
 - `C:\xampp\mysql\bin\my.ini`: `port=3307` in `[client]` and `[mysqld]` (backup `my.ini.bak`).
 - `C:\xampp\mysql\my.ini` (new): `[client] port=3307, protocol=TCP, default-character-set=utf8mb4`. Needed because XAMPP's `mysql.exe` does **not** read `bin\my.ini`; without it the client silently connects to MySQL 8 on 3306.
-- `C:\xampp\phpMyAdmin\config.inc.php`: `port = '3307'` (backup `.bak`).
+- `C:\xampp\phpMyAdmin\config.inc.php`: `port = '3307'` (backup `.bak`); since 2026-12-14 also the `tara_admin` server entry and a 32-character `blowfish_secret` (backup `config.inc.php.bak-20261214`).
 - `C:\xampp\apache\conf\extra\httpd-tara.conf` + `Include` line at the end of `httpd.conf` (backup `httpd.conf.bak`).
 - `config/database.php` (git-ignored): `tara_app`, a random local password, `port => 3307`. `build-db.ps1` applies that password to the account after `09_security.sql`.
 - `C:\xampp\mysql\data_backup_20261213_aria\`: copy of the MariaDB data folder taken before the 2026-12-13 Aria repair (incident in [05-BACKUP-RECOVERY.md](05-BACKUP-RECOVERY.md)). Safe to delete once you're satisfied.
@@ -79,7 +79,11 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 20 | ~~The query pack had no DDL (ALTER, CREATE/DROP INDEX, TRUNCATE) or DCL (GRANT/REVOKE) query of its own~~ | **Fixed** (2026-12-13): `sql/queries/10_ddl_dcl.sql`, Q97–Q100, on `demo_` tables and a throwaway role that are dropped again; report §7.10 shows real DDL excerpts |
 | 21 | ~~`map.html` showed "API KEY REQUIRED" on every tile~~: CARTO's free basemap now needs a key (tested with and without a `Referer`) | **Fixed** (2026-12-14): OpenStreetMap tiles, like the other two maps |
 | 22 | ~~UI drift and accessibility gaps~~: brand green `#1D9E75` failed AA for text and white-on-green buttons (3.4:1); 13 breakpoints; ~150 static inline styles; 18 images without `alt`; `outline:none` without a replacement; no `prefers-reduced-motion`; 9 `alert()` calls; the spot page clipped at 390 px; the closed mobile menu's links were still Tab stops; fake controls ("Remember me", "Forgot password?", Terms link to `#`, a "Leave a Review" that only showed a thank-you alert); Explore's fallback cards showed typed-in ratings | **Fixed** (2026-12-14, UI pass): one design system ([../DESIGN.md](../DESIGN.md)), tokens + shared components (`css/global/components.css`), AA contrast, focus rings, toasts, state blocks; "Leave a Review" opens the real review form. No PHP/SQL change |
-| 23 | 10 of the 24 tours (festival and delicacy tours such as `bangus-festival`, `puto-calasiao`) have no spot with the same slug, so a booking of one of them would make Profile's "View Details" / "Leave a Review" land on "Destination not found" (reviews belong to spots). The seeded demo bookings are all spot tours. | Leave; noted as a limitation (fix = a tour → first `tour_spots` spot link, needs an API field) |
+| 23 | ~~10 of the 24 tours (festival and delicacy tours such as `bangus-festival`, `puto-calasiao`) have no spot with the same slug, so a booking of one of them made Profile's "View Details" / "Leave a Review" land on "Destination not found" (reviews belong to spots)~~ | **Fixed** (2026-12-14): `bookings/list` also returns `spot_slug` (the tour's first `tour_spots` stop, `NULL` for festival/food tours) and `town_slug`; Profile links to the spot, or to the town when there is none, and offers "Leave a Review" only for spot tours. The existing bookings/list check in `test-api.ps1` also books `bangus-festival` and checks both keys (still 124 checks) |
+| 24 | ~~The app needed internet for more than the map tiles~~: Leaflet came from unpkg and the fonts from Google; offline, `L.map` threw and the spot page stopped before Nearby and the reviews | **Fixed** (2026-12-14): Leaflet 1.9.4 (hashes matched to its published SRI values) and the three fonts (WOFF2 + OFL) are served from `assets/`; `js/maps.js` guards every map and shows *Map tiles need an internet connection* in the map box. Tested with every host except localhost blocked |
+| 25 | ~~phpMyAdmin logged in as root automatically~~, while the demo script said `tara_admin` | **Fixed** (2026-12-14): a second phpMyAdmin server entry with a login form, limited to `tara_pangasinan` ([setup/phpmyadmin-tara_admin.example.php](setup/phpmyadmin-tara_admin.example.php), INSTALL.md §3); root's entry is unchanged |
+| 26 | ~~Demo script steps that could not happen as written~~: Bolinao has no delicacies or festivals; the demo user had already reviewed Patar Beach in the seed; the review form's "second review" step had no visible duplicate | **Fixed** (2026-12-14): [06-DEMO-SCRIPT.md](06-DEMO-SCRIPT.md) uses Patar Beach for the duplicate ("You have already reviewed this spot."), Bolinao Falls for the new review, a phpMyAdmin `INSERT` for `#1062 … uq_reviews_user_spot`, and adds a checklist for the presentation laptop and a no-signal note. Also found: the review form had lost its styles in the UI pass (`class="review-form"` missing), fixed |
+| 27 | ~~Two inserts from the offline and icon commits landed in the wrong place~~: the Home map guard sat inside the `L.map({...})` options (a syntax error) and `.ui-icon` sat inside the `.map-offline-note` rule. Found while reviewing the unpushed commits; the working copy was already right, so the tests had run on fixed files | **Fixed** (2026-12-16, commit `93cb2b6`) before anything was pushed |
 
 ## 5. Decisions
 
@@ -124,6 +128,10 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-12 | Behaviour tests use MariaDB anonymous blocks (`BEGIN NOT ATOMIC`) with handlers, rolled back | Turns expected errors into PASS/FAIL rows without leaving data behind (MariaDB-only syntax; acceptable since 10.4 is the target) |
 | 2026-12-14 | UI pass **refines** the existing green identity instead of redesigning; one design-system document `docs/DESIGN.md` (CLAUDE.md §8 points to it) | UI is 20 % of the grade, but the database is what is graded; keep the look the team approved, fix contrast/consistency/states/accessibility |
 | 2026-12-14 | Design skills (Interface Design, Impeccable, UI/UX Pro Max; Frontend Design already present) installed globally by sparse clone + junction under `~/.claude/`; no npx installers, hooks or the Impeccable engine binary; nothing added to the repo | Third-party code stays outside the project and nothing runs automatically |
+| 2026-12-14 | Presentation on Shouma's laptop, offline-ready; no deployment | James's PC can't come and the venue's signal is uncertain; only the map tiles still need internet |
+| 2026-12-14 | Emoji and symbol icons replaced by inline SVG (`TaraUI.icon`); the emoji in `time_slots.icon` stays in the database | The look is consistent and readable in every font; seeds and the query pack don't change |
+| 2026-12-14 | Town header photos are visual only: files in `assets/images/towns/`, credits in `js/credits.js` / `CREDITS.md`, no new database rows | Photos come from Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA, no watermark) and are used only when the file clearly shows the named town; 34 towns keep the plain header |
+| 2026-12-14 | `tara_admin` / `CHANGE_ME_admin` kept as the documented placeholder password | A demo database; the presenter says it in one line |
 
 ## 6. Validation log
 
@@ -177,11 +185,22 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-14 | Screenshots retaken (13, incl. landing, Map, phpMyAdmin browse + structure) | headless Edge; 0 console errors on every page; Map page shows real tiles after #21 |
 | 2026-12-14 | UI refinement pass | scripted audit of 19 page states × 1366/834/390 (headless Edge): 0 console errors (except the deliberate `slug=nowhere` 404), 0 failed requests, 0 overflow/clipping, 0 contrast failures, 0 unlabeled inputs, 0 images without `alt`, 0 heading-level skips, `h1` on every page; small targets only the off-screen honeypot and the label-wrapped register checkbox. Browser flows: login error, Explore search/category/empty, save/unsave (server list checked), review post (keyboard stars) / edit / delete, photo preview + remove, 4-step booking → TPG ref, booking edit (total recomputed ₱4,500) / cancel, Profile "Leave a Review" → form focused, Towns search/empty, Map search/keyboard/popup/empty (12/12 tiles), contact send, register mismatch + 409 duplicate, mobile menu Escape/focus return. `test-api.ps1 -Force` **124/124**; `build-db.ps1 -Force` **77/77** (twice; seeded state restored after the flows); 13 report screenshots retaken (0 console errors); `FINAL-REPORT.md` + Word/PDF regenerated (90 pages; screenshot pages checked) |
 
+| 2026-12-14 | Offline test (Edge with every host except localhost blocked), 10 pages | 0 JavaScript errors, 0 failed local requests; fonts local; only `tile.openstreetmap.org` failed and the map note showed on Home, the spot page and Map; spot page rendered Nearby (4) and reviews (5) |
+| 2026-12-14 | Emoji scan over HTML/JS/CSS/PHP after the icon change | 0 hits; star picker: click on the SVG → 3, ArrowRight → 4 with focus moving; promo ✗/✓ messages and time-slot icons drawn as SVG |
+| 2026-12-14 | Issue 23 | `test-api.ps1 -Force` **124/124** (`bangus-festival` → `spot_slug` null, `town_slug` set); Profile: festival booking links to its town, no review button |
+| 2026-12-14 | Demo rehearsal: phpMyAdmin as `tara_admin` (server 2, only `tara_pangasinan` listed) and `mysql.exe` | duplicate review `INSERT` → `#1062 - Duplicate entry '1-7' for key 'uq_reviews_user_spot'`; `DELETE` Bolinao → 1451 on `fk_tourist_spots_municipality`; `income_class = 9` → 4025 `chk_municipalities_income`; two sessions: plain read 0.04 s, second `FOR UPDATE` → 1205 after 5 s, then succeeds once A commits; Bolinao Falls review posted in the app → `audit_log` row (INSERT, `app_user_id` 1, `tara_app@localhost`) |
+| 2026-12-14 | UI audit, 19 page states × 1366/834/390 | clean, except the known: off-screen honeypot and register checkbox (small targets) and the deliberate `slug=nowhere` 404 |
+| 2026-12-14 | 13 report screenshots retaken (headless Edge, demo login through the real form) | 0 console errors; Profile shows the 2 seeded bookings |
+| 2026-12-16 | MariaDB start after the servers were stopped without a shutdown | InnoDB and Aria crash recovery finished with no errors |
+| 2026-12-16 | Final regression | `build-db.ps1 -Force` **77/77**; `test-api.ps1 -Force` **124/124**; `test-security.ps1` **25/25**; `run-queries.ps1 -Force` **100/100**, `03-QUERY-PACK.md` byte-identical; offline test again with the 14 photos: 10 pages, 0 errors, only tiles failed; town headers at 375 px readable, no overflow |
+
 ## 7. Next action
 
-1. Submit `docs/DBA/submission/Tara-Pangasinan-DBA-Final-Report.pdf` (or the .docx) in the format the instructor asks for. The title page has no instructor line (removed 2026-12-13 at James's request).
-2. Shouma reviews and merges https://github.com/shousrn/tara-pangasinan-dba/pull/1; Pauline (Documentation Lead) reads the report.
-3. After the merge: delete the local branch `backup/before-reauthor-20261213` and `C:\xampp\mysql\data_backup_20261213_aria`.
-4. Later (after the thesis defense): presentation slides from `06-DEMO-SCRIPT.md` and one rehearsal of the live demo.
+1. James reviews the docs, in this order: [06-DEMO-SCRIPT.md](06-DEMO-SCRIPT.md), [INSTALL.md](INSTALL.md), [FINAL-REPORT.md](FINAL-REPORT.md), [../../CREDITS.md](../../CREDITS.md).
+2. Shouma merges https://github.com/shousrn/tara-pangasinan-dba/pull/1 (neither of James's accounts can write to that repository).
+3. By Friday 2026-12-18: set up Shouma's laptop with the "On the presentation laptop" checklist in [06-DEMO-SCRIPT.md](06-DEMO-SCRIPT.md), test a phone hotspot for the maps, and run the whole demo once.
+4. Presentation: Saturday 2026-12-19. Submit `docs/DBA/submission/Tara-Pangasinan-DBA-Final-Report.pdf` (or the .docx) in the format the instructor asks for.
+5. After Saturday: delete the backups (`backups/`, `C:\xampp\mysql\data_backup_20261213_aria`, branch `backup/before-reauthor-20261213`).
+6. Slides are on hold.
 
 The Word file is regenerated from `FINAL-REPORT.md` with a local converter (Node + the `docx` library, outside the repo, since the project has no package manager); if the Markdown changes, ask for a new export.

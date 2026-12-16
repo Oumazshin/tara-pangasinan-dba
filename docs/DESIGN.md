@@ -47,7 +47,7 @@ In JS, use `TaraUI.categoryColor(name)` (the Map page builds the same `var(--cat
 
 ## 3. Typography
 
-Three families, each with one job. Load them with the one shared Google Fonts `<link>` (the same on every page).
+Three families, each with one job. They are self-hosted in `assets/fonts/` (WOFF2, latin + latin-ext, OFL licences alongside) and declared in `css/global/fonts.css`, which `variables.css` imports, so every page gets them with no `<link>` and no internet.
 
 | Role | Family | Where |
 |---|---|---|
@@ -95,6 +95,9 @@ Test every page at **1366, 834 and 390px**. No horizontal scrolling or clipped c
 | Component | Spec |
 |---|---|
 | **Page header** `.page-hero` (+ `-label`, `-wave`) | Green gradient `--brand` → `--brand-strong`; centered Outfit title `clamp(2.25rem, 5vw, 4rem)`; Inter subtitle in white at 0.92 opacity; SVG wave at the bottom edge. The label above the title only carries information (district, breadcrumb); no decorative slogans. |
+| **Town header photo** `.page-hero.has-photo` | Town pages only, for towns listed in `js/credits.js`. The photo sits under a deep-green scrim (`--brand-strong` mixed with `--ink`, 78% → 86%), which keeps white text above 4.5:1 even over a white pixel. No photo listed: the plain green header. |
+| **UI icon** `.ui-icon` (`TaraUI.icon(name)` in `js/main.js`) | 24×24 SVG, 2px stroke in `currentColor`, sized to 1em of the text beside it, `aria-hidden` (the text carries the meaning). Set: `star`, `pin`, `check`, `x`, `sunrise`, `sun`, `sun-cloud`. **No emoji or symbol characters (★ ✓ ✗ 📍) as icons**; the `time_slots.icon` emoji stay in the database but are not shown. |
+| **Map offline note** `.map-offline-note` (`js/maps.js`) | Shown inside a map box when Leaflet or the tiles can't load: *Map tiles need an internet connection. The places on this page still work.* `role="status"`; removed once a tile arrives. |
 | **Section title** `.section-title` (+ `.section-underline`) | Playfair 600, `clamp(1.75rem, 3vw, 2.25rem)`, `--ink`; the optional bar below it is a separate `.section-underline` element, 48 × 4px `--brand` |
 | **Buttons** `.btn` + `.btn-primary` / `.btn-secondary` / `.btn-ghost` / `.btn-danger` | Height 44px (40px for `.btn-sm`); Inter 600 15px; `--radius-pill`; primary = `--brand` background with white text; secondary = white with a `--border-strong` outline; danger = `--danger`. `:active` scales to 0.97; disabled = 0.55 opacity with `cursor: not-allowed`. |
 | **Inputs** | Height 44px; 1px `--border-strong`; `--radius-sm`; Inter 15px; focus = `--brand` border plus the focus ring. Every input has a visible `<label>` or an `aria-label`. |
@@ -128,6 +131,7 @@ Test every page at **1366, 834 and 390px**. No horizontal scrolling or clipped c
 - Plain, honest and short. Name the action on buttons ("Book Tour", "Save to List"), never "Submit" or "Click here".
 - Errors say what went wrong and what to do next ("Could not load bookings. Refresh the page or try again later.") and never show raw SQL or codes.
 - **Never invent content.** Figures, ratings, counts and contact details come from the API. When there is no data, use the empty state, not a placeholder. Tours and prices are demo data, and the About page says so.
+- **Photos added after the web-dev phase** come only from Wikimedia Commons under public domain, CC0, CC BY or CC BY-SA, with no watermark, and must clearly show what they are labelled as. Each one is listed in `js/credits.js` (shown on About → Photo Credits) and in `CREDITS.md`. Existing photos are not replaced.
 
 ## 9. Decisions
 
@@ -142,3 +146,6 @@ Test every page at **1366, 834 and 390px**. No horizontal scrolling or clipped c
 | Breakpoints merged to 1024 / 768 / 480 (from 13 values) | 900–1200 → 1024, 700 → 768, 560–600 → 480; the 1366/834/390 test widths keep the rules they had | 2026-12-14 |
 | Controls that did nothing were removed | "Remember me" and "Forgot password?" (no code or API behind them) and the Terms link to `#`; Profile "Leave a Review" now opens the real review form instead of a thank-you alert | 2026-12-14 |
 | Explore's four hard-coded fallback cards were replaced by a loading state | They showed typed-in ratings (4.6–4.9) that did not come from the database | 2026-12-14 |
+| Fonts and Leaflet served from `assets/`, not Google Fonts / unpkg | The presentation laptop may have no internet; without Leaflet the spot page stopped before Nearby and the reviews | 2026-12-14 |
+| SVG icons instead of emoji and symbol characters | Emoji render differently on every system and can't take the text colour | 2026-12-14 |
+| Town header photos from Wikimedia Commons, credited on About and in `CREDITS.md` | The town pages had no imagery; free licences need attribution, and adding photos must not replace the originals | 2026-12-14 |

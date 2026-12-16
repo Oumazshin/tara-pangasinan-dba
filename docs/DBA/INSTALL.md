@@ -9,7 +9,7 @@ Sets up Tara Pangasinan on a Windows PC from a fresh clone. A clone set up with 
 | Windows | 10 / 11 | The helper scripts are Windows PowerShell 5.1 (built in). |
 | XAMPP | 8.2.12 | Bundles **MariaDB 10.4.32**, Apache 2.4.58, PHP 8.2.12 and phpMyAdmin. The schema targets MariaDB 10.4. |
 | Git | any | To clone the repository. |
-| Browser | any current one | The app uses Leaflet/OpenStreetMap for maps, which needs internet access. |
+| Browser | any current one | Everything runs offline (Leaflet and the fonts are in `assets/`) except the map **tiles**, which come from OpenStreetMap. Without internet the maps show a note and every other part of the page still works. |
 
 No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
 
@@ -59,6 +59,8 @@ Database accounts created by the build:
 | `tara_admin` | `CHANGE_ME_admin` | catalog management in phpMyAdmin (`http://localhost/phpmyadmin`) |
 
 Change the two placeholder passwords for anything beyond a local demo ([04-SECURITY.md](04-SECURITY.md#passwords-of-the-accounts)).
+
+**phpMyAdmin as `tara_admin`.** XAMPP's phpMyAdmin logs in as root automatically. To log in as `tara_admin` instead, paste the server block from [setup/phpmyadmin-tara_admin.example.php](setup/phpmyadmin-tara_admin.example.php) into `C:\xampp\phpMyAdmin\config.inc.php` (back it up first; steps inside the file). The login page then offers a second server, *tara_pangasinan (tara_admin)*, limited to the project database.
 
 ## 4. When port 3306 is taken
 

@@ -161,7 +161,7 @@ Lesson: accounts and grants live in the server, not in a database dump, so they 
 
 ## 7. Caveats
 
-- **DEFINER.** Views, routines and triggers are dumped with `DEFINER=`root`@`localhost``. Restoring on a server without that account succeeds, but each object fails with error **1449** at first use until the account exists or the definers are changed. XAMPP always has `root@localhost`.
+- **DEFINER.** Views, routines and triggers are dumped with their `DEFINER` set to `root@localhost`. Restoring on a server without that account succeeds, but each object fails with error **1449** at first use until the account exists or the definers are changed. XAMPP always has `root@localhost`.
 - **Accounts are separate.** A dump restored on a new server has no `tara_app`; run `09_security.sql` (the restore script does this for the live database).
 - **AUTO_INCREMENT counters** are restored as dumped, so new ids continue after the highest backed-up id.
 - **Uploaded review photos** live in `assets/images/reviews/`, not in the database. Back that folder up together with the dump; `reviews.photo_url` points into it.

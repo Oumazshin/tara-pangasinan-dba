@@ -2810,7 +2810,7 @@ Lesson: accounts and grants live in the server, not in a database dump, so they 
 
 ### 7. Caveats
 
-- **DEFINER.** Views, routines and triggers are dumped with `DEFINER=`root`@`localhost``. Restoring on a server without that account succeeds, but each object fails with error **1449** at first use until the account exists or the definers are changed. XAMPP always has `root@localhost`.
+- **DEFINER.** Views, routines and triggers are dumped with their `DEFINER` set to `root@localhost`. Restoring on a server without that account succeeds, but each object fails with error **1449** at first use until the account exists or the definers are changed. XAMPP always has `root@localhost`.
 - **Accounts are separate.** A dump restored on a new server has no `tara_app`; run `09_security.sql` (the restore script does this for the live database).
 - **AUTO_INCREMENT counters** are restored as dumped, so new ids continue after the highest backed-up id.
 - **Uploaded review photos** live in `assets/images/reviews/`, not in the database. Back that folder up together with the dump; `reviews.photo_url` points into it.
@@ -2840,7 +2840,7 @@ Sets up Tara Pangasinan on a Windows PC from a fresh clone. A clone set up with 
 | Windows | 10 / 11 | The helper scripts are Windows PowerShell 5.1 (built in). |
 | XAMPP | 8.2.12 | Bundles **MariaDB 10.4.32**, Apache 2.4.58, PHP 8.2.12 and phpMyAdmin. The schema targets MariaDB 10.4. |
 | Git | any | To clone the repository. |
-| Browser | any current one | The app uses Leaflet/OpenStreetMap for maps, which needs internet access. |
+| Browser | any current one | Everything runs offline (Leaflet and the fonts are in `assets/`) except the map **tiles**, which come from OpenStreetMap. Without internet the maps show a note and every other part of the page still works. |
 
 No Node, Composer or build step: the app is plain HTML/CSS/JavaScript and PHP.
 
@@ -2890,6 +2890,8 @@ Database accounts created by the build:
 | `tara_admin` | `CHANGE_ME_admin` | catalog management in phpMyAdmin (`http://localhost/phpmyadmin`) |
 
 Change the two placeholder passwords for anything beyond a local demo ([04-SECURITY.md](04-SECURITY.md#passwords-of-the-accounts)).
+
+**phpMyAdmin as `tara_admin`.** XAMPP's phpMyAdmin logs in as root automatically. To log in as `tara_admin` instead, paste the server block from [setup/phpmyadmin-tara_admin.example.php](setup/phpmyadmin-tara_admin.example.php) into `C:\xampp\phpMyAdmin\config.inc.php` (back it up first; steps inside the file). The login page then offers a second server, *tara_pangasinan (tara_admin)*, limited to the project database.
 
 ### 4. When port 3306 is taken
 

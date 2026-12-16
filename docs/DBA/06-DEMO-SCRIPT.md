@@ -2,6 +2,16 @@
 
 Run-sheet for the live presentation (about 15–20 minutes). Each step says what to do, what the audience should see, and which DBA concept it shows. Follows the outline in [DBA_REDEVELOPMENT_HANDOFF.md §13](DBA_REDEVELOPMENT_HANDOFF.md#13-presentation-material-outline).
 
+## On the presentation laptop (at least a day before)
+
+The demo runs on a laptop that has never had the project, so set it up early and run every check once:
+
+1. Install XAMPP 8.2.x and Git. Clone the repository into `C:\xampp\htdocs\tara-pangasinan` and follow [INSTALL.md](INSTALL.md) section 2 (`config/database.php`, then `build-db.ps1`: expect `77 checks: 77 PASS`). Keep port 3306 unless something else owns it (INSTALL.md section 4).
+2. Paste the `tara_admin` server block into phpMyAdmin's `config.inc.php` ([setup/phpmyadmin-tara_admin.example.php](setup/phpmyadmin-tara_admin.example.php)) and log in once through *tara_pangasinan (tara_admin)*.
+3. Run the checks from INSTALL.md section 3: `test-api.ps1 -Force` (124), `run-queries.ps1 -Force` (100), `test-security.ps1` (25), then `backup-db.ps1` and `restore-db.ps1` (82).
+4. Open the app with Wi-Fi off. Every page should work; the three maps show *Map tiles need an internet connection*. With a phone hotspot the tiles load.
+5. Walk through sections 1–6 below once, then run `build-db.ps1 -Force` to reset.
+
 ## Before the demo
 
 ```powershell
@@ -12,7 +22,7 @@ powershell -ExecutionPolicy Bypass -File scripts\backup-db.ps1 -Label before-dem
 Open and arrange:
 
 - Browser tab 1: `http://localhost/tara-pangasinan/` (logged out).
-- Browser tab 2: `http://localhost/phpmyadmin`, logged in as **`tara_admin`** / `CHANGE_ME_admin`.
+- Browser tab 2: `http://localhost/phpmyadmin`: choose the server **tara_pangasinan (tara_admin)** and log in as **`tara_admin`** / `CHANGE_ME_admin`. If asked about the password: it is the documented placeholder from `sql/09_security.sql`, kept for a local demo and listed for change in [04-SECURITY.md](04-SECURITY.md#passwords-of-the-accounts).
 - Two PowerShell windows for step 5, each with the XAMPP client ready:
   ```powershell
   C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root tara_pangasinan
@@ -21,6 +31,8 @@ Open and arrange:
 
 Demo account: `demo@panel.test` / `panelpass1`.
 
+**No signal?** Only the map tiles need internet. The maps show a short note instead; the towns, spots, reviews, bookings, phpMyAdmin and every script work offline.
+
 ---
 
 ## 1. The app on the database (≈ 5 min)
@@ -28,10 +40,10 @@ Demo account: `demo@panel.test` / `panelpass1`.
 | Do | Show | Concept |
 |---|---|---|
 | Home → **Towns** | 6 districts with town counts and census totals | `v_district_summary`, aggregates over `municipality_populations` |
-| Open **1st District** → **Bolinao** | Town facts (area, barangays, income class, ZIP, population per census), its spots, delicacies, festivals, things to do | Province → District → Municipality hierarchy; `v_municipality_directory`, `v_municipality_activities` |
+| Open **1st District** → **Bolinao** | Town facts (area, barangays, income class, ZIP, population per census), its 5 spots and things to do. Bolinao has no delicacies or festivals in the seed, so those sections say so; **Dagupan City** (2nd District) has both | Province → District → Municipality hierarchy; `v_municipality_directory`, `v_municipality_activities` |
 | Open **Patar Beach** | Breadcrumb *Pangasinan › 1st District › Bolinao › Patar Beach*; rating; "Nearby" spots | Joins up the hierarchy; rating computed by the `v_spot_cards` view, not stored; `sp_nearby_spots` + `fn_distance_km` |
-| Log in as the demo user, write a review (rating + at least 10 characters) | Review appears; average and count update | `INSERT` with `CHECK (rating BETWEEN 1 AND 5)` and length check; one review per user per spot (`UNIQUE`) |
-| Try to submit a second review of the same spot | Rejected with a message | `uq_reviews_user_spot` → 1062 → HTTP 409 |
+| Log in as the demo user. On Patar Beach (already reviewed by the demo user in the seed), submit the review form | *You have already reviewed this spot.* | One review per user per spot: the API checks first, and `uq_reviews_user_spot` (`UNIQUE`) backs it up (1062 → HTTP 409). Section 2 shows the constraint itself |
+| Breadcrumb → **Bolinao** → **Bolinao Falls**, write a review (rating + at least 10 characters) | Review appears; average and count update; the form hides | `INSERT` with `CHECK (rating BETWEEN 1 AND 5)` and the length check |
 | Save the spot (heart), open **Saved** | It is listed | Junction table `saved_spots` |
 | **Plan** → book *Patar Beach Sunset Experience*, tomorrow or later, any slot, an add-on, promo `TARA10` | Booking reference and total | Transaction: tour row locked `FOR UPDATE`, capacity summed, prices snapshotted, total recomputed on the server |
 | **Profile → Bookings** → cancel it | Status *cancelled* | `sp_cancel_booking` checks ownership and state; the status trigger sets `cancelled_at` |
@@ -44,8 +56,9 @@ Demo account: `demo@panel.test` / `panelpass1`.
 | Open `municipality_populations` | 3 rows per town (2015, 2020, 2024) | 1NF: a census table instead of `population_2015/2020/2024` columns |
 | Edit Bolinao's `tagline`, save, then set it back | Update succeeds | Catalog CRUD is an admin job, not the app's |
 | Edit Bolinao, set `income_class` to `9` | `` #4025 - CONSTRAINT `chk_municipalities_income` failed for `tara_pangasinan`.`municipalities` `` | `CHECK` constraint |
+| SQL tab: `INSERT INTO reviews (user_id, spot_id, rating, body) VALUES (1, 7, 5, 'A second review of the same spot.');` (user 1 = the demo user, spot 7 = Patar Beach) | `#1062 - Duplicate entry '1-7' for key 'uq_reviews_user_spot'` | The `UNIQUE` constraint the app relies on |
 | SQL tab: `DELETE FROM municipalities WHERE slug = 'bolinao';` | `#1451 - Cannot delete or update a parent row: a foreign key constraint fails …` (Bolinao still has 5 spots and 5 tours) | Referential integrity, `ON DELETE RESTRICT` |
-| Open `audit_log` | Rows for the review, the booking and its cancellation from step 1, with `app_user_id`, `db_user = tara_app@localhost`, before/after JSON | Audit triggers; the app wrote them but cannot read them |
+| Open `audit_log` | Rows for the Bolinao Falls review, the booking and its cancellation from step 1, with `app_user_id`, `db_user = tara_app@localhost`, before/after JSON | Audit triggers; the app wrote them but cannot read them |
 
 ## 3. The query pack (≈ 3 min)
 
