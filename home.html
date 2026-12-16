@@ -221,6 +221,7 @@
     <script src="js/maps.js"></script>
     <script>
         (function () {
+            if (!TaraMaps.available('province-map')) return;
             const pins = [
                 { name: 'Alaminos',  lat: 16.1553, lng: 119.9798 },
                 { name: 'Bolinao',   lat: 16.3894, lng: 119.8961 },
@@ -235,7 +236,6 @@
             const map = L.map('province-map', {
                 center: [15.8949, 120.2863],
                 zoom: 10,
-            if (!TaraMaps.available('province-map')) return;
                 zoomControl: true,
                 scrollWheelZoom: false
             });
