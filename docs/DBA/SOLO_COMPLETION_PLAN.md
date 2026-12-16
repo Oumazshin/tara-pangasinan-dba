@@ -25,7 +25,7 @@
 | Live app | Province → District → Town → Spot navigation: `municipalities.html`, `municipality.html?slug=`, navbar **Towns**, home "Explore by District", Explore district/town filters, 4-level breadcrumb on details. Plan price preview = server rule. Walked through in the browser, desktop + 375 px. |
 | Query pack | 100 queries in `sql/queries/01`–`10` (handoff §6 complete, plus DDL/DCL Q97–Q100 on scratch objects). `scripts/run-queries.ps1`: **100/100 checks PASS**, two consecutive runs byte-identical; output in [03-QUERY-PACK.md](03-QUERY-PACK.md). |
 | Backup / restore | `scripts/backup-db.ps1` (dump + row-count/checksum manifest) and `scripts/restore-db.ps1` (default target `tara_pangasinan_restore`). Restore into a copy: **82/82 PASS** (2026-12-14); live database dropped and restored: **106/106 PASS** (2026-12-12, before the data-domain CHECKs). |
-| Fresh clone | Clone of `db51ebc` into `C:\xampp\htdocs\tara-fresh`, [INSTALL.md](INSTALL.md) followed (2026-12-14): build 77/77, test-api 124/124, query pack 100/100 with a document identical to the main copy. Clone removed afterwards. |
+| Fresh clone | Clone of the pushed fork at `96cb8f5` into `C:\xampp\htdocs\tara-fresh`, [INSTALL.md](INSTALL.md) followed (2026-12-16): build 77/77, test-api 124/124, query pack 100/100 with a document identical to the main copy; Bolinao page with its photo, no console errors. Clone removed afterwards. |
 | HTTP lockdown | `sql/`, `config/`, `includes/`, `docs/`, `scripts/` return **403** (verified). |
 
 ## 2. Machine-local setup (outside git) on James's PC
@@ -193,6 +193,7 @@ Rebuild: `powershell -ExecutionPolicy Bypass -File scripts\build-db.ps1 -Force` 
 | 2026-12-14 | 13 report screenshots retaken (headless Edge, demo login through the real form) | 0 console errors; Profile shows the 2 seeded bookings |
 | 2026-12-16 | MariaDB start after the servers were stopped without a shutdown | InnoDB and Aria crash recovery finished with no errors |
 | 2026-12-16 | Final regression | `build-db.ps1 -Force` **77/77**; `test-api.ps1 -Force` **124/124**; `test-security.ps1` **25/25**; `run-queries.ps1 -Force` **100/100**, `03-QUERY-PACK.md` byte-identical; offline test again with the 14 photos: 10 pages, 0 errors, only tiles failed; town headers at 375 px readable, no overflow |
+| 2026-12-16 | Fresh clone of the pushed fork (`96cb8f5`) into `htdocs\tara-fresh`, INSTALL.md steps (random `tara_app` password, port 3307) | build **77/77**; test-api **124/124** (`-BaseUrl …/tara-fresh/api`); run-queries **100/100**, `03-QUERY-PACK.md` identical (clean `git status`); `municipality.html?slug=bolinao`: header photo, 5 spots, 0 console errors; clone removed, main database rebuilt (**77/77**) so `tara_app` has this checkout's password again |
 
 ## 7. Next action
 
